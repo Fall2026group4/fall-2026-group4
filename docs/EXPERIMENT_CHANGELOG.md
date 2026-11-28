@@ -779,3 +779,9 @@ No result changed. The history scan found no other rewritten row (only `9446e56`
 | `research_paper/HIGHLIGHTS_DRAFT.md` | added | new highlights draft for author approval |
 | `scripts/shared/build_final_paper_figures.py`, `research_paper/figures_regenerated/` | added | the script named in Appendix J was lost; recreated so every figure is rebuilt from committed results (refuses to overwrite) |
 | old 39-page `sections/03_reconstruction.tex` … `12_appendix.tex`, `tables/t_evidence.tex` | kept, no longer compiled | to be removed after PR #61 is merged or closed (user decision) |
+
+## 2026-11-28: Review #10 audit and author checklist (no experiment run)
+| File | Change | Reason |
+|---|---|---|
+| `docs/REVIEW10_AUDIT.md` | added | status of every remaining Review #10 requirement, with evidence from `origin/main` |
+| `research_paper/AUTHOR_CHECKLIST.md` | added | information the authors must supply (declarations, archive location, highlights, title, journal limits) |
