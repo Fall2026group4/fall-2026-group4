@@ -117,3 +117,6 @@ text and does not touch its branch. Coordination needed before either merges: th
 `09_discussion.tex` (the 45-page Discussion is `06_discussion.tex`), and `t_evidence.tex` was checked against the
 recovered Table J.32 in M5: J.32 contains #61's three row updates (E1 validation with caveat, SIL validation;
 inconclusive, PCA-CM-T test) plus eight further final-phase rows; it lives in a separate file so #61 is not overwritten.
+
+## Status at stop (2026-11-28)
+Restructuring in progress; see `docs/RESEARCH_PROGRESS.md` §68 for what is unfinished and the exact next steps.

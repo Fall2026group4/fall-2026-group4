@@ -1813,3 +1813,16 @@ been recreated as `scripts/shared/build_final_paper_figures.py`: it rebuilds all
 seven are pixel-identical to the originals, the four re-implemented ones (Figs. 1, 2, 6, 8) show the same data with a
 redrawn layout. Evidence label: not applicable (no new result). Details: `research_paper/RECOVERY_LEDGER.md`.
 Next: Neural Networks restructuring of the manuscript (approved 2026-11-28).
+
+## 68. Neural Networks restructuring (2026-11-28). Status: IN PROGRESS (stopped at the user's request)
+Done and pushed on `paper/manuscript-recovery`: the recovered manuscript, recreated figure script, formatting fixes
+("Appendix Appendix", bibliography capitalisation), `docs/REVIEW10_AUDIT.md`, `research_paper/AUTHOR_CHECKLIST.md`,
+`research_paper/HIGHLIGHTS_DRAFT.md`. Unfinished: `build_final_paper_figures.py --set journal` (simplified Fig. 1,
+2 x 2 Figs. 6 and 8, larger Fig. 2 type, "re-fitted" in figure legends, no embedded Gemma titles) is written and ran
+once in a scratch folder (exit 0) but its output has **not been visually checked or committed**; the manuscript text
+has not been restructured yet. Next steps: (1) run `python scripts/shared/build_final_paper_figures.py --set journal`
+and check every figure; (2) point `main.tex` at `research_paper/Latex_Fig_journal/`; (3) move Tables 3, 4, 6, 7 to the
+appendices; (4) use "re-fitted" throughout the prose; (5) rebuild, re-run the word/number checks against the recovered
+PDF (commit `017763f`), clean build and tests; (6) quality audit and remaining-submission checklist. Pending author
+decisions: title, highlights, declarations (see `research_paper/AUTHOR_CHECKLIST.md`). Abstract (248 words) and
+highlight limits are unverified against the current Elsevier guide (HTTP 403).

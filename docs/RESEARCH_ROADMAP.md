@@ -484,3 +484,10 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
 * DONE (user decision, D57): XF data stored as GeoNames ids with a deterministic, hash-checked rebuild (Option B).
 * NOT IN THE NARRATIVE: TI-2 and TI-4 (provenance-limited, D57).
 
+
+## 2026-11-28 (manuscript)
+* DONE: 45-page manuscript recovered and verified; figure script recreated; formatting fixes; Review #10 audit.
+* IN PROGRESS: Neural Networks restructuring (journal figure set written, unchecked; text not restructured). Next
+  steps in `docs/RESEARCH_PROGRESS.md` §68.
+* PENDING (authors): title, highlights, declarations, checkpoint archive (`research_paper/AUTHOR_CHECKLIST.md`);
+  Review #10 team actions (`docs/REVIEW10_AUDIT.md`); remove the old 39-page section files after PR #61 is merged or closed.

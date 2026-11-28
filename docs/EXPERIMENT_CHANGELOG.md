@@ -785,3 +785,9 @@ No result changed. The history scan found no other rewritten row (only `9446e56`
 |---|---|---|
 | `docs/REVIEW10_AUDIT.md` | added | status of every remaining Review #10 requirement, with evidence from `origin/main` |
 | `research_paper/AUTHOR_CHECKLIST.md` | added | information the authors must supply (declarations, archive location, highlights, title, journal limits) |
+
+## 2026-11-28: journal figure set (work in progress; no experiment run)
+| File | Change | Reason |
+|---|---|---|
+| `scripts/shared/build_final_paper_figures.py` | added `--set journal` (legible paper layouts; default output `research_paper/Latex_Fig_journal/`) | Neural Networks restructuring; output not yet checked or committed (§68) |
+| `docs/RESEARCH_PROGRESS.md` §68, `docs/RESEARCH_ROADMAP.md`, `research_paper/RECOVERY_LEDGER.md` | status recorded | work stopped at the user's request |
