@@ -769,3 +769,13 @@ No result changed. The history scan found no other rewritten row (only `9446e56`
 |---|---|---|
 | `cookbooks/{02_pretained_sae_baseline, 03_geometry_of_truth_eda, 04_geometry_of_truth_baseline}.ipynb` | deleted | obsolete early notebooks; pipelines now live in `scripts/` and `src/`. Their committed outputs are kept; the notebooks stay in Git history (`8d0bac0`) |
 | `cookbooks/README.md`, `data/README.md`, `configs/config.yaml` (comment), `src/evaluation/detection.py` (docstring) | updated | references to the removed notebooks |
+
+## 2026-11-28: manuscript recovery and figure script recreated (user request; no experiment run)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/{main.tex, references.bib, sections/00–10_*.tex, tables/t_overview.tex, t_finalphase.tex, t_evidence_j32.tex}`, `research_paper/Latex/main.pdf` | added / rewritten | the 45-page manuscript (source lost) rebuilt word for word from its recovered PDF on `elsarticle`; see `research_paper/RECOVERY_LEDGER.md` |
+| `research_paper/recovery_reference/` | added | recovered original PDF and checksum list, kept unchanged as reference |
+| `research_paper/Latex_Fig/fig_{framework,methods,crossmodel,scaling}.pdf`, 7 replaced figures, Gemma `figures_vector/` | added / replaced | exact vector figures extracted from the recovered PDF |
+| `research_paper/HIGHLIGHTS_DRAFT.md` | added | new highlights draft for author approval |
+| `scripts/shared/build_final_paper_figures.py`, `research_paper/figures_regenerated/` | added | the script named in Appendix J was lost; recreated so every figure is rebuilt from committed results (refuses to overwrite) |
+| old 39-page `sections/03_reconstruction.tex` … `12_appendix.tex`, `tables/t_evidence.tex` | kept, no longer compiled | to be removed after PR #61 is merged or closed (user decision) |

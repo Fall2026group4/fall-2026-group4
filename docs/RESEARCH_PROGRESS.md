@@ -1804,3 +1804,12 @@ D numbers are deliberately not assigned here.
   deterministic, hash-checked rebuild, D57); `append_experiment` had erased `n/a` cells in two historical manifest rows (fixed, restored).
 * **Not changed:** no experiment run; no result, frozen script or criterion edited; no branch created; nothing pushed.
 
+
+## 67. Manuscript recovery and figure reproducibility (2026-11-28). Status: COMPLETED (documentation and code; no experiment run)
+The 45-page manuscript compiled on 2026-11-28 had no committed source. It was rebuilt on `paper/manuscript-recovery`
+from its recovered PDF (identical 26,318-word text, equations, 13 exact vector figures, all tables, 43 references;
+clean build without undefined references; tests 296 passed). The figure script named in Appendix J was lost and has
+been recreated as `scripts/shared/build_final_paper_figures.py`: it rebuilds all 13 figures from committed results;
+seven are pixel-identical to the originals, the four re-implemented ones (Figs. 1, 2, 6, 8) show the same data with a
+redrawn layout. Evidence label: not applicable (no new result). Details: `research_paper/RECOVERY_LEDGER.md`.
+Next: Neural Networks restructuring of the manuscript (approved 2026-11-28).

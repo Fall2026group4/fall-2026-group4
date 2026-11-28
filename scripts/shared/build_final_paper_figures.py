@@ -1,0 +1,354 @@
+#!/usr/bin/env python3
+"""Regenerate every manuscript figure from committed files (no model, no GPU, no new experiment).
+
+Recreated on 2026-11-28 after the original script of this name was lost with the 45-page manuscript source (see
+research_paper/RECOVERY_LEDGER.md). It draws the four figures that had no surviving code and re-runs the existing
+figure code for the others, all into one new output folder:
+
+  Fig. 1   fig_framework                 architecture/diagrams/build_sae_architecture.py element list (light theme,
+                                         without the poster title and footer)
+  Fig. 2   fig_methods                   schematic; the only numbers (k ranges, d) are from Sections 3-4
+  Fig. 6   fig_crossmodel                results/cross_model/xb_matched_splicing/{analysis_v1,a4_ctx128/analysis_a4}/
+                                         summary_by_sae.csv, results/cross_model/xtg_truth_preservation/analysis_v1/
+                                         cells_rules.csv
+  Fig. 8   fig_scaling                   results/shared/m5_confirmatory_test/m5_rows.csv
+  Figs. 3, 5, 7, E.9, F.10, F.11         scripts/shared/build_paper_artifacts.py figure functions (unchanged)
+  Figs. 4, H.12                          scripts/gemma/04_pile_gemma_scope_figures.py plotting code, saved as PDF
+
+The manuscript includes the recovered originals from research_paper/Latex_Fig/ and
+results/gemma2_pile/gemma_scope_splicing/figures_vector/; this script never writes there. Run from the repository root:
+    python scripts/shared/build_final_paper_figures.py [--out-dir research_paper/figures_regenerated]
+The output folder must not exist yet (the script refuses to overwrite).
+"""
+import argparse
+import importlib.util
+import sys
+from pathlib import Path
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+from matplotlib.patches import Ellipse, FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[2]
+XB = REPO / 'results/cross_model/xb_matched_splicing'
+XTG = REPO / 'results/cross_model/xtg_truth_preservation/analysis_v1/cells_rules.csv'
+M5 = REPO / 'results/shared/m5_confirmatory_test/m5_rows.csv'
+ARCH = REPO / 'architecture/diagrams/build_sae_architecture.py'
+GEMMA = REPO / 'scripts/gemma/04_pile_gemma_scope_figures.py'
+ARTIFACTS = REPO / 'scripts/shared/build_paper_artifacts.py'
+
+# Okabe-Ito colours (colour-blind safe)
+BLUE, ORANGE, GREEN, YELLOW, PINK, SKY, GREY = '#0072B2', '#D55E00', '#009E73', '#E69F00', '#CC79A7', '#56B4E9', '#777777'
+SAVE_KW = dict(bbox_inches='tight', metadata={'CreationDate': None, 'ModDate': None})
+
+
+def load_module(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def save(fig, out, name):
+    fig.savefig(out / f'{name}.pdf', **SAVE_KW)
+    fig.savefig(out / f'{name}.svg', bbox_inches='tight', metadata={'Date': None})
+    plt.close(fig)
+    print(out / f'{name}.pdf')
+
+
+def style(ax):
+    ax.spines[['top', 'right']].set_visible(False)
+    ax.grid(alpha=.25, lw=.5)
+
+
+# ----------------------------------------------------------------------------------------------- Fig. 1
+def fig_framework(out):
+    """The committed architecture diagram, black on white, without its poster title (y < 80) and footer (y > 985)."""
+    arch = load_module(ARCH, 'sae_architecture')       # builds the element list; its own renderer is not called
+    fg, bg = '#000000', '#FFFFFF'
+    y0, y1 = 89, 979
+    plt.rcParams.update({'font.family': 'STIXGeneral', 'mathtext.fontset': 'stix'})
+    fig = plt.figure(figsize=(arch.W / 100, (y1 - y0) / 100), facecolor=bg)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, arch.W)
+    ax.set_ylim(y1, y0)
+    ax.axis('off')
+    for e in arch.E:
+        if e['k'] == 'text' and not (y0 < e['y'] < y1):
+            continue
+        if e['k'] == 'rect':
+            fill = fg if e['fill'] == arch.FG else bg
+            ax.add_patch(Rectangle((e['x'], e['y']), e['w'], e['h'], fc=fill, ec=fg, lw=e['lw']))
+            n = len(e['lines'])
+            if n:
+                sizes = [s for _, s, _ in e['lines']]
+                gaps = [max(a, b) * 1.75 for a, b in zip(sizes, sizes[1:])]
+                y = e['y'] + e['h'] / 2 - sum(gaps) / 2
+                for i, (s, sz, b) in enumerate(e['lines']):
+                    ax.text(e['x'] + e['w'] / 2, y, s, color=fg, fontsize=sz, ha='center', va='center',
+                            fontweight='bold' if b else 'normal')
+                    if i < n - 1:
+                        y += gaps[i]
+        elif e['k'] == 'poly':
+            ax.add_patch(Polygon(e['pts'], closed=True, fc=bg, ec=fg, lw=e['lw']))
+            cx = sum(p[0] for p in e['pts']) / 4
+            cy = sum(p[1] for p in e['pts']) / 4
+            for i, (s, sz, b) in enumerate(e['label']):
+                ax.text(cx, cy - 12 + i * 26, s, color=fg, fontsize=sz, ha='center', va='center',
+                        fontweight='bold' if b else 'normal')
+        elif e['k'] == 'text':
+            ax.text(e['x'], e['y'], e['s'], color=fg, fontsize=e['size'], ha=e['ha'], va='center',
+                    fontweight='bold' if e['bold'] else 'normal')
+        elif e['k'] == 'arrow':
+            pts = e['pts']
+            for a, b in zip(pts[:-2], pts[1:-1]):
+                ax.plot([a[0], b[0]], [a[1], b[1]], color=fg, lw=e['lw'], solid_capstyle='butt')
+            ax.add_patch(FancyArrowPatch(pts[-2], pts[-1], arrowstyle='-|>' if e['head'] else '-', mutation_scale=14,
+                                         color=fg, lw=e['lw'], shrinkA=0, shrinkB=0))
+    fig.savefig(out / 'fig_framework.pdf', facecolor=bg, metadata={'CreationDate': None, 'ModDate': None})
+    fig.savefig(out / 'fig_framework.svg', facecolor=bg, metadata={'Date': None})
+    plt.close(fig)
+    plt.rcParams.update(plt.rcParamsDefault)
+    print(out / 'fig_framework.pdf')
+
+
+# ----------------------------------------------------------------------------------------------- Fig. 2
+def _box(ax, x, y, w, h, text, fc='white', fs=6.5):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle='square,pad=0', fc=fc, ec='black', lw=.9))
+    ax.text(x + w / 2, y + h / 2, text, ha='center', va='center', fontsize=fs)
+
+
+def _arrow(ax, a, b, ls='-', color='black'):
+    ax.add_patch(FancyArrowPatch(a, b, arrowstyle='-|>', mutation_scale=9, color=color, lw=.9, ls=ls,
+                                 shrinkA=0, shrinkB=0))
+
+
+def fig_methods(out):
+    fig, axes = plt.subplots(2, 2, figsize=(7.4, 5.0))
+    for ax in axes.flat:
+        ax.set_xlim(0, 10)
+        ax.set_ylim(0, 7)
+        ax.axis('off')
+    tint_b, tint_o = '#EEF3F9', '#FBEEE3'
+    # (a) frozen versus re-fitted readers
+    ax = axes[0, 0]
+    ax.set_title('(a) Frozen versus re-fitted readers', fontsize=9, fontweight='bold')
+    _box(ax, 0.0, 5.3, 2.2, 1.0, '$x$\noriginal')
+    _box(ax, 2.7, 5.3, 2.4, 1.0, 'reader $w$\nfitted on $x$', tint_b)
+    ax.text(5.25, 5.8, r'$A_x=\mathrm{AUROC}(w^\top x)$', fontsize=8, va='center')
+    _box(ax, 0.0, 3.3, 2.2, 1.0, '$\\hat{x}$\nreconstruction')
+    _box(ax, 2.7, 3.3, 2.4, 1.0, 'same $w$, frozen', tint_b)
+    ax.text(5.25, 3.8, r'$G_{\mathrm{frz}}=A_x-\mathrm{AUROC}(w^\top\hat{x})$', fontsize=8, va='center')
+    _box(ax, 0.0, 1.2, 2.2, 1.0, '$\\hat{x}$ of training\nstatements')
+    _box(ax, 2.7, 1.2, 2.4, 1.0, "reader $w'$\nre-fitted on $\\hat{x}$", tint_o)
+    ax.text(5.25, 1.7, r"$G_{\mathrm{refit}}=A_x-\mathrm{AUROC}(w'^\top\hat{x})$", fontsize=8, va='center')
+    for y in (5.8, 3.8, 1.7):
+        _arrow(ax, (2.2, y), (2.7, y))
+    _arrow(ax, (3.9, 5.3), (3.9, 4.3), ls='--')
+    ax.text(4.0, 0.45, 'frozen: is $\\hat{x}$ where the original reader looks?\nre-fitted: is the label still decodable?',
+            ha='center', va='center', fontsize=7, color=GREY)
+    # (b) three ways to match a PCA reference
+    ax = axes[0, 1]
+    ax.set_title('(b) Three ways to match a PCA reference', fontsize=9, fontweight='bold')
+    d, x0, x1, y = 768, 0.6, 9.2, 3.9
+    sx = lambda k: x0 + (x1 - x0) * k / d  # noqa: E731
+    ax.plot([x0, x1], [y, y], color='black', lw=.9)
+    for xx in (x0, x1):
+        ax.plot([xx, xx], [y - .12, y + .12], color='black', lw=.9)
+    ax.text(x0, y - .45, '0', ha='center', fontsize=7)
+    ax.text(x1, y - .45, f'$d={d}$', ha='center', fontsize=7)
+    ax.add_patch(Rectangle((sx(54), y - .12), sx(128) - sx(54), .24, color=GREEN))
+    ax.add_patch(Rectangle((sx(298), y - .12), sx(519) - sx(298), .24, color=ORANGE))
+    ax.add_patch(Polygon([(sx(128) - .12, y + .14), (sx(128) + .12, y + .14), (sx(128), y - .14)], color=BLUE))
+    ax.text(1.4, 6.0, 'task-level L0\n$k=54$–128', ha='center', fontsize=7, color=GREEN)
+    ax.text(5.6, 6.0, 'equal reconstruction error\n$k=298$–519', ha='center', fontsize=7, color=ORANGE)
+    ax.text(sx(128), 4.6, 'equal active budget\n$k=128$', ha='center', fontsize=7, color=BLUE)
+    ax.text(5.0, 2.4, r'PCA basis $U_k$ fitted on OWT activations:  $\hat{x}_{\mathrm{PCA}}=\bar{x}+U_kU_k^\top(x-\bar{x})$',
+            ha='center', fontsize=7.5)
+    ax.text(5.0, 1.4, r'compared quantity:  $G^{\mathrm{SAE}}_{\mathrm{refit}}-G^{\mathrm{PCA}}_{\mathrm{refit}}$'
+                      '  (lower favours the SAE)', ha='center', fontsize=7.5)
+    ax.text(5.0, 0.45, 'each SAE activates about 128 latents per token on OWT', ha='center', fontsize=7, color=GREY)
+    # (c) norm-matched random-error control
+    ax = axes[1, 0]
+    ax.set_title('(c) Norm-matched random-error control', fontsize=9, fontweight='bold')
+    ax.text(0.1, 6.3, r'$u$: uniform random unit direction; both perturbations have norm $\Vert e\Vert$', fontsize=7,
+            color=GREY)
+    o, x, xh = np.array([0.6, 1.2]), np.array([7.2, 2.8]), np.array([5.8, 3.9])
+    xr = x + np.array([0.9, 1.0])
+    circle = (ax, tuple(x), np.linalg.norm(xh - x))
+    _arrow(ax, tuple(o), tuple(x))
+    _arrow(ax, tuple(o), tuple(xh), color=BLUE)
+    _arrow(ax, tuple(o), tuple(xr), color=YELLOW)
+    ax.plot(*zip(x, xh), ls=':', color=BLUE, lw=.9)
+    ax.plot(*zip(x, xr), ls=':', color=YELLOW, lw=.9)
+    ax.text(*(x + [0.1, -0.35]), '$x$', fontsize=8)
+    ax.text(*(xh + [-1.6, 0.2]), r'$\hat{x}=x-e$', fontsize=8, color=BLUE)
+    ax.text(*(xr + [-0.2, 0.25]), r'$\tilde{x}=x+\Vert e\Vert\,u$', fontsize=8, color=YELLOW)
+    ax.text(0.1, 0.35, r'ratio $\rho=\Delta\mathrm{CE}(\hat{x})\,/\,\Delta\mathrm{CE}(\tilde{x})$;  $\rho>1$: the SAE error is'
+                       '\nmore harmful than a random error of the same size', fontsize=7.5)
+    # (d) causal patching and its decomposition
+    ax = axes[1, 1]
+    ax.set_title('(d) Causal patching and its decomposition', fontsize=9, fontweight='bold')
+    _box(ax, 0.0, 4.6, 2.7, 1.1, 'honest prompt\n$x_H=\\hat{x}_H+e_H$', tint_b)
+    _box(ax, 0.0, 2.9, 2.7, 1.1, 'dishonest prompt\n$x_U=\\hat{x}_U+e_U$', tint_o)
+    ax.text(2.95, 5.4, r'$\Delta=x_H-x_U=\Delta_{\mathrm{rec}}+\Delta_{\mathrm{err}}$', fontsize=7.5)
+    ax.text(2.95, 4.7, r'$\Delta_{\mathrm{rec}}=\hat{x}_H-\hat{x}_U,\quad\Delta_{\mathrm{err}}=e_H-e_U$', fontsize=7.5)
+    _box(ax, 3.9, 2.3, 3.6, 0.9, r'run with $x_U+v$ at $(\ell,\mathrm{pos})$')
+    _arrow(ax, (2.7, 3.2), (3.9, 2.8))
+    ax.text(0.3, 1.5, r'$T(v)=\mathrm{KL}(p_H\Vert p_U)-\mathrm{KL}(p_H\Vert p_{U+v})$   (restoration, nats)', fontsize=7.5)
+    ax.text(0.3, 0.9, r'preservation $=T(\Delta_{\mathrm{rec}})/T(\Delta)$;   interaction '
+                      r'$I=T(\Delta)-T(\Delta_{\mathrm{rec}})-T(\Delta_{\mathrm{err}})$', fontsize=7.5)
+    ax.text(0.3, 0.25, 'the error term is kept: every patch adds one vector to $x_U$ (not mediation)', fontsize=7,
+            color=GREY)
+    fig.tight_layout()
+    cax, centre, r = circle
+    bb = cax.get_window_extent()
+    ratio = (bb.width / 10) / (bb.height / 7)          # display size of one x unit over one y unit
+    cax.add_patch(Ellipse(centre, 2 * r, 2 * r * ratio, fill=False, ls='--', lw=.7, color=GREY))
+    save(fig, out, 'fig_methods')
+
+
+# ----------------------------------------------------------------------------------------------- Fig. 6
+def fig_crossmodel(out):
+    a4 = pd.read_csv(XB / 'a4_ctx128/analysis_a4/summary_by_sae.csv')
+    v1 = pd.read_csv(XB / 'analysis_v1/summary_by_sae.csv')
+    xtg = pd.read_csv(XTG)
+    sel = lambda d, m, fam: d[(d.model == m) & (d.family == fam) & (d.corpus == 'owt_xm') &  # noqa: E731
+                              (d.context == 'shared')].sort_values('depth')
+    G, P = ('gemma', 'gemmascope_16k_canonical'), ('gpt2', 'resjb')
+    fig, axes = plt.subplots(1, 4, figsize=(7.6, 2.5))
+    # (a) SAE / random dCE at 128 tokens
+    ax = axes[0]
+    g, p = sel(a4, *G), sel(a4, *P)
+    ax.plot(g.depth, g.ratio_sae_random, '-o', ms=2.5, lw=1, color=ORANGE, label='Gemma Scope 16k')
+    ax.fill_between(g.depth, g.ratio_sae_random_lo, g.ratio_sae_random_hi, color=ORANGE, alpha=.2, lw=0)
+    ax.errorbar(p.depth, p.ratio_sae_random, yerr=[p.ratio_sae_random - p.ratio_sae_random_lo,
+                                                   p.ratio_sae_random_hi - p.ratio_sae_random],
+                fmt='--s', ms=3, lw=1, elinewidth=.8, capsize=1.5, color=BLUE, label='GPT-2 res-jb')
+    ax.axhline(1, ls=':', color=GREY, lw=.8)
+    ax.set_ylim(bottom=0)
+    ax.set_title('(a) ΔCE: SAE / random, 128 tok.', fontsize=7.5)
+    # (b) L0 per token at 128 versus ~1,024 tokens
+    ax = axes[1]
+    for d, ls, filled, ctx in [(a4, '-', True, '128 tokens'), (v1, '--', False, '~1,024 tokens')]:
+        for (m, fam), c, mk, lab in [(P, BLUE, 's', 'GPT-2'), (G, ORANGE, 'o', 'Gemma')]:
+            s = sel(d, m, fam)
+            ax.plot(s.depth, s.l0, ls=ls, marker=mk, ms=2.5, lw=1, color=c, mfc=c if filled else 'white',
+                    label=f'{lab}, {ctx}')
+    ax.set_yscale('log')
+    ax.set_title('(b) L0 per token vs context', fontsize=7.5)
+    # (c) persona re-fit gap / decodable headroom, persona and neutral control
+    ax = axes[2]
+    for (m, fam), c, mk, name in [(P, BLUE, 's', 'GPT-2 res-jb'), (G, ORANGE, 'o', 'Gemma Scope 16k')]:
+        for task, ls, suffix in [('repe_persona', '-', 'persona'), ('repe_neutral', ':', 'neutral control')]:
+            s = xtg[(xtg.model == m) & (xtg.family == fam) & (xtg.task == task)].sort_values('depth')
+            ax.plot(s.depth, s.refit_logistic_gap / (s.dx_orig_auroc - 0.5), ls=ls, marker=mk, ms=2.5, lw=1,
+                    color=c, label=f'{name}, {suffix}')
+    ax.set_ylim(bottom=0)
+    ax.set_title('(c) persona re-fit gap / headroom', fontsize=7.5)
+    # (d) enrichment of the SAE error along the truth direction (GoT cities)
+    ax = axes[3]
+    for (m, fam), c, mk, name in [(P, BLUE, 's', 'GPT-2 res-jb'), (G, ORANGE, 'o', 'Gemma Scope 16k')]:
+        s = xtg[(xtg.model == m) & (xtg.family == fam) & (xtg.task == 'got_cities')].sort_values('depth')
+        s = s.dropna(subset=['dx_error_truth_enrichment'])
+        ax.errorbar(s.depth, s.dx_error_truth_enrichment,
+                    yerr=[s.dx_error_truth_enrichment - s.dx_error_truth_enrichment_ci_low,
+                          s.dx_error_truth_enrichment_ci_high - s.dx_error_truth_enrichment],
+                    fmt='-' + mk, ms=2.5, lw=1, elinewidth=.8, capsize=1.5, color=c, label=name)
+    ax.set_yscale('log')
+    ax.axhline(1, ls=':', color=GREY, lw=.8)
+    ax.set_title('(d) error enrichment, truth dir.', fontsize=7.5)
+    for ax in axes:
+        style(ax)
+        ax.tick_params(labelsize=6.5)
+        ax.set_xlabel('relative depth', fontsize=7.5)
+        ax.set_xticks([0, .5, 1])
+        ax.legend(frameon=False, fontsize=5.5, loc='upper center', bbox_to_anchor=(.5, -.30))
+        ax.xaxis.labelpad = 1
+    fig.tight_layout(w_pad=1.0)
+    save(fig, out, 'fig_crossmodel')
+
+
+# ----------------------------------------------------------------------------------------------- Fig. 8
+SCALING = [  # (family, name, label, colour, marker, filled)
+    ('old', 'relu', 'base ReLU (3,072)', YELLOW, 'o', False),
+    ('old', 'topk', 'base TopK (3,072)', BLUE, 's', False),
+    ('old', 'jumprelu', 'base JumpReLU (3,072)', GREEN, '^', False),
+    ('r2', 'relu', 'scaled ReLU (12,288)', YELLOW, 'o', True),
+    ('r2', 'topk', 'scaled TopK (12,288)', BLUE, 's', True),
+    ('r2', 'batchtopk', 'scaled BatchTopK (12,288)', PINK, 'D', True),
+    ('r2', 'topk_w3072', 'scaled-recipe TopK (3,072)', SKY, 'P', True),
+]
+
+
+def fig_scaling(out):
+    d = pd.read_csv(M5)
+    metrics = [('owt_nmse', '(a) OWT NMSE (↓)'), ('splice_delta_ce', '(b) spliced ΔCE, nats (↓)'),
+               ('got_cities__refit_logistic_gap', '(c) truth re-fit gap (↓)'),
+               ('splice_sae_vs_noise_delta_ce_ratio', '(d) ΔCE: SAE / random error')]
+    layers = [1, 8, 11]
+    fig, axes = plt.subplots(1, 4, figsize=(7.6, 2.2))
+    offs = np.linspace(-.32, .32, len(SCALING))
+    for ax, (m, title) in zip(axes, metrics):
+        for (fam, name, lab, c, mk, filled), off in zip(SCALING, offs):
+            for i, L in enumerate(layers):
+                v = d[(d.family == fam) & (d.name == name) & (d.layer == L)][m].dropna()
+                if v.empty:
+                    continue
+                ax.scatter(np.full(len(v), i + off), v, s=4, color=c, alpha=.45, lw=0)
+                ax.scatter([i + off], [v.mean()], s=22, marker=mk, color=c, facecolors=c if filled else 'none',
+                           lw=1, label=lab if i == len(layers) - 1 else None, zorder=3)
+        if m == 'got_cities__refit_logistic_gap':
+            ax.text(-.4, ax.get_ylim()[1] * .97, 'layers 8, 11 only', fontsize=5.5, color=GREY, va='top')
+        if m == 'splice_sae_vs_noise_delta_ce_ratio':
+            ax.axhline(1, ls='--', color=GREY, lw=.8)
+        ax.set_xticks(range(3), [f'L{L}' for L in layers])
+        ax.set_xlim(-.6, 2.6)
+        ax.set_ylim(bottom=0)
+        ax.set_title(title, fontsize=7.5)
+        ax.tick_params(labelsize=6.5)
+        style(ax)
+    h, lab = axes[0].get_legend_handles_labels()
+    fig.legend(h, lab, ncol=4, frameon=False, fontsize=6.5, loc='upper center', bbox_to_anchor=(.5, .02))
+    fig.tight_layout()
+    save(fig, out, 'fig_scaling')
+
+
+# ----------------------------------------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--out-dir', type=Path, default=REPO / 'research_paper/figures_regenerated',
+                    help='new output folder; must not exist (the recovered originals are never overwritten)')
+    out = ap.parse_args().out_dir.resolve()
+    if out.exists():
+        sys.exit(f'STOP: {out} already exists; refusing to overwrite. Use --out-dir for a new folder.')
+    out.mkdir(parents=True)
+
+    fig_framework(out)
+    plt.rcParams.update({'font.size': 8, 'svg.fonttype': 'none', 'font.family': 'DejaVu Sans'})
+    fig_methods(out)
+    fig_crossmodel(out)
+    fig_scaling(out)
+
+    art = load_module(ARTIFACTS, 'build_paper_artifacts')
+    art.FIG = out                                   # figures only; the table writers are not called
+    plt.rcParams.update({'font.size': 8, 'svg.fonttype': 'none'})
+    for f in (art.fig_recon_behaviour, art.fig_m2, art.fig_m3, art.fig_m4, art.fig_impl, art.fig_rlm, art.fig_e3):
+        f()
+        print(out / f.__name__)
+    # Gemma figures: same plotting code as scripts/gemma/04_pile_gemma_scope_figures.py, saved as vector PDF
+    gem = load_module(GEMMA, 'gemma_figures')
+    gem.FIGURES = [f.replace('.png', '.pdf') for f in gem.FIGURES]
+    gem.SAVE_KW = dict(facecolor=gem.SURFACE, metadata={'CreationDate': None, 'ModDate': None})
+    argv, sys.argv = sys.argv, [str(GEMMA), '--out-dir', str(out / 'gemma')]
+    try:
+        gem.main()
+    finally:
+        sys.argv = argv
+
+
+if __name__ == '__main__':
+    main()
