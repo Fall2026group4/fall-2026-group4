@@ -1,0 +1,113 @@
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_methods.pdf}
+\caption{Measurement and control designs. (a) A frozen reader is fitted on original activations and applied unchanged
+to reconstructions; a re-fitted reader is trained on reconstructions of the same training statements. (b) The PCA
+reference can be matched to the SAE's OWT reconstruction error ($k=298$--519 dimensions), to its per-token active
+budget ($k=128$) or to its measured L0 on the task prompts ($k=54$--128); each asks a different question. (c) The
+norm-matched random-error control replaces the SAE error $e$ by an error of the same norm in a uniformly random
+direction. (d) At a located site the honest--dishonest activation difference splits exactly into a reconstructed and
+an error part; each is patched into the dishonest run and its restoration of the output divergence is measured
+(Eqs.~\ref{eq:restoration}--\ref{eq:decomp}).}
+\label{fig:methods}
+\end{figure}
+
+\section{Experimental methodology}\label{sec:methods}
+
+\subsection{Models, sites and activation extraction}\label{sec:models}
+
+GPT-2 Small has 12 blocks and a residual stream of width 768. All GPT-2 SAEs read the activation entering block $\ell$
+(\texttt{blocks.$\ell$.hook\_resid\_pre} in TransformerLens \citep{transformerlens2022}). In Gemma-2-2B (26 layers,
+width 2{,}304) we use the public Gemma Scope SAEs \citep{gemmascope2024} at the output of each layer, the site on which
+they were trained. The two hook conventions follow each SAE family and imply no layer correspondence between the
+models; cross-model comparisons are therefore made at matched relative depth and are descriptive. The
+beginning-of-sequence (BOS) position is excluded from SAE training, from reconstruction metrics and from every splice.
+Activations for the information and causal experiments are taken at the final token of each statement or prompt, the
+position from which the next token is predicted; the causal site sweep also covers earlier positions. Models,
+tokenizers, SAEs and datasets are pinned to fixed revisions and hashes.
+
+\subsection{Datasets and splits}\label{sec:data}
+
+\emph{OpenWebText} (OWT): 1{,}000 documents, split 800/100/100 by document and truncated to 128 tokens, giving
+101{,}600 training, 12{,}700 validation and 12{,}700 test tokens excluding BOS. The data-scaled SAEs use about 100M
+further tokens from a shard that excludes every document in this sample. \emph{Geometry of Truth} (GoT)
+\citep{marks2023geometry}: the \texttt{cities} and \texttt{neg\_cities} statements (1{,}496 each) form the truth task,
+split by city into 1{,}046/224/226 per set so that no city appears in two splits. The training split is divided further
+into city groups A and B: training objectives may use only group A, and independent evaluation readers are fitted on
+group B, so no reader is ever the training teacher. The \texttt{companies}, \texttt{common\_claim} and
+\texttt{counterfact} families test transfer to other kinds of statements. \emph{RepE-LM} is a persona-instruction task
+we constructed so that an honest and a dishonest instruction differ in exactly one token at a fixed position; 506
+statements, each in 20 variants, are split by statement (417 training, 89 validation and a separate test split), with
+honest-synonym controls, held-out wordings and neutral one-word swaps (Appendix~\ref{app:details}). It replaces persona
+prompts derived from representation engineering \citep{zou2023representation} whose length alone predicted the label
+(AUROC 0.80). \emph{The Pile}: for Gemma we sample 512 evaluation and 64 disjoint reference documents from the
+validation file of the uncopyrighted Pile \citep{gao2020pile}, truncated to 1{,}024 tokens.
+
+\input{tables/t_overview}
+
+\subsection{Sparse autoencoders}\label{sec:saes}
+
+\emph{Base GPT-2 SAEs.} At each of the 12 layers we trained ReLU, TopK ($k=128$) and JumpReLU SAEs
+(Eqs.~\ref{eq:relu}--\ref{eq:jumprelu}) with 3{,}072 latents and a target L0 of 128, with three seeds (42, 1042, 2042),
+giving 108 SAEs. Each was trained in one uninterrupted run of 15{,}000 Adam steps (learning rate $3\times10^{-4}$, batch
+256 sampled with replacement, gradient clipping at 10): 3.84M samples drawn from the 101{,}600 unique training tokens,
+about 38 passes. Architectures are compared only when every run's L0 on OWT is within $\pm10\,\%$ of the target; 107 of
+108 runs qualify, and the unmatched layer-0 JumpReLU run is kept but excluded from rankings.
+
+\emph{Data-scaled GPT-2 SAEs.} At layers 1, 8 and 11 we trained TopK SAEs with the auxiliary dead-latent loss,
+BatchTopK SAEs and ReLU SAEs controlled to L0 $=128$, each with 12{,}288 latents and three seeds, on 99{,}999{,}744
+unique OWT tokens (24{,}414 steps of 4{,}096 tokens, one pass, no repetition), with the encoder initialised to the
+decoder transpose and cosine learning-rate decay. A TopK width ablation at 3{,}072 latents with the same recipe
+separates data and recipe from width, and a TopK SAE whose decoder stays at its random initialisation is a sanity
+baseline \citep{korznikov2026random}. A modern straight-through JumpReLU did not settle at L0 $=128$ in a pilot and was
+not run.
+
+\emph{Public SAEs.} The \texttt{gpt2-small-res-jb} SAEs \citep{bloom2024gpt2} (24{,}576 latents, about 300M
+training tokens, 128-token contexts) serve as an external GPT-2 family. In Gemma-2-2B we use the canonical width-16k
+Gemma Scope SAEs; at layers 5, 12 and 19 our measured L0 is within 4\,\% of the released values.
+
+\emph{Fine-tuned SAEs.} Truth-focused fine-tunes run 500 steps from a base SAE at learning rate $10^{-5}$, with the
+sparsity controller continued from the base coefficient and pre-registered guards on OWT L0 ($\pm5\,\%$ of the base),
+OWT EV and splice damage. Behaviour-targeted and truth-subspace fine-tunes start from the data-scaled TopK SAEs, whose
+L0 is fixed at 128, and run for 5M OWT tokens at learning rate $2\times10^{-5}$.
+
+\subsection{Evaluation protocols}\label{sec:protocols}
+
+Reconstruction is measured on held-out OWT tokens. Behaviour is measured by splicing the reconstruction into a single
+layer at every non-BOS position (Eq.~\ref{eq:dce}), together with an identity splice that must change nothing, a
+norm-matched random-error splice and a mean-ablation splice. Information is measured with frozen and re-fitted readers
+on validation statements, with isotropic-noise and PCA references (Eq.~\ref{eq:gaps}). Causal preservation is measured
+at sites selected on training prompts and confirmed on validation prompts by patching 200 matched-norm random vectors
+per cell, synonym swaps and neutral swaps as controls (Eqs.~\ref{eq:restoration}--\ref{eq:decomp}).
+
+\subsection{Statistics}\label{sec:stats}
+
+Seeded GPT-2 comparisons are paired by seed. Fine-tuning comparisons use the pre-registered ``consistent'' rule (better
+on all three seeds and a mean paired difference above twice its standard deviation). Comparisons between SAE families
+require all nine cross-seed pairs to agree and a Welch 95\,\% interval that excludes zero. Information gaps use
+statement-grouped paired bootstraps, and Gemma results use document-bootstrap intervals over one pretrained SAE per
+layer, which describe sampling uncertainty, not training variability. The within-layer reanalysis uses fixed-effects
+regressions with layer and architecture effects and Freedman--Lane permutation within layer. Multiplicity is controlled
+by the Holm procedure within pre-registered families and by Benjamini--Hochberg (BH) across SAEs; a fine-tuning
+criterion is applied per cell without correction, which we state wherever it matters.
+
+One design limitation affects the two cross-model splicing analyses. Their $p$-values come from 1{,}000 bootstrap
+resamples, $p=2\min(\text{tail})+1/1000$, so the smallest attainable value is about 0.002. Holm's procedure over 159
+cells multiplies the smallest $p$ by 159, so no cell can reach 0.05 whatever the effect size (the smallest adjusted
+value is 0.159). For those analyses the pre-registered Holm labels carry no evidential weight in either direction, and
+we report the uncorrected interval verdicts as descriptive. Minimum detectable effects of the GPT-2 design (two-sided
+$\alpha=0.05$, power 0.80) are 0.030--0.048 AUROC for one SAE's truth gap, about 0.05--0.09 AUROC between SAE
+families, and 0.013--0.107 for one SAE's causal preservation share, depending on the site (Appendix~\ref{app:stats}).
+
+\subsection{Evidence levels, pre-registration and held-out evaluation}\label{sec:evidence}
+
+Each result carries one evidence label. \evlabel{test}: a held-out split evaluated once under a written protocol.
+\evlabel{confirmed test}: a pre-registered comparison first seen on validation data and confirmed in one pre-registered
+held-out evaluation. \evlabel{validation}: a pre-registered analysis on validation data, which were also used to compare
+methods, so effect sizes may be optimistic. \evlabel{exploratory}: not pre-registered, or diagnostic. Where held-out
+rows had been scored before for a different quantity we say that they were \emph{previously exposed}. From the
+within-layer reanalysis onwards, hypotheses, criteria, script hashes and checkpoint hashes were written before each
+run, and test splits were never used for training, tuning or method selection. The truth test split had been scored
+for the base SAEs before the confirmatory pass, so truth results on it are reported as previously exposed; the RepE-LM
+test split was evaluated exactly once. Appendix~\ref{app:leakage} lists every exposure, and Table~\ref{tab:evidence}
+gives the label and result folder of every experiment.

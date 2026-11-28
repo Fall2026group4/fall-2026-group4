@@ -1,0 +1,150 @@
+\section{Mathematical background}\label{sec:background}
+
+This section defines every quantity used in the paper. Vectors are bold in Fig.~\ref{fig:framework} and plain in the
+text. All definitions follow the implementation in the accompanying repository (see Data and code availability).
+
+\subsection{Sparse autoencoders}\label{sec:bg-sae}
+
+Let $x\in\mathbb{R}^d$ be the residual-stream activation at one token position of layer $\ell$ ($d=768$ for GPT-2
+Small, $d=2{,}304$ for Gemma-2-2B). An SAE with $m$ latents computes a pre-activation, a sparse code and a
+reconstruction:
+\begin{equation}\label{eq:sae}
+h = W_{\mathrm{enc}}(x-b_{\mathrm{dec}})+b_{\mathrm{enc}},\qquad
+z = f(h)\in\mathbb{R}^{m}_{\ge 0},\qquad
+\hat{x} = W_{\mathrm{dec}}\,z+b_{\mathrm{dec}},
+\end{equation}
+with $W_{\mathrm{enc}}\in\mathbb{R}^{m\times d}$, $W_{\mathrm{dec}}\in\mathbb{R}^{d\times m}$, encoder bias
+$b_{\mathrm{enc}}\in\mathbb{R}^{m}$ and decoder bias $b_{\mathrm{dec}}\in\mathbb{R}^{d}$, which is subtracted before
+encoding and added after decoding. The columns of $W_{\mathrm{dec}}$ are renormalised to unit $\ell_2$ norm after every
+optimisation step, so latent magnitudes are not traded against decoder norms. The reconstruction error is
+$e=x-\hat{x}$, so that $x=\hat{x}+e$ holds exactly, and the sparsity of a code is $\lVert z\rVert_0$, the number of
+active latents. We write L0 for its mean over tokens.
+
+The architectures differ only in the sparsity function $f$ and in the penalty $P(z)$ added to the training objective.
+\begin{alignat}{3}
+&\text{ReLU:}\quad && f(h)=\max(0,h), &\qquad& P(z)=\textstyle\sum_i z_i=\lVert z\rVert_1,\label{eq:relu}\\
+&\text{TopK:}\quad && f(h)=\operatorname{TopK}_k\!\left(\max(0,h)\right), && P(z)=0,\label{eq:topk}\\
+&\text{JumpReLU:}\quad && f(h)=\max(0,h)\odot H(h-\theta), && P(z)=\textstyle\sum_i s\!\left((h_i-\theta_i)/\tau\right).
+\label{eq:jumprelu}
+\end{alignat}
+$\operatorname{TopK}_k$ keeps the $k$ largest entries and sets the rest to zero, $H$ is the Heaviside step applied
+elementwise, $\theta\in\mathbb{R}^{m}_{>0}$ is a learned per-latent threshold (parameterised as $\exp(\log\theta)$),
+and $s$ is the logistic sigmoid. In our JumpReLU the step is differentiated through a straight-through sigmoid gate
+$g=\mathrm{sg}(H(h-\theta))-\mathrm{sg}(s((h-\theta)/\tau))+s((h-\theta)/\tau)$, where $\mathrm{sg}$ stops the
+gradient, with temperature $\tau=0.1$; the penalty is the matching sigmoid estimate of L0. This surrogate is simpler
+than the published rectangle-kernel estimator \citep{rajamanoharan2024jumping}, which the Gemma Scope SAEs use. Because
+their thresholds are positive, $\max(0,h)\odot H(h-\theta)=h\odot H(h-\theta)$ and the two inference rules coincide.
+BatchTopK \citep{bussmann2024batchtopk} keeps the $kB$ largest entries of $\max(0,h)$ over a batch of $B$ tokens during
+training and, at inference, a global threshold $t$ estimated during training: $f(h)=\max(0,h)\odot H(\max(0,h)-t)$.
+
+\paragraph{Training objective} Every SAE is trained to minimise
+\begin{equation}\label{eq:loss}
+\mathcal{L}=\frac{1}{d}\,\bigl\lVert x-\hat{x}\bigr\rVert_2^2+\lambda\,P(z),
+\end{equation}
+averaged over a batch. For TopK, $\lambda=0$ and sparsity is fixed by $k$. For ReLU and JumpReLU, $\lambda$ is adapted
+every 25 steps by a multiplicative controller towards a target L0 $L^{\star}$:
+$\lambda\leftarrow\lambda\exp\bigl(\eta\operatorname{clip}(\log(\bar{L}_0/L^{\star}),-2,2)\bigr)$, where $\bar{L}_0$ is
+an exponential moving average of the batch L0 and $\eta=0.5$. The data-scaled TopK SAEs add the auxiliary dead-latent
+loss of \citet{gao2024scaling}, which reconstructs the residual error from the most active currently dead latents.
+
+\subsection{Reconstruction}\label{sec:bg-recon}
+
+Over an evaluation set of $N$ tokens with mean activation $\bar{x}$,
+\begin{equation}\label{eq:ev}
+\mathrm{EV}=1-\frac{\sum_n\lVert x_n-\hat{x}_n\rVert_2^2}{\sum_n\lVert x_n-\bar{x}\rVert_2^2},\qquad
+\mathrm{NMSE}=1-\mathrm{EV},\qquad
+\cos=\frac{1}{N}\sum_n\frac{x_n^{\top}\hat{x}_n}{\lVert x_n\rVert_2\lVert\hat{x}_n\rVert_2}.
+\end{equation}
+Higher EV and cosine and lower NMSE are better. Because activation norms grow with depth, raw MSE is never averaged
+across layers, and improvements are reported as $100\times(\text{baseline}-\text{improved})/\text{baseline}$.
+
+\subsection{Behavioural preservation}\label{sec:bg-behaviour}
+
+Let $p(\cdot\mid t_{\le i})$ be the model's next-token distribution and $\hat{p}(\cdot\mid t_{\le i})$ the distribution
+when $x$ is replaced by $\hat{x}$ at layer $\ell$ for every non-BOS position. Over the $N'$ predictions made at non-BOS
+positions,
+\begin{equation}\label{eq:dce}
+\Delta\mathrm{CE}=\frac{1}{N'}\sum_i\Bigl[-\log\hat{p}(t_{i+1}\mid t_{\le i})+\log p(t_{i+1}\mid t_{\le i})\Bigr],\qquad
+\mathrm{KL}(p\,\Vert\,\hat{p})=\frac{1}{N'}\sum_i\sum_v p(v\mid t_{\le i})\log\frac{p(v\mid t_{\le i})}{\hat{p}(v\mid
+t_{\le i})}.
+\end{equation}
+$\Delta$CE is measured in nats per prediction; lower is better for both. Loss recovered relative to mean ablation is
+$(\mathrm{CE}_{\mathrm{mean}}-\mathrm{CE}_{\mathrm{SAE}})/(\mathrm{CE}_{\mathrm{mean}}-\mathrm{CE}_{\mathrm{orig}})$,
+where $\mathrm{CE}_{\mathrm{mean}}$ replaces the activation by its mean over a disjoint reference set.
+
+\paragraph{Norm-matched random-error control} To ask whether the SAE's error is more harmful than an arbitrary error of
+the same size, we splice in
+\begin{equation}\label{eq:random}
+\tilde{x}=x+\lVert e\rVert_2\,u,\qquad u\sim\mathrm{Uniform}(S^{d-1}),
+\end{equation}
+drawn independently for every token, and report the damage ratio $\rho=\Delta\mathrm{CE}(\hat{x})/\Delta\mathrm{CE}
+(\tilde{x})$ or the paired difference $\Delta\mathrm{CE}(\hat{x})-\Delta\mathrm{CE}(\tilde{x})$. A ratio above one
+means that the SAE error is more harmful than a random error of equal norm.
+
+\subsection{Information preservation}\label{sec:bg-info}
+
+For a binary task label $y$ and a reader that scores activations, information is measured by the area under the ROC
+curve (AUROC; 0.5 is chance). A \emph{frozen} reader $w$ is fitted on original activations of training statements and
+applied unchanged; a \emph{re-fitted} reader $w'$ is fitted on reconstructions of the same training statements. On
+evaluation statements,
+\begin{equation}\label{eq:gaps}
+G_{\mathrm{frz}}=\mathrm{AUROC}(w^{\top}x)-\mathrm{AUROC}(w^{\top}\hat{x}),\qquad
+G_{\mathrm{refit}}=\mathrm{AUROC}(w^{\top}x)-\mathrm{AUROC}(w'^{\top}\hat{x}).
+\end{equation}
+Lower gaps are better; a gap of zero means no measurable loss for that reader. Readers are L2-regularised logistic
+regressions unless stated otherwise; a mass-mean reader uses $w=\mu_{+}-\mu_{-}$, the difference of class means, and
+re-fitted multilayer perceptrons test nonlinear decodability. The frozen gap asks whether $\hat{x}$ stays where the
+original reader was fitted; the re-fitted gap asks whether the label is still linearly decodable. Neither measures
+information in the information-theoretic sense: both measure what a given reader recovers from a finite sample. Two
+references separate SAE-specific loss from generic perturbation: the gap under isotropic noise of norm
+$\lVert e\rVert_2$ (Eq.~\ref{eq:random}) and the gap under a PCA reconstruction (below). To test whether the SAE error
+is concentrated along the task direction, we compare the squared error along the unit mass-mean direction $\hat{w}$
+with its average per dimension: the enrichment $\frac{1}{n}\sum_j(e_j^{\top}\hat{w})^2/(\lVert e_j\rVert_2^2/d)$ over
+the $n$ evaluation statements is one in expectation for an isotropic error and larger when the error is aligned with
+the task direction.
+
+\paragraph{PCA under three constraints} A PCA reference fitted on OWT activations reconstructs
+$\hat{x}_{\mathrm{PCA}}=\bar{x}+U_kU_k^{\top}(x-\bar{x})$ with the top-$k$ principal directions $U_k$. We choose $k$ in
+three ways (Fig.~\ref{fig:methods}b): \emph{error-matched}, so that PCA's OWT NMSE equals the SAE's (in practice
+$k=298$--519); \emph{capacity-matched}, $k=128$, the SAE's per-token active budget on OWT; and \emph{task-matched}, $k$
+equal to the SAE's measured L0 on the task prompts. The compared quantity is
+$G_{\mathrm{refit}}^{\mathrm{SAE}}-G_{\mathrm{refit}}^{\mathrm{PCA}}$, where negative values favour the SAE.
+
+\subsection{Causal preservation}\label{sec:bg-causal}
+
+For a pair of prompts that differ in one instruction token, honest ($H$) and dishonest ($U$), let $x_H$ and $x_U$ be
+the activations at a site ($\ell$, position) and $p_{U+v}$ the output distribution of the dishonest run when its
+activation at that site is replaced by $x_U+v$. The \emph{restoration} produced by a patch $v$ is
+\begin{equation}\label{eq:restoration}
+T(v)=\mathrm{KL}(p_H\,\Vert\,p_U)-\mathrm{KL}(p_H\,\Vert\,p_{U+v}),
+\end{equation}
+in nats; the share of the effect carried at a site is $T(\Delta)/\mathrm{KL}(p_H\Vert p_U)$ with $\Delta=x_H-x_U$. The
+activation difference splits exactly into a reconstructed and an error part,
+\begin{equation}\label{eq:decomp}
+\Delta=\Delta_{\mathrm{rec}}+\Delta_{\mathrm{err}},\qquad
+\Delta_{\mathrm{rec}}=\hat{x}_H-\hat{x}_U,\qquad
+\Delta_{\mathrm{err}}=e_H-e_U,
+\end{equation}
+and we define the \emph{causal preservation} of the SAE as $T(\Delta_{\mathrm{rec}})/T(\Delta)$, the interaction as
+$I=T(\Delta)-T(\Delta_{\mathrm{rec}})-T(\Delta_{\mathrm{err}})$, and the Shapley share
+$\phi_{\mathrm{rec}}=\frac{1}{2}\bigl(T(\Delta_{\mathrm{rec}})+T(\Delta)-T(\Delta_{\mathrm{err}})\bigr)$, which is not
+read additively when $|I|$ is large. Because the error term is kept, a patch of any subset $S$ of latents has the form
+$x_U+W_{\mathrm{dec},S}(z_{H,S}-z_{U,S})$: it adds one vector to the original activation and does not route downstream
+computation through SAE nonlinearities. These patches therefore measure how much of an effect the reconstruction
+\emph{carries}, not whether the model's computation is \emph{mediated} by SAE latents. A mediated test splices SAEs
+into the forward pass so that later layers receive reconstructions (Section~\ref{sec:f3}).
+
+\subsection{Targeted training objectives}\label{sec:bg-objectives}
+
+Three fine-tuning objectives start from a trained SAE and add one term to Eq.~(\ref{eq:loss}), always against a control
+trained on identical tokens without that term. \emph{Truth-focused reconstruction} (Method~A) adds the reconstruction
+loss of truth statements from city group A to OWT replay. \emph{Behaviour-targeted training} adds
+$\alpha\,\mathrm{KL}(p\,\Vert\,\hat{p})$ on OWT \citep{karvonen2025kl}, with $\alpha$ set by matching the scale of the two
+terms on the first batch. \emph{Truth-subspace preservation} (TSP) adds
+\begin{equation}\label{eq:tsp}
+\lambda_S\,\frac{\lVert P_S^{\top}(x-\hat{x})\rVert_2^2}{\lVert P_S^{\top}(x-\bar{x}_A)\rVert_2^2},
+\end{equation}
+on group-A truth statements, where the columns of $P_S\in\mathbb{R}^{d\times 8}$ span a rank-8 truth subspace built
+from class-mean differences of group-A activations (per polarity and pooled, with grouped bootstrap resamples) and
+$\bar{x}_A$ is the group-A mean. The same term with label-shuffled, random and top-principal subspaces serves as the
+control.

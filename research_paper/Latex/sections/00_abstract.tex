@@ -1,16 +1,22 @@
 \begin{abstract}
-Sparse autoencoders (SAEs) are widely used to interpret language-model activations, an approach that assumes an SAE
-reconstruction is a faithful substitute for the activation it replaces. We test this assumption by measuring four
-levels of faithfulness separately: reconstruction, information preservation, behavioural faithfulness and causal
-preservation. In GPT-2 Small we evaluate 108 in-house ReLU, TopK and JumpReLU SAEs across all twelve layers, together
-with data-scaled, behaviour-targeted and public SAEs; in Gemma-2-2B we evaluate public Gemma Scope SAEs at three layers.
-Four findings emerge. First, within a layer, reconstruction error predicts the behavioural damage caused by splicing an
-SAE into the model, but it does not robustly predict the loss of truth information. Second, conclusions about
-information depend on how it is measured: frozen probes exaggerate the loss, re-trained readers reveal a smaller but
-real loss, and whether an SAE or PCA preserves more depends on the comparison constraint. Third, the reconstruction
-preserves most of a located causal effect at an early site but only about two-thirds of it at later sites. Fourth,
-more data and wider SAEs improve reconstruction and behaviour on held-out data without a confirmed gain in truth
-information, and behaviour-targeted training is a trade-off. In Gemma-2-2B, SAE errors also damage next-token
-prediction more than random errors of equal norm. Reconstruction quality is necessary but insufficient evidence of
-SAE faithfulness.
+Sparse autoencoders (SAEs) are used to interpret language-model activations on the assumption that a reconstruction
+can stand in for the activation it replaces. We test this assumption by measuring four properties separately:
+reconstruction, information preservation, behavioural preservation and causal preservation. We evaluate 108 in-house
+ReLU, TopK and JumpReLU SAEs at all twelve layers of GPT-2 Small, plus data-scaled, behaviour-targeted and public SAEs,
+and Gemma Scope SAEs in Gemma-2-2B, with pre-registered comparisons, matched controls and held-out tests. Within a
+layer, reconstruction error predicts the next-token damage caused by splicing it into the model, but not robustly the
+loss of truth information. SAE errors are more harmful than random errors of equal norm in most GPT-2 SAEs and all 36
+Gemma Scope SAEs tested. Information estimates depend on the reader and on the PCA baseline's constraint: frozen probes
+exaggerate the loss, re-trained probes reveal a smaller but real loss, and in 20 tested cells SAEs were never better
+than PCA at equal reconstruction error yet never worse, on held-out data, at an equal number of active dimensions. On
+validation data, the reconstruction retains 93--97\,\% of one located persona-instruction effect at an early site but
+only 62--68\,\% at later sites. Training on 100 million tokens at four times the width reduced held-out reconstruction
+error by 31--74\,\% and splice damage by 35--79\,\% without a detectable gain in truth information. Reconstruction
+quality is necessary but not sufficient evidence of faithfulness; SAE evaluations should report each property, the
+reader and the comparison constraint separately.
 \end{abstract}
+
+\begin{keyword}
+sparse autoencoders \sep mechanistic interpretability \sep faithfulness \sep activation patching \sep probing \sep
+language models
+\end{keyword}

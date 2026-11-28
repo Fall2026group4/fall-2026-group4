@@ -50,14 +50,26 @@ The build stored each figure's original path (`/PTEX.FileName`). Each was extrac
 | Milestone | Status |
 |---|---|
 | M1: reference PDF, checksums, 13 vector figures, ledger | done |
-| M2: template, front matter, §1–§4 | pending |
+| M2: template, front matter, §1–§4, bibliography | done: pages 1–9 word-for-word identical to the recovered PDF (differences only in apostrophe/math glyph encoding); page starts match on 8 of 10 pages, the other two by one word and one line |
 | M3: §5 results (Findings 1–4) | pending |
 | M4: §6–§8, declarations, references | pending |
 | M5: appendices A–H | pending |
 | M6: verification against the recovered PDF, clean build, tests, source ZIP | pending |
 
+## Bibliography
+43 references printed in the recovered PDF: 29 match existing `references.bib` keys (kept; author fields kept from the
+committed file), 14 are new and were verified against their sources on 2026-11-28 (arXiv API for 10; Crossref for
+Olshausen & Field 1996 and Olah et al. 2020; the article pages for the two Transformer Circuits works). The uncited
+`neuronpedia` entry is kept.
+
+## Build environment
+TinyTeX (TeX Live 2026, pdfTeX 1.40.29) in the user's home directory; `elsarticle` 3.5. The recovered PDF was built
+with pdfTeX 1.40.28 using T1-encoded bitmap (Type 3) EC fonts, i.e. without Latin Modern; the reconstruction uses T1 with
+Latin Modern vector fonts. Wording is unaffected; line breaks can shift by a word or a line.
+
 ## Discrepancies and open items
-(none yet)
+* Cross-references to appendices print as "Appendix Appendix A" in the recovered PDF (an `elsarticle` quirk with
+  `Appendix~\ref{…}`). Reproduced as in the original; to be fixed only with the authors' approval.
 
 ## Relationship with PR #61 (Dhruv Rai)
 To be checked: whether the 45-page text already contains #61's three updates (E1 validation outcome, SIL inconclusive
