@@ -51,8 +51,8 @@ The build stored each figure's original path (`/PTEX.FileName`). Each was extrac
 |---|---|
 | M1: reference PDF, checksums, 13 vector figures, ledger | done |
 | M2: template, front matter, §1–§4, bibliography | done: pages 1–9 word-for-word identical to the recovered PDF (differences only in apostrophe/math glyph encoding); page starts match on 8 of 10 pages, the other two by one word and one line |
-| M3: §5 results (Findings 1–4) | pending |
-| M4: §6–§8, declarations, references | pending |
+| M3: §5 results (Findings 1–4), Tables 2–7, Figs. 3–8 | done: word diff of pages 10–25 shows only appendix letters and table numbers (pending M5), apostrophe encoding and float positions |
+| M4: §6–§8, declarations, references | done: declarations keep the red author placeholders; rendered reference list matches the printed one word for word |
 | M5: appendices A–H | pending |
 | M6: verification against the recovered PDF, clean build, tests, source ZIP | pending |
 
@@ -67,10 +67,24 @@ TinyTeX (TeX Live 2026, pdfTeX 1.40.29) in the user's home directory; `elsarticl
 with pdfTeX 1.40.28 using T1-encoded bitmap (Type 3) EC fonts, i.e. without Latin Modern; the reconstruction uses T1 with
 Latin Modern vector fonts. Wording is unaffected; line breaks can shift by a word or a line.
 
+## Numerical cross-check (M3–M4)
+Numbers in §5–§8 that were already in the 39-page source come from the committed generated tables. The 31 numbers that
+were new in the 45-page text were each traced to a committed result README: cross-model splicing (`cross_model/
+xb_matched_splicing/`, incl. `a4_ctx128/`), XTG (`cross_model/xtg_truth_preservation/`), SIL
+(`repe/sae_in_the_loop_mediation/`), E1 (`shared/e1_task_l0_matched_topk/`), the Gemma width×L0 study
+(`gemma2_pile/r3_gemma_scope_ladder/`), XF (`cross_model/xf_fresh_cities_test/`) and the truth-subspace replication
+(`geometry_of_truth/truth_subspace_preservation/replication/`). No discrepancy found. Rounding noted, not changed:
+res-jb layer-8 L0 is 67 on OWT-XM and 68 on the Pile; the text reports 67.
+
 ## Discrepancies and open items
 * Cross-references to appendices print as "Appendix Appendix A" in the recovered PDF (an `elsarticle` quirk with
   `Appendix~\ref{…}`). Reproduced as in the original; to be fixed only with the authors' approval.
 
 ## Relationship with PR #61 (Dhruv Rai)
-To be checked: whether the 45-page text already contains #61's three updates (E1 validation outcome, SIL inconclusive
-specificity, PCA-CM-T P1 confirmed).
+PR #61 (`dhruv-paper-sil-pcacm` → `main`, open) edits the 39-page files `sections/09_discussion.tex` and
+`tables/t_evidence.tex` (plus a changelog entry). All three of its updates are already in the recovered 45-page text:
+E1 "only 1 of the 4 … persists after BH" (Table 2, §5.2), SIL random-decoder control also "mediated", specificity
+inconclusive (Table 2, §5.3, §7), PCA-CM test "0 of 20 cells" (Table 2, §5.2). The recovery therefore does not need #61's
+text and does not touch its branch. Coordination needed before either merges: the recovery stops using
+`09_discussion.tex` (the 45-page Discussion is `06_discussion.tex`), and `t_evidence.tex` must be checked against the
+recovered Table J.32 in M5.
