@@ -43,7 +43,7 @@ The build stored each figure's original path (`/PTEX.FileName`). Each was extrac
 * The figure-generating code for the new and regenerated figures (the updated `build_paper_artifacts.py` was not
   committed). The figure files themselves are exact.
 * The `.svg` copies in `Latex_Fig/` still show the older figure versions.
-* The research highlights (a separate file, not in the PDF); a new draft is needed for author approval.
+* The research highlights (a separate file, not in the PDF). A new draft is in `HIGHLIGHTS_DRAFT.md`, awaiting author approval.
 * Exact page breaks and float placement may differ slightly.
 
 ## Progress
@@ -54,7 +54,20 @@ The build stored each figure's original path (`/PTEX.FileName`). Each was extrac
 | M3: §5 results (Findings 1–4), Tables 2–7, Figs. 3–8 | done: word diff of pages 10–25 shows only appendix letters and table numbers (pending M5), apostrophe encoding and float positions |
 | M4: §6–§8, declarations, references | done: declarations keep the red author placeholders; rendered reference list matches the printed one word for word |
 | M5: appendices A–J (Tables D.8–J.32, Figs. E.9–H.12) | done: whole document has 26,318 words in both PDFs and the same word multiset (differences only in math-glyph encoding); 44 pages instead of 45 (Latin Modern vs bitmap EC fonts; float placement) |
-| M6: verification against the recovered PDF, clean build, tests, source ZIP | pending |
+| M6: verification against the recovered PDF, clean build, tests, source ZIP | done (2026-11-28): see Final verification |
+
+## Final verification (M6)
+| Check | Result |
+|---|---|
+| Wording | 26,318 words in both PDFs, identical as a multiset; remaining diffs are math-glyph encoding, apostrophe glyphs and float placement |
+| Equations (1)–(12) | identical wording and numbering; page 7 visually identical |
+| Figures | 13 files = the exact vector objects of the recovered PDF; captions match word for word |
+| Tables 1–7, D.8–J.32 | rendered text matches; captions and numbering match |
+| Citations and references | 43 printed references match word for word |
+| Clean build | `git archive` of the branch into an empty directory, `latexmk -pdf`: exit 0, 44 pages, 0 undefined references or citations, 0 missing files, 0 overfull boxes; only the 4 known `hyperref` `\corref` warnings |
+| Tests | `python -m pytest -q src/tests`: 296 passed, 2 skipped |
+| Pages | 44 instead of 45 (fonts; see Build environment) |
+| `Latex/main.pdf` | replaced by the rebuilt 44-page PDF; the 39-page PDF stays in Git history |
 
 ## Bibliography
 43 references printed in the recovered PDF: 29 match existing `references.bib` keys (kept; author fields kept from the
