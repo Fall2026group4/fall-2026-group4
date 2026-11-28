@@ -53,7 +53,7 @@ random-error control; it is supported at a layer if the lower bound of the 95\,\
 mean paired difference is above zero. At each of layers 5, 12 and 19, the reconstruction of 512 Pile documents
 (254{,}144 non-BOS tokens per layer) is spliced back at that layer only (\evlabel{validation}). All five pre-registered
 validity gates passed, including an identity splice and a repeated pass that changed the output by exactly zero
-(Appendix~\ref{app:gemma}). At their released sparsity the SAEs explain 0.813, 0.770 and 0.789 of the variance
+(\ref{app:gemma}). At their released sparsity the SAEs explain 0.813, 0.770 and 0.789 of the variance
 (Table~\ref{tab:m6}). Splicing raises cross-entropy by 0.071, 0.115 and 0.177 nats per prediction, from an original
 1.938, whereas the random-error control raises it by 0.029, 0.039 and 0.080 nats. The mean paired differences are 0.041,
 0.077 and 0.099 nats, with 95\,\% intervals [0.036, 0.046], [0.073, 0.082] and [0.094, 0.105] (Fig.~\ref{fig:hg1}); H-G1
@@ -63,7 +63,7 @@ not ranked.
 \paragraph{The Gemma result holds across width and sparsity} A pre-registered extension applied the same pipeline and
 the same 512 documents to 36 Gemma Scope SAEs at layers 5, 12 and 19, including the three above, spanning widths of
 16k, 32k and 65k latents and four to five released sparsity levels per width (measured L0 12.5--461.5, EV 0.66--0.91;
-\evlabel{validation}; Appendix~\ref{app:gemma}). It reproduced the three H-G1 differences above to three decimals, and
+\evlabel{validation}; \ref{app:gemma}). It reproduced the three H-G1 differences above to three decimals, and
 the SAE splice was more harmful than the norm-matched random error for all 36 SAEs after Holm correction over the 36,
 with ratios of mean damage between 1.4 and 6.2. The behavioural finding in Gemma therefore does not depend on the width
 or sparsity of the canonical release. The documents had already been read by the first Gemma experiment, and each
@@ -138,7 +138,7 @@ original activations and applied unchanged to SAE reconstructions loses 0.28--0.
 reader is to any perturbation of its input. Part of it, however, is specific to the SAE: a copy of the SAE's own error
 assigned at random to other statements lowers the frozen reader's AUROC by only 0.15--0.20 at layers 6--11, against
 0.26--0.32 for the error itself. About a third to a half of the frozen drop at those layers is therefore SAE error
-aligned with the truth label (Appendix~\ref{app:sensitivity}).
+aligned with the truth label (\ref{app:sensitivity}).
 
 \paragraph{Re-fitted readers show a smaller but real loss} Readers re-trained on the reconstructions are 0.07--0.12
 AUROC worse than readers trained on original activations, and no cell meets the pre-registered 0.02 tolerance for
@@ -159,7 +159,7 @@ frozen persona gap is 1.9--3.4 times the gap caused by norm-matched noise, and r
 the re-fitted gap is 0.08--0.22 and its statement-bootstrap interval excludes zero for all 99 base SAEs at layers 1--11.
 A neutral one-word swap also loses information. The raw persona gap is larger only because the persona contrast is far
 more decodable; normalised by that headroom, no layer shows a persona-specific loss, and the neutral contrast loses a
-significantly larger share at layers 5 and 7--11 (Appendix~\ref{app:sensitivity}). The contrast is also distorted
+significantly larger share at layers 5 and 7--11 (\ref{app:sensitivity}). The contrast is also distorted
 geometrically: for each pair, the reconstructed honest-minus-dishonest difference has a cosine of only 0.35--0.58 with
 the original difference, although the mean difference over all pairs is kept better (0.70--0.86). The SAE reconstructs
 each prompt reasonably well but their difference poorly, because the two reconstruction errors do not cancel.
@@ -214,7 +214,7 @@ Enrichment of the SAE error along the truth direction on GoT cities; 1 is isotro
 \paragraph{A caveat on architecture comparisons} Because TopK fires exactly 128 latents on task prompts while ReLU and
 JumpReLU fire 23--216, architecture differences on task metrics are confounded with task-level sparsity. Truncating
 every SAE to a common task-level L0 changes 13 of 19 orderings of the base architectures on task metrics
-(Appendix~\ref{app:sensitivity}). A pre-registered experiment then trained TopK SAEs at the task-level L0 of each
+(\ref{app:sensitivity}). A pre-registered experiment then trained TopK SAEs at the task-level L0 of each
 competitor (36 SAEs): of the four architecture differences that were significant at $k=128$, only one persists after BH
 correction (\evlabel{validation}), and GoT cities shows no architecture difference at either sparsity. We therefore do
 not rank the architectures on information or causal metrics.
@@ -244,7 +244,7 @@ at layer 11), with a handover at layers 7--8 (\evlabel{validation}; Fig.~\ref{fi
 pre-registered test against 200 matched-norm random vectors with Holm correction. The analysis sites were selected on
 training prompts and confirmed on validation prompts: the layer-1 persona slot, the layer-11 final token and, by a
 pre-registered amendment, the layer-8 final token. A same-meaning synonym swap travels the same route at about half the
-size, and template controls are described in Appendix~\ref{app:causal}.
+size, and template controls are described in \ref{app:causal}.
 
 \paragraph{How much of the effect the reconstruction carries} We patch the reconstructed and error parts of the
 activation difference separately (Eq.~\ref{eq:decomp}; Fig.~\ref{fig:methods}d). The reconstructed difference restores

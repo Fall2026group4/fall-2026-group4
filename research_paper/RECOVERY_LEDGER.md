@@ -90,8 +90,12 @@ xb_matched_splicing/`, incl. `a4_ctx128/`), XTG (`cross_model/xtg_truth_preserva
 res-jb layer-8 L0 is 67 on OWT-XM and 68 on the Pile; the text reports 67.
 
 ## Discrepancies and open items
-* Cross-references to appendices print as "Appendix Appendix A" in the recovered PDF (an `elsarticle` quirk with
-  `Appendix~\ref{…}`). Reproduced as in the original; to be fixed only with the authors' approval.
+* **Fixed 2026-11-28 (user-approved formatting corrections; wording unchanged):**
+  * "Appendix Appendix X" (11 places; `elsarticle` already prints "Appendix" in `\ref`) now reads "Appendix X".
+  * Bibliography case protection: SAELens, TransformerLens, Gemma Scope … Gemma 2, JumpReLU, AI, ACL had been
+    lower-cased by BibTeX (e.g. "Saelens", "aCL Anthology"); braces added in `references.bib`.
+* Open (for the restructured manuscript): the text uses both "re-trained" (abstract, introduction, Fig. 5 and E.9
+  legends, generated appendix tables) and "re-fitted" (results) for the same reader.
 
 * **Missing provenance, resolved 2026-11-28:** Appendix J names `build_final_paper_figures.py`, which was lost. It has
   been recreated (`scripts/shared/build_final_paper_figures.py`, user-approved) and rebuilds all 13 figures from

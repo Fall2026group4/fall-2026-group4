@@ -38,7 +38,7 @@ group B, so no reader is ever the training teacher. The \texttt{companies}, \tex
 \texttt{counterfact} families test transfer to other kinds of statements. \emph{RepE-LM} is a persona-instruction task
 we constructed so that an honest and a dishonest instruction differ in exactly one token at a fixed position; 506
 statements, each in 20 variants, are split by statement (417 training, 89 validation and a separate test split), with
-honest-synonym controls, held-out wordings and neutral one-word swaps (Appendix~\ref{app:details}). It replaces persona
+honest-synonym controls, held-out wordings and neutral one-word swaps (\ref{app:details}). It replaces persona
 prompts derived from representation engineering \citep{zou2023representation} whose length alone predicted the label
 (AUROC 0.80). \emph{The Pile}: for Gemma we sample 512 evaluation and 64 disjoint reference documents from the
 validation file of the uncopyrighted Pile \citep{gao2020pile}, truncated to 1{,}024 tokens.
@@ -97,7 +97,7 @@ cells multiplies the smallest $p$ by 159, so no cell can reach 0.05 whatever the
 value is 0.159). For those analyses the pre-registered Holm labels carry no evidential weight in either direction, and
 we report the uncorrected interval verdicts as descriptive. Minimum detectable effects of the GPT-2 design (two-sided
 $\alpha=0.05$, power 0.80) are 0.030--0.048 AUROC for one SAE's truth gap, about 0.05--0.09 AUROC between SAE
-families, and 0.013--0.107 for one SAE's causal preservation share, depending on the site (Appendix~\ref{app:stats}).
+families, and 0.013--0.107 for one SAE's causal preservation share, depending on the site (\ref{app:stats}).
 
 \subsection{Evidence levels, pre-registration and held-out evaluation}\label{sec:evidence}
 
@@ -109,5 +109,5 @@ rows had been scored before for a different quantity we say that they were \emph
 within-layer reanalysis onwards, hypotheses, criteria, script hashes and checkpoint hashes were written before each
 run, and test splits were never used for training, tuning or method selection. The truth test split had been scored
 for the base SAEs before the confirmatory pass, so truth results on it are reported as previously exposed; the RepE-LM
-test split was evaluated exactly once. Appendix~\ref{app:leakage} lists every exposure, and Table~\ref{tab:evidence}
+test split was evaluated exactly once. \ref{app:leakage} lists every exposure, and Table~\ref{tab:evidence}
 gives the label and result folder of every experiment.
