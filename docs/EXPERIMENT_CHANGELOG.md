@@ -742,3 +742,8 @@ No result changed. The history scan found no other rewritten row (only `9446e56`
 | File | Change | Reason |
 |---|---|---|
 | `architecture/diagrams/{OpenWebText.drawio.png, Sae_cloud_architecture.png, gpt2_sae_faithfulness_pipeline.svg, gpt2_sae_faithfulness_pipeline.drawio, build_gpt2_pipeline_diagram.py}` | removed; folder kept (`.gitkeep`) | diagrams no longer used; no script, test, result or paper references them. The SAE implementations are unaffected |
+
+## 2026-11-28: one-page project explanation added (user request; no experiment run)
+| File | Change | Reason |
+|---|---|---|
+| `my_explanation.pdf` | added | one-page plain-language explanation of the project (question, methods, findings, limitations); no result or claim changed |
