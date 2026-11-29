@@ -807,3 +807,16 @@ No result changed. The history scan found no other rewritten row (only `9446e56`
 | `docs/RESEARCH_PROGRESS.md` §69, `docs/RESEARCH_ROADMAP.md`, `research_paper/RECOVERY_LEDGER.md` | status recorded | |
 | `scripts/shared/build_final_paper_figures.py` (final pass) | journal set: Figs. 4 and H.12 redrawn for print at text width (no text below 7 pt) from the same verified Gemma inputs; the earlier re-layout workaround removed; only the two manuscript Gemma figures are written | publication-quality pass |
 | `research_paper/Latex/sections/05_results.tex`, `10_appendix.tex` (final pass) | Fig. 4 and H.12 captions name panels (a)-(d); appendix copies of moved text trimmed to the details the main text does not carry (no sentence repeated) | duplication check |
+
+## 2026-11-29: manuscript publication-quality cleanup (layout only; no experiment run, no number changed)
+| File | Change | Reason |
+|---|---|---|
+| `scripts/shared/build_final_paper_figures.py` | journal set: Fig. 2 schematic redrawn at text width; Figs. 3 and 5 redrawn at text width with (a)/(b) labels (Fig. 5 legend below the panels); Fig. 7 (former M3 and M4) redrawn as one figure `fig_causal`; same data as the original figure functions (checked programmatically) | legibility (>= ~7 pt), label overflow, legend covering curves |
+| `research_paper/Latex_Fig_journal/` | regenerated (`fig_causal` replaces `fig_m3_sites`/`fig_m4_preservation`), README updated | as above |
+| `research_paper/Latex/main.tex` | title "Behavioural"; `array`, `rotating`, `longtable`, `placeins`; ragged-right bibliography with URL breaks at / . - _ ; `\bibinfo` drops the stray space before a full stop; appendix-only float rules, 4 pt column gap, `\sidewaysinput` | spelling; bibliography formatting; appendix floats and wide tables |
+| `research_paper/Latex/sections/04_methodology.tex`, `05_results.tex` | Fig. 2 from the journal set (placement `[tbp]`); Fig. 7 as one figure | figures |
+| `research_paper/Latex/sections/09_declarations.tex` | generative-AI declaration no longer claims that commit metadata names the tool as a co-author (author-confirmation placeholder kept); CRediT note now reads "Repository commit history records changes to project files and does not determine authorship." | accuracy |
+| `research_paper/Latex/sections/10_appendix.tex` | "tokenised"; Tables F.17-F.18 on one landscape page; `\FloatBarrier` before each appendix; Fig. H.12 source moved up within Appendix H; provenance sentence (Fig. 2 now script-drawn) | floats near their appendix; readability |
+| `research_paper/Latex/tables/t_overview.tex`, `t_finalphase.tex` | ragged-right wrapped columns (Table 1 rows realigned; Table 2 without justification gaps) | layout |
+| `research_paper/Latex/tables/t_evidence_j32.tex` | longtable with wrapped columns at full size (was shrunk to ~44 %) ; cell text unchanged | readability |
+| `research_paper/Latex/main.pdf` | rebuilt (49 pages; main article 26) | |

@@ -500,3 +500,5 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
 * PENDING (authors): unchanged from 2026-11-28.
 * DONE (2026-11-29, final pass, uncommitted): Gemma figures redrawn for print (7 pt); duplication check. Remaining open:
   Neural Networks abstract and highlight limits; author items; merge of `origin/main` (changelog conflict) and PR #61.
+* DONE (2026-11-29, publication cleanup, uncommitted): Figs. 2, 3, 5, 7 redrawn; spelling; Tables 1, 2, J.32; landscape
+  F.17-F.18; bibliography formatting; appendix float placement; AI-declaration wording (`docs/RESEARCH_PROGRESS.md` §70).

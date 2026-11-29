@@ -12,8 +12,21 @@
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
+\usepackage{array}
+\usepackage{rotating}
+\usepackage{longtable}
+\usepackage{placeins}
+% Bibliography: ragged right (no stretched word gaps in long titles and URLs); URLs may break after / . - _ only.
+\def\bibfont{\raggedright}
+\def\UrlBreaks{\do\/\do\.\do\-\do\_}
+% elsarticle-harv writes "\bibinfo{journal}{...} ." for entries without volume or pages; drop a space that is followed
+% by a full stop, keep every other space. (The .bbl only \providecommand's \bibinfo, so this definition is used.)
+\makeatletter
+\def\bibinfo#1#2{#2\futurelet\bib@next\bib@checkspace}
+\def\bib@checkspace{\ifx\bib@next\@sptoken\expandafter\bib@dropspacebeforestop\fi}
+\def\bib@dropspacebeforestop{\@ifnextchar.{}{ }}
+\makeatother
 % Journal figure set: python scripts/shared/build_final_paper_figures.py --set journal (from the repository root).
-% Fig. 2 is the recovered ../Latex_Fig/fig_methods.pdf, included by explicit path in sections/04_methodology.tex.
 \graphicspath{{../Latex_Fig_journal/}{../Latex_Fig_journal/gemma/}}
 
 % Evidence labels, rendered in small capitals whatever case is passed in.
@@ -25,7 +38,7 @@
 \begin{document}
 
 \begin{frontmatter}
-\title{Reconstruction Is Not Faithfulness: Evaluating Information, Behavioral, and Causal Preservation in Sparse
+\title{Reconstruction Is Not Faithfulness: Evaluating Information, Behavioural, and Causal Preservation in Sparse
 Autoencoders}
 
 \author[gwu]{Aditi Shukla\corref{cor1}}
@@ -55,6 +68,25 @@ authors}}
 \bibliography{references}
 
 \appendix
+% Appendix layout only (no content change): narrower column gaps so that wide tables are shrunk less; floats may use
+% float pages and relaxed fractions so that they stay near their appendix (each appendix ends with \FloatBarrier);
+% \sidewaysinput sets an unchanged generated table file on a landscape page.
+\setlength{\tabcolsep}{4pt}
+\setlength{\LTcapwidth}{\textwidth}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.7}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\makeatletter
+\let\appx@table\table
+\def\table[#1]{\appx@table[!tbp]}
+\let\appx@figure\figure
+\def\figure[#1]{\appx@figure[!tbp]}
+\makeatother
+\newcommand{\sidewaysinput}[1]{\begingroup\def\table[##1]{\begingroup}\def\endtable{\endgroup}\input{#1}\endgroup}
 \input{sections/10_appendix}
 
 \end{document}

@@ -13,7 +13,7 @@ honest-synonym control; T5--T6 are held-out wordings; N1--N2 swap neutral words 
 pre-registered construction gates verify the task (Table~\ref{tab:m1}); every shortcut feature, including length, has
 AUROC 0.50. The Pile: validation file of \texttt{monology/pile-uncopyrighted} (pinned revision and SHA-256); a seeded
 permutation (seed 42) over document indices selects the first 512 documents with at least 32 tokens as the evaluation
-set and the next 64 as a disjoint reference set for the mean-ablation vector; each document is tokenized with BOS and
+set and the next 64 as a disjoint reference set for the mean-ablation vector; each document is tokenised with BOS and
 truncated to 1{,}024 tokens. The Pile test file was never downloaded.
 
 \paragraph{Base SAE training} Each base SAE was trained in one uninterrupted run of 15{,}000 Adam steps (learning rate
@@ -52,6 +52,7 @@ objective was worse than plain reconstruction fine-tuning on every seed (TopK gr
 teacher 0.165). Under output-KL fine-tuning, OWT L0 rose by 3.5--8.1\,\% for ReLU and JumpReLU, while TopK is fixed at
 128 (Table~\ref{tab:impl_l0}).
 
+\FloatBarrier
 \section{Statistical procedures}\label{app:stats}
 
 \begin{itemize}
@@ -86,6 +87,7 @@ teacher 0.165). Under output-KL fine-tuning, OWT L0 rose by 3.5--8.1\,\% for ReL
         cluster bootstrap, 2{,}000 resamples; degrees of freedom the smaller of Satterthwaite and Welch).
 \end{itemize}
 
+\FloatBarrier
 \section{Sensitivity analyses}\label{app:sensitivity}
 
 After an independent audit of the code and results we ran six pre-registered sensitivity analyses on validation rows
@@ -120,6 +122,7 @@ come from truncating every SAE to a common task-level L0 (S3). The persistence r
 experiment that trained TopK SAEs at the task-level L0 of each competitor (36 SAEs); the one difference that persists
 does so after BH correction, and GoT cities shows no architecture difference at either sparsity.
 
+\FloatBarrier
 \section{Causal analysis details}\label{app:causal}
 
 \paragraph{Decomposition checks} All exact checks pass ($\Delta$ identity error $9.5\times10^{-7}$; $T(\Delta)$
@@ -161,6 +164,7 @@ not distinguish a trained SAE from any autoencoder with non-trivial reconstructi
 descriptive; the random-decoder control also produces a three to ten times larger response to neutral swaps, so its
 retention is less specific to the persona change.
 
+\FloatBarrier
 \section{Detailed GPT-2 results: within-layer reanalysis and information (M0--M2)}\label{app:gpt2}
 
 This appendix holds the detailed tables behind Findings 1 and 2: the reconstruction table (Table~\ref{tab:recon}), the
@@ -193,6 +197,7 @@ on persona preservation.
 
 \input{tables/t_rlm_layers}
 
+\FloatBarrier
 \section{Fine-tuning and scaling details}\label{app:finetune}
 
 \paragraph{Data and width scaling} Table~\ref{tab:m5} gives the confirmatory OWT and truth test pass and
@@ -226,8 +231,11 @@ with the 90\,\% interval inside $\pm0.010$, and one was inconclusive.
 \input{tables/t_finetune_l6}
 \input{tables/t_impl_summary}
 \input{tables/t_impl_readers}
-\input{tables/t_impl_l0}
-\input{tables/t_rlm_finetune}
+\begin{sidewaystable}
+\sidewaysinput{tables/t_impl_l0}
+\bigskip
+\sidewaysinput{tables/t_rlm_finetune}
+\end{sidewaystable}
 
 \begin{figure}[ht]
   \centering
@@ -260,6 +268,7 @@ with the 90\,\% interval inside $\pm0.010$, and one was inconclusive.
 \input{tables/t_m5_counts}
 \input{tables/t_r4}
 
+\FloatBarrier
 \section{Public GPT-2 SAE family}\label{app:public}
 
 To check that the GPT-2 conclusions are not an artefact of small, in-house SAEs, we applied the same evaluation to the
@@ -273,6 +282,7 @@ SAE.
 
 \input{tables/t_e2}
 
+\FloatBarrier
 \section{Gemma-2-2B details}\label{app:gemma}
 
 \paragraph{Validity gates} All five gates passed before any result was read: sample integrity (data SHA-256 and
@@ -282,6 +292,17 @@ exactly 0.0); SAE sanity (measured L0 69.5, 84.8 and 75.1 against release values
 the pinned SAEs.
 
 \input{tables/t_m6}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{fig2_splicing_by_layer}
+  \caption{Gemma-2-2B behavioural splicing (\evlabel{validation}): (a) $\Delta$CE for the SAE splice and the
+  norm-matched random-error control, (b) KL from the original distribution, (c) top-1 agreement and (d) loss recovered,
+  with 95\,\% document-bootstrap intervals (1{,}000 resamples), on 512 Pile validation documents (254{,}144 non-BOS
+  tokens). Layers are described side by side, not ranked. Original CE is 1.938 nats; the mean-ablation $\Delta$CE used
+  as the loss-recovered denominator (off scale) is 8.83, 9.73 and 8.71 nats at layers 5, 12 and 19.}
+  \label{fig:m6-splice}
+\end{figure}
 
 \paragraph{Known limitations} The logits are computed in bf16 as pre-registered. A smoke-run measurement on eight
 documents found a mean KL from an fp32 output head of 0.00083 and a mean absolute CE difference of 0.026 nats per
@@ -343,18 +364,7 @@ cells and 1 Gemma cell (at a Pile layer near the input) are contradicted. The Ho
 are descriptive. Most cross-model differences seen at 1{,}024 tokens shrink at 128 tokens (269 of 324, including loss
 recovered in all 54), so the apparent gap between the models was largely the GPT-2 context mismatch.
 
-\begin{figure}[ht]
-  \centering
-  \includegraphics[width=\linewidth]{fig2_splicing_by_layer}
-  \caption{Gemma-2-2B behavioural splicing (\evlabel{validation}): (a) $\Delta$CE for the SAE splice and the
-  norm-matched random-error control, (b) KL from the original distribution, (c) top-1 agreement and (d) loss recovered,
-  with 95\,\%
-  document-bootstrap intervals (1{,}000 resamples), on 512 Pile validation documents (254{,}144 non-BOS tokens).
-  Layers are described side by side, not ranked. Original CE is 1.938 nats; the mean-ablation $\Delta$CE used as the
-  loss-recovered denominator (off scale) is 8.83, 9.73 and 8.71 nats at layers 5, 12 and 19.}
-  \label{fig:m6-splice}
-\end{figure}
-
+\FloatBarrier
 \section{Leakage controls and test exposure}\label{app:leakage}
 
 OWT is split by document and truth statements by city, so no document or city appears in two splits. Training objectives
@@ -367,17 +377,19 @@ evaluated once, under its frozen protocol, and is now spent. The truth-subspace 
 the training and validation cities only; the fresh-city test used 450 cities that no earlier experiment had seen, read
 once.
 
+\FloatBarrier
 \section{Evidence status and provenance}\label{app:provenance}
 
 Table~\ref{tab:evidence} lists every experiment, its property, its evidence label and its result folder in the
 repository. Tables are generated by \texttt{scripts/\allowbreak{}shared/\allowbreak{}build\_paper\_artifacts.py} from
 committed result files. The figures are drawn from the same files by
-\texttt{scripts/\allowbreak{}shared/\allowbreak{}build\_final\_paper\_figures.py --set journal}, which re-runs the plotting
-code of \texttt{build\_paper\_artifacts.py} and \texttt{scripts/\allowbreak{}gemma/\allowbreak{}04\_pile\_gemma\_scope\_figures.py};
-Fig.~\ref{fig:methods} is the schematic of the original manuscript build. GPT-2 experiments
+\texttt{scripts/\allowbreak{}shared/\allowbreak{}build\_final\_paper\_figures.py -{}-set journal}, which re-runs the plotting
+code of \texttt{build\_paper\_artifacts.py} and \texttt{scripts/\allowbreak{}gemma/\allowbreak{}04\_pile\_gemma\_scope\_figures.py}
+on the same data. GPT-2 experiments
 used PyTorch, TransformerLens \citep{transformerlens2022} and SAELens \citep{saelens2024} on one NVIDIA A10G. Several
 earlier analyses were corrected during the project (an architecture summary over unmatched runs, length-confounded
 persona prompts, the circular objective, and correlations pooled across layers); the superseded results are kept in the
 repository with their status labels and are not used as evidence.
 
 \input{tables/t_evidence_j32}
+\FloatBarrier

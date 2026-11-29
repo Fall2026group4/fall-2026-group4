@@ -1852,3 +1852,19 @@ applicable (no new result).
   Appendix copies of moved text trimmed so no sentence appears twice. Clean build: 47 pages (main article pp. 1-26,
   appendices pp. 27-47), 0 errors, 0 undefined references or citations, 0 missing files, 0 overfull boxes, 43 of 43
   references. No number in the f9fd2bc source is missing.
+
+## 70. Manuscript publication-quality cleanup (2026-11-29). Status: DONE locally, awaiting the user's review (not committed)
+Follow-up to commit `189e981` on `paper/manuscript-recovery`; layout and wording only, no experiment run and no number
+changed. Evidence label: not applicable.
+* Figures (journal set): Fig. 2 schematic redrawn at text width (labels inside their boxes); Figs. 3, 5 and 7 redrawn at
+  text width with (a)/(b) labels, Fig. 5 legend moved below the panels, Fig. 7 now one figure. Plotted arrays identical to
+  the original figure functions (lines, heatmap, bar heights, error bars compared programmatically).
+* Text: "Behavioural" in the title and "tokenised" (British spelling throughout); generative-AI declaration no longer
+  claims commit metadata names the tool as a co-author (still an author-confirmation placeholder).
+* Tables: Tables 1 and 2 ragged-right wrapped columns; Table J.32 a full-size longtable; Tables F.17-F.18 on a landscape
+  page; appendix column gap 4 pt. Smallest table text now about 6.4 pt (was about 3-5 pt).
+* Bibliography: ragged right, URL breaks at / . - _ only, no space before a full stop after arXiv identifiers.
+* Appendix floats: relaxed float rules and a float barrier before each appendix; every appendix's tables and figures now
+  appear before the next appendix starts.
+* Build: 49 pages (main article pp. 1-26, appendices pp. 27-49), 0 errors, 0 undefined references or citations, 0 missing
+  figures, 0 overfull boxes, 43 of 43 references. Numbers: none removed from the source or the PDF text.

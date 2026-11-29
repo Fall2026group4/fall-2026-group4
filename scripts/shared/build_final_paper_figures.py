@@ -548,6 +548,221 @@ def fig_scaling(out, grid=False):
 
 
 # ----------------------------------------------------------------------------------------------- main
+# ----------------------------------------------------------------------------------------------- journal Figs. 3, 5, 7
+# Journal set only: redrawn at the 6.5 in text width so that no essential text is below 7 pt. Each reads the same
+# committed tables through build_paper_artifacts.read() and plots the same columns, colours and marks as the
+# corresponding build_paper_artifacts figure function (named in each docstring); only the canvas, type sizes, panel
+# labels and legend placement change. Evidence labels (TEST / VALIDATION) are carried by the captions.
+J_TICK, J_LABEL, J_TITLE, J_NOTE = 7.5, 7.5, 8, 7
+
+
+def _j_axes(ax, title):
+    ax.set_title(title, loc='left', fontsize=J_TITLE)
+    ax.tick_params(labelsize=J_TICK)
+    ax.xaxis.label.set_fontsize(J_LABEL)
+    ax.yaxis.label.set_fontsize(J_LABEL)
+
+
+def fig_recon_behaviour_journal(art, out):
+    """Fig. 3 (art.fig_recon_behaviour): OWT test EV with seed sd, and spliced dCE, per architecture and layer."""
+    rc, sp = art.read('recon'), art.read('splice')
+    fig, ax = plt.subplots(1, 2, figsize=(6.5, 2.7))
+    for a in art.ARCHS:
+        r = rc[rc.architecture == a].sort_values('layer')
+        ax[0].errorbar(r.layer, r.ev_mean, yerr=r.ev_sd, marker='o', ms=2.5, lw=1.1, color=art.COLORS[a],
+                       label=art.ANAME[a])
+        s = sp[sp.architecture == a].sort_values('layer')
+        ax[1].plot(s.layer, s.owt__delta_ce_mean, marker='o', ms=2.5, lw=1.1, color=art.COLORS[a], label=art.ANAME[a])
+    ax[0].set(xlabel='GPT-2 layer', ylabel='OWT test explained variance')
+    ax[1].set(xlabel='GPT-2 layer', ylabel='Spliced $\\Delta$CE (nats/token)')
+    _j_axes(ax[0], '(a) Reconstruction')
+    _j_axes(ax[1], '(b) Behaviour')
+    for x in ax:
+        x.set_xticks(range(12))
+        x.grid(alpha=.3)
+    ax[0].legend(frameon=False, fontsize=J_NOTE, loc='upper right')
+    fig.tight_layout(w_pad=2)
+    save(fig, out, 'fig_reconstruction_behaviour')
+
+
+def fig_m2_journal(art, out):
+    """Fig. 5 (art.fig_m2): frozen (dashed) and re-fitted (solid) logistic gaps per architecture, noise and PCA
+    references; the legend sits below the panels so that it covers no curve."""
+    from matplotlib.lines import Line2D
+    d = art.read('m2')
+    fig, axes = plt.subplots(1, 2, figsize=(6.5, 3.15), sharey=True)
+    for ax, t, title in ((axes[0], 'got_cities', '(a) GoT truth (geographic)'),
+                         (axes[1], 'repe_persona', '(b) RepE-LM persona')):
+        s = d[d.task == t]
+        for a in art.ARCHS:
+            x = s[s.architecture == a].sort_values('layer')
+            ax.plot(x.layer, x.frozen_logistic_gap_mean, color=art.COLORS[a], lw=1, ls='--')
+            ax.plot(x.layer, x.refit_logistic_gap_mean, color=art.COLORS[a], lw=1.6, label=f'{art.ANAME[a]} re-fitted')
+        x = s[s.architecture == 'relu'].sort_values('layer')
+        ax.plot(x.layer, x.noise_frozen_logistic_gap_mean, color='grey', lw=1, ls=':', label='noise, frozen (ReLU norm)')
+        ax.plot(x.layer, x.pca_refit_logistic_gap, color='black', lw=1.1, label='PCA re-fitted (ReLU-matched)')
+        ax.set(xlabel='GPT-2 layer')
+        _j_axes(ax, title)
+        ax.set_xticks(range(12))
+        ax.grid(alpha=.3)
+    axes[0].set_ylabel('AUROC gap (original $-$ reconstructed)', fontsize=J_LABEL)
+    h, l = axes[1].get_legend_handles_labels()
+    h.append(Line2D([], [], color='grey', lw=1, ls='--'))
+    l.append('frozen logistic (dashed, same colours)')
+    fig.legend(h, l, loc='lower center', ncol=3, frameon=False, fontsize=J_NOTE, bbox_to_anchor=(0.5, 0.0))
+    fig.tight_layout(rect=(0, 0.13, 1, 1), w_pad=1.5)
+    save(fig, out, 'fig_m2_information')
+
+
+def fig_causal_journal(art, out):
+    """Fig. 7 (art.fig_m3 and art.fig_m4 in one figure): (a) E_share per layer and position group at resid_pre,
+    (b) T_rec/T_full with seed sd at the three selected sites."""
+    d = art.read('m3')
+    groups = ['slot', 'post_slot_instruction', 'assistant_span', 'prefix_excl_final', 'final']
+    glab = ['persona\nslot', 'instruction\nafter slot', '"ASSIS-\nTANT:"', 'statement\nprefix', 'final\ntoken']
+    d = d[d.site.str.startswith('blocks.') & d.site.str.endswith('hook_resid_pre')]
+    M = np.full((12, len(groups)), np.nan)
+    for r in d.itertuples():
+        if r.group in groups:
+            M[int(r.layer_index), groups.index(r.group)] = r.E_share
+    fig = plt.figure(figsize=(6.5, 3.6))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.0, 0.045, 0.95], wspace=0.12)
+    ax, cax, bx = fig.add_subplot(gs[0]), fig.add_subplot(gs[1]), fig.add_subplot(gs[2])
+    im = ax.imshow(M, aspect='auto', cmap='viridis', vmin=0, vmax=1, origin='lower')
+    ax.set_xticks(range(len(groups)), glab)
+    ax.set_yticks(range(12))
+    ax.set_ylabel('GPT-2 layer (resid_pre)')
+    for i in range(12):
+        for j in range(len(groups)):
+            if not np.isnan(M[i, j]):
+                ax.text(j, i, f'{M[i, j]:.2f}', ha='center', va='center', fontsize=J_NOTE,
+                        color='white' if M[i, j] < .6 else 'black')
+    _j_axes(ax, '(a) Share of the effect restored, $E$')
+    cb = fig.colorbar(im, cax=cax)
+    cb.ax.tick_params(labelsize=J_TICK)
+
+    m4 = art.read('m4')
+    sites = ['blocks.1.hook_resid_pre|slot', 'blocks.8.hook_resid_pre|final', 'blocks.11.hook_resid_pre|final']
+    lab = ['L1\npersona\nslot', 'L8\nfinal\ntoken', 'L11\nfinal\ntoken']
+    w = 0.25
+    for i, a in enumerate(art.ARCHS):
+        r = [m4[(m4.site == s) & (m4.architecture == a)].iloc[0] for s in sites]
+        bx.bar(np.arange(3) + (i - 1) * w, [x.preservation_rec for x in r], w, yerr=[x.preservation_rec_sd for x in r],
+               color=art.COLORS[a], label=art.ANAME[a], capsize=2)
+    bx.axhline(1, color='k', lw=.6)
+    bx.set_xticks(range(3), lab)
+    bx.set(ylabel='$T(\\Delta_{\\mathrm{rec}})\\,/\\,T(\\Delta)$', ylim=(0, 1.22))
+    bx.set_yticks(np.arange(0, 1.01, 0.2))
+    bx.legend(frameon=False, fontsize=J_NOTE, ncol=3, loc='upper center', handlelength=1.2, columnspacing=1.0)
+    bx.grid(axis='y', alpha=.3)
+    _j_axes(bx, '(b) Effect carried by the reconstruction')
+    fig.subplots_adjust(left=0.08, right=0.99, bottom=0.2, top=0.91)
+    pos = bx.get_position()
+    bx.set_position([pos.x0 + 0.11, pos.y0, pos.width - 0.11, pos.height])   # clear of the colour-bar ticks
+    save(fig, out, 'fig_causal')
+
+
+def fig_methods_journal(out):
+    """Fig. 2 redrawn for print: the same four panels and content as fig_methods (the recovered schematic), laid out
+    at the 6.5 in text width with every label inside its box and no text below 7 pt."""
+    F, FS = 7.5, 7                                      # formula and label sizes (pt at final size)
+    fig, axes = plt.subplots(2, 2, figsize=(6.5, 6.3))
+    for ax in axes.flat:
+        ax.set_xlim(0, 12)
+        ax.set_ylim(0, 9)
+        ax.axis('off')
+    tint_b, tint_o = '#EEF3F9', '#FBEEE3'
+
+    def box(ax, x, y, w, h, text, fc='white'):
+        _box(ax, x, y, w, h, text, fc, fs=FS)
+
+    def title(ax, t):
+        ax.text(0, 9, t, fontsize=8.5, fontweight='bold', va='top')
+
+    # (a) frozen versus re-fitted readers
+    ax = axes[0, 0]
+    title(ax, '(a) Frozen versus re-fitted readers')
+    rows = ((6.4, '$x$\noriginal', 'reader $w$\nfitted on $x$', tint_b, r'$A_x=\mathrm{AUROC}(w^\top x)$'),
+            (4.0, '$\\hat{x}$\nreconstruction', 'same $w$,\nfrozen', tint_b,
+             '$G_{\\mathrm{frz}}=A_x-$\n$\\mathrm{AUROC}(w^\\top\\hat{x})$'),
+            (1.6, '$\\hat{x}$ of training\nstatements', "reader $w'$\nre-fitted on $\\hat{x}$", tint_o,
+             "$G_{\\mathrm{refit}}=A_x-$\n$\\mathrm{AUROC}(w'^\\top\\hat{x})$"))
+    for y, l1, l2, tint, f in rows:
+        box(ax, 0.0, y, 3.5, 1.3, l1)
+        box(ax, 4.2, y, 3.3, 1.3, l2, tint)
+        _arrow(ax, (3.5, y + 0.65), (4.2, y + 0.65))
+        ax.text(7.8, y + 0.65, f, fontsize=F, va='center')
+    _arrow(ax, (5.85, 6.4), (5.85, 5.3), ls='--')
+    ax.text(6, 0.55, 'frozen: is $\\hat{x}$ where the original reader looks?\nre-fitted: is the label still decodable?',
+            ha='center', va='center', fontsize=FS, color=GREY)
+
+    # (b) three ways to match a PCA reference
+    ax = axes[0, 1]
+    title(ax, '(b) Three ways to match a PCA reference')
+    d, x0, x1, y = 768, 0.5, 11.5, 4.9
+    sx = lambda k: x0 + (x1 - x0) * k / d  # noqa: E731
+    ax.plot([x0, x1], [y, y], color='black', lw=.9)
+    for xx in (x0, x1):
+        ax.plot([xx, xx], [y - .15, y + .15], color='black', lw=.9)
+    ax.text(x0, y - .55, '0', ha='center', va='top', fontsize=FS)
+    ax.text(x1, y - .55, f'$d={d}$', ha='center', va='top', fontsize=FS)
+    ax.add_patch(Rectangle((sx(54), y - .15), sx(128) - sx(54), .3, color=GREEN))
+    ax.add_patch(Rectangle((sx(298), y - .15), sx(519) - sx(298), .3, color=ORANGE))
+    ax.add_patch(Polygon([(sx(128) - .15, y + .18), (sx(128) + .15, y + .18), (sx(128), y - .18)], color=BLUE))
+    ax.text(sx(91), 7.3, 'task-level L0\n$k=54$–128', ha='center', fontsize=FS, color=GREEN)
+    ax.text(sx(408), 7.3, 'equal reconstruction\nerror, $k=298$–519', ha='center', fontsize=FS, color=ORANGE)
+    ax.text(sx(128) + 0.3, 5.6, 'equal active budget, $k=128$', ha='left', fontsize=FS, color=BLUE)
+    ax.text(6, 2.95, 'PCA basis $U_k$ fitted on OWT activations:\n'
+                     r'$\hat{x}_{\mathrm{PCA}}=\bar{x}+U_kU_k^\top(x-\bar{x})$', ha='center', va='center', fontsize=F)
+    ax.text(6, 1.35, r'compared: $G^{\mathrm{SAE}}_{\mathrm{refit}}-G^{\mathrm{PCA}}_{\mathrm{refit}}$'
+                     '\n(lower favours the SAE)', ha='center', va='center', fontsize=F)
+    ax.text(6, 0.2, 'each SAE activates about 128 latents per token on OWT', ha='center', fontsize=FS, color=GREY)
+
+    # (c) norm-matched random-error control
+    ax = axes[1, 0]
+    title(ax, '(c) Norm-matched random-error control')
+    ax.text(0, 7.9, '$u$: uniform random unit direction;\nboth perturbations have norm $\\Vert e\\Vert$', fontsize=FS,
+            color=GREY, va='top')
+    o, x, xh = np.array([0.6, 2.2]), np.array([8.0, 3.6]), np.array([6.6, 4.9])
+    xr = x + np.array([0.95, 1.1])
+    circle = (ax, tuple(x), np.linalg.norm(xh - x))
+    _arrow(ax, tuple(o), tuple(x))
+    _arrow(ax, tuple(o), tuple(xh), color=BLUE)
+    _arrow(ax, tuple(o), tuple(xr), color=YELLOW)
+    ax.plot(*zip(x, xh), ls=':', color=BLUE, lw=.9)
+    ax.plot(*zip(x, xr), ls=':', color=YELLOW, lw=.9)
+    ax.text(*(x + [0.15, -0.55]), '$x$', fontsize=8)
+    ax.text(*(xh + [-2.4, 0.35]), r'$\hat{x}=x-e$', fontsize=F, color=BLUE)
+    ax.text(*(xr + [-0.9, 0.45]), r'$\tilde{x}=x+\Vert e\Vert\,u$', fontsize=F, color=YELLOW)
+    ax.text(0, 0.9, r'ratio $\rho=\Delta\mathrm{CE}(\hat{x})\,/\,\Delta\mathrm{CE}(\tilde{x})$;'
+                    '\n$\\rho>1$: the SAE error is more harmful\nthan a random error of the same size', fontsize=F,
+            va='center')
+
+    # (d) causal patching and its decomposition
+    ax = axes[1, 1]
+    title(ax, '(d) Causal patching and its decomposition')
+    box(ax, 0.0, 6.3, 4.5, 1.3, 'honest prompt\n$x_H=\\hat{x}_H+e_H$', tint_b)
+    box(ax, 0.0, 4.4, 4.5, 1.3, 'dishonest prompt\n$x_U=\\hat{x}_U+e_U$', tint_o)
+    ax.text(5.0, 7.6, r'$\Delta=x_H-x_U=\Delta_{\mathrm{rec}}+\Delta_{\mathrm{err}}$', fontsize=F, va='center')
+    ax.text(5.0, 6.9, r'$\Delta_{\mathrm{rec}}=\hat{x}_H-\hat{x}_U$', fontsize=F, va='center')
+    ax.text(5.0, 6.2, r'$\Delta_{\mathrm{err}}=e_H-e_U$', fontsize=F, va='center')
+    box(ax, 5.3, 4.5, 6.7, 1.1, 'run with $x_U+v$ at $(\\ell,\\mathrm{pos})$')
+    _arrow(ax, (4.5, 5.05), (5.3, 5.05))
+    ax.text(0, 3.4, r'$T(v)=\mathrm{KL}(p_H\Vert p_U)-\mathrm{KL}(p_H\Vert p_{U+v})$  (restoration, nats)',
+            fontsize=F, va='center')
+    ax.text(0, 2.6, r'preservation $=T(\Delta_{\mathrm{rec}})/T(\Delta)$', fontsize=F, va='center')
+    ax.text(0, 1.8, r'interaction $I=T(\Delta)-T(\Delta_{\mathrm{rec}})-T(\Delta_{\mathrm{err}})$', fontsize=F,
+            va='center')
+    ax.text(0, 0.05, 'the error term is kept: every patch adds one vector\nto $x_U$ (not mediation)', fontsize=FS,
+            color=GREY, va='bottom')
+    fig.tight_layout(w_pad=2.0, h_pad=1.5)
+    cax, centre, r = circle
+    bb = cax.get_window_extent()
+    ratio = (bb.width / 12) / (bb.height / 9)
+    cax.add_patch(Ellipse(centre, 2 * r, 2 * r * ratio, fill=False, ls='--', lw=.7, color=GREY))
+    save(fig, out, 'fig_methods')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--set', choices=['recovered', 'journal'], default='recovered',
@@ -568,18 +783,22 @@ def main():
 
     fig_framework_journal(out) if journal else fig_framework(out)
     plt.rcParams.update({'font.size': 8, 'svg.fonttype': 'none', 'font.family': 'DejaVu Sans'})
-    # Fig. 2 is not redrawn for the journal set: its schematic layout has no room for larger type (at scale 1.08 and
-    # above, labels overflow their boxes and panels), and this re-implementation does not reproduce the recovered
-    # layout exactly. The journal manuscript includes the recovered research_paper/Latex_Fig/fig_methods.pdf.
-    if not journal:
-        fig_methods(out)
+    # Fig. 2: the journal set uses a layout drawn for the text width (the recovered layout has no room for 7 pt type)
+    fig_methods_journal(out) if journal else fig_methods(out)
     fig_crossmodel(out, grid=journal)
     fig_scaling(out, grid=journal)
 
     art = load_module(ARTIFACTS, 'build_paper_artifacts')
     art.FIG = out                                   # figures only; the table writers are not called
     plt.rcParams.update({'font.size': 8, 'svg.fonttype': 'none'})
-    for f in (art.fig_recon_behaviour, art.fig_m2, art.fig_m3, art.fig_m4, art.fig_impl, art.fig_rlm, art.fig_e3):
+    if journal:
+        fig_recon_behaviour_journal(art, out)
+        fig_m2_journal(art, out)
+        fig_causal_journal(art, out)
+        plain = (art.fig_impl, art.fig_rlm, art.fig_e3)
+    else:
+        plain = (art.fig_recon_behaviour, art.fig_m2, art.fig_m3, art.fig_m4, art.fig_impl, art.fig_rlm, art.fig_e3)
+    for f in plain:
         f()
         print(out / f.__name__)
     if journal:   # the two Gemma manuscript figures, redrawn for print from the same verified inputs

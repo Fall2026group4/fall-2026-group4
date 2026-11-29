@@ -126,3 +126,8 @@ The manuscript is no longer a word-for-word copy of the recovered PDF: Tables 3,
 Section 5 was condensed with the full original text moved to the appendices, "re-trained" became "re-fitted" for the
 reader, and figures come from `Latex_Fig_journal/`. The commit `017763f` remains the verified recovered state. Every
 number in the f9fd2bc source is still present; see `docs/RESEARCH_PROGRESS.md` §69.
+
+## Publication cleanup (2026-11-29)
+Layout-only follow-up to `189e981`: Figs. 2, 3, 5 and 7 redrawn for print from the same data, title spelling
+"Behavioural", table and bibliography formatting, appendix float placement. No number changed; see
+`docs/RESEARCH_PROGRESS.md` §70.
