@@ -2,12 +2,12 @@
 \begin{table}[t]
 \centering
 \small
-\caption{RLM-RP: effect of fine-tuning on RepE-LM persona gaps (VALIDATION; change in AUROC gap, $\downarrow$ is better; mean [95\% $t$-interval] over 3 seeds) and pre-registered classes for the frozen and re-trained reader separately. ``not cred.'': an IMP-L OWT guard failed. $^\ast$: RepE-LM L0 outside $\pm$5\% of base on some seed (reported, not a guard). $^\ddagger$ layer 6: no IMP-L-format guards exist, so classes there are not guard-checked. Source: \texttt{results/\allowbreak{}repe/\allowbreak{}repe\_lm\_representation\_preservation/\allowbreak{}comparisons.csv}; \texttt{results/\allowbreak{}repe/\allowbreak{}repe\_lm\_representation\_preservation/\allowbreak{}criteria.json}.}
+\caption{RLM-RP: effect of fine-tuning on RepE-LM persona gaps (VALIDATION; change in AUROC gap, $\downarrow$ is better; mean [95\% $t$-interval] over 3 seeds) and pre-registered classes for the frozen and re-fitted reader separately. ``not cred.'': an IMP-L OWT guard failed. $^\ast$: RepE-LM L0 outside $\pm$5\% of base on some seed (reported, not a guard). $^\ddagger$ layer 6: no IMP-L-format guards exist, so classes there are not guard-checked. Source: \texttt{results/\allowbreak{}repe/\allowbreak{}repe\_lm\_representation\_preservation/\allowbreak{}comparisons.csv}; \texttt{results/\allowbreak{}repe/\allowbreak{}repe\_lm\_representation\_preservation/\allowbreak{}criteria.json}.}
 \label{tab:rlm_finetune}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{llccccccc}
 \toprule
-L & SAE & A$-$base frozen & A$-$base re-trained & A class (fr./re.) & KL$-$A frozen & KL$-$A re-trained & KL class (fr./re.) & KL RepE L0 $\Delta$\% \\
+L & SAE & A$-$base frozen & A$-$base re-fitted & A class (fr./re.) & KL$-$A frozen & KL$-$A re-fitted & KL class (fr./re.) & KL RepE L0 $\Delta$\% \\
 \midrule
 3 & ReLU & +0.0001 [-0.0027, +0.0028] & -0.0000 [-0.0070, +0.0070] & no impr. / no impr. & -0.0037 [-0.0054, -0.0021] & -0.0030 [-0.0062, +0.0002] & PRELIM. / PRELIM. & +4.6 \\
  & TopK & +0.0035 [-0.0034, +0.0103] & +0.0038 [-0.0031, +0.0106] & no impr. / no impr. & -0.0043 [-0.0091, +0.0006] & -0.0060 [-0.0082, -0.0037] & PRELIM. / PRELIM. & +0.0 \\

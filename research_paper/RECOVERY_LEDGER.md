@@ -120,3 +120,9 @@ inconclusive, PCA-CM-T test) plus eight further final-phase rows; it lives in a 
 
 ## Status at stop (2026-11-28)
 Restructuring in progress; see `docs/RESEARCH_PROGRESS.md` §68 for what is unfinished and the exact next steps.
+
+## Journal restructuring (2026-11-29)
+The manuscript is no longer a word-for-word copy of the recovered PDF: Tables 3, 4, 6 and 7 moved to the appendices,
+Section 5 was condensed with the full original text moved to the appendices, "re-trained" became "re-fitted" for the
+reader, and figures come from `Latex_Fig_journal/`. The commit `017763f` remains the verified recovered state. Every
+number in the f9fd2bc source is still present; see `docs/RESEARCH_PROGRESS.md` §69.

@@ -791,3 +791,19 @@ No result changed. The history scan found no other rewritten row (only `9446e56`
 |---|---|---|
 | `scripts/shared/build_final_paper_figures.py` | added `--set journal` (legible paper layouts; default output `research_paper/Latex_Fig_journal/`) | Neural Networks restructuring; output not yet checked or committed (§68) |
 | `docs/RESEARCH_PROGRESS.md` §68, `docs/RESEARCH_ROADMAP.md`, `research_paper/RECOVERY_LEDGER.md` | status recorded | work stopped at the user's request |
+
+## 2026-11-29: Neural Networks restructuring, journal figures and Results (no experiment run; not yet committed)
+| File | Change | Reason |
+|---|---|---|
+| `scripts/shared/build_final_paper_figures.py` | journal set: Fig. 2 no longer redrawn (recovered original used); Gemma figures re-laid out with wrapped titles and tick labels; Fig. 5 legend pinned upper left; Fig. 1 "Input tokens" label on two lines | legibility check of the journal set (overlapping labels; 3-4 pt Gemma type) |
+| `scripts/shared/build_paper_artifacts.py` | table strings: "re-trained" -> "re-fitted" for the reader (figure labels unchanged so the recovered set stays identical) | one term for one reader |
+| `research_paper/Latex_Fig_journal/` | added: 11 journal figures + 4 Gemma figures, `README.md` | journal figure set |
+| `research_paper/Latex/main.tex` | `\graphicspath` -> `Latex_Fig_journal/` (and `gemma/`) | journal figure set |
+| `research_paper/Latex/sections/04_methodology.tex` | Fig. 2 by explicit path to the recovered `Latex_Fig/fig_methods.pdf` | see above |
+| `research_paper/Latex/sections/05_results.tex` | Tables 3, 4, 6, 7 moved to the appendices; supporting detail condensed (full text moved to the appendices); Figs. 6-8 may use float pages | ~25-page journal length |
+| `research_paper/Latex/sections/10_appendix.tex` | receives the four tables and the moved text verbatim; Fig. 4 / H.12 captions carry the former figure footers; provenance sentence updated | no number removed from the paper |
+| `research_paper/Latex/sections/00_abstract.tex`, `01_introduction.tex`, `02_related_work.tex`, `tables/t_e2.tex`, `t_impl_readers.tex`, `t_m2.tex`, `t_rlm_finetune.tex`, `t_rlm_layers.tex` | "re-trained" -> "re-fitted" (reader only); Fig. 1 caption matches the simplified figure | terminology |
+| `research_paper/Latex/main.pdf` | rebuilt (46 pages) | |
+| `docs/RESEARCH_PROGRESS.md` §69, `docs/RESEARCH_ROADMAP.md`, `research_paper/RECOVERY_LEDGER.md` | status recorded | |
+| `scripts/shared/build_final_paper_figures.py` (final pass) | journal set: Figs. 4 and H.12 redrawn for print at text width (no text below 7 pt) from the same verified Gemma inputs; the earlier re-layout workaround removed; only the two manuscript Gemma figures are written | publication-quality pass |
+| `research_paper/Latex/sections/05_results.tex`, `10_appendix.tex` (final pass) | Fig. 4 and H.12 captions name panels (a)-(d); appendix copies of moved text trimmed to the details the main text does not carry (no sentence repeated) | duplication check |

@@ -12,7 +12,9 @@
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
-\graphicspath{{../Latex_Fig/}{../../results/gemma2_pile/gemma_scope_splicing/figures_vector/}}
+% Journal figure set: python scripts/shared/build_final_paper_figures.py --set journal (from the repository root).
+% Fig. 2 is the recovered ../Latex_Fig/fig_methods.pdf, included by explicit path in sections/04_methodology.tex.
+\graphicspath{{../Latex_Fig_journal/}{../Latex_Fig_journal/gemma/}}
 
 % Evidence labels, rendered in small capitals whatever case is passed in.
 \newcommand{\evlabel}[1]{\textsc{\MakeLowercase{#1}}}

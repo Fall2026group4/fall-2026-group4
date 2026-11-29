@@ -46,7 +46,7 @@ probing target in several forms: as an unsupervised consistency direction \citep
 classifier on hidden states \citep{azaria2023internal}, as a direction that can be used to steer generation
 \citep{li2023inference}, and as emergent linear structure in true/false statement datasets \citep{marks2023geometry},
 which we use. Representation engineering \citep{zou2023representation} introduced the honest/dishonest persona
-contrasts from which our instruction task is derived. Our separation of frozen from re-trained readers, with noise and
+contrasts from which our instruction task is derived. Our separation of frozen from re-fitted readers, with noise and
 PCA references, addresses one specific ambiguity: whether a reconstruction has lost information or has merely moved
 away from where the original reader was fitted.
 
@@ -67,6 +67,6 @@ the same size. We report both, together with a third constraint matched to the S
 
 \paragraph{How this work differs} Previous evaluations typically report one or two of the four properties, use one
 reader, or compare architectures at sparsity matched on the training distribution. We measure all four properties on
-the same SAEs, distinguish frozen from re-trained readers, report PCA under three constraints, decompose causal effects
+the same SAEs, distinguish frozen from re-fitted readers, report PCA under three constraints, decompose causal effects
 into reconstructed, error and interaction terms, test whether improvements at one property transfer to the others, and
 confirm the main improvement claims once on held-out data under frozen protocols.

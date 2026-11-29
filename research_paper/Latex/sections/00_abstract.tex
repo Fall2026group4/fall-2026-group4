@@ -7,7 +7,7 @@ and Gemma Scope SAEs in Gemma-2-2B, with pre-registered comparisons, matched con
 layer, reconstruction error predicts the next-token damage caused by splicing it into the model, but not robustly the
 loss of truth information. SAE errors are more harmful than random errors of equal norm in most GPT-2 SAEs and all 36
 Gemma Scope SAEs tested. Information estimates depend on the reader and on the PCA baseline's constraint: frozen probes
-exaggerate the loss, re-trained probes reveal a smaller but real loss, and in 20 tested cells SAEs were never better
+exaggerate the loss, re-fitted probes reveal a smaller but real loss, and in 20 tested cells SAEs were never better
 than PCA at equal reconstruction error yet never worse, on held-out data, at an equal number of active dimensions. On
 validation data, the reconstruction retains 93--97\,\% of one located persona-instruction effect at an early site but
 only 62--68\,\% at later sites. Training on 100 million tokens at four times the width reduced held-out reconstruction

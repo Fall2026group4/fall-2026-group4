@@ -15,7 +15,7 @@ answer holds in Gemma-2-2B.
 \input{tables/t_finalphase}
 
 \paragraph{Reconstruction degrades with depth, and no architecture wins everywhere} On the held-out OWT test split
-(\evlabel{test}; Table~\ref{tab:recon}, Fig.~\ref{fig:recon}a), explained variance is 0.88--0.95 at layers
+(\evlabel{test}; Fig.~\ref{fig:recon}a and Appendix Table~\ref{tab:recon}), explained variance is 0.88--0.95 at layers
 0--2 for the matched runs and falls to 0.757 (ReLU) and 0.815 (TopK and JumpReLU) at layer 11. Seed standard
 deviations are at most 0.002, apart from the unmatched layer-0 JumpReLU run. Compared pairwise by seed, ReLU
 reconstructs best at layer 1, ReLU and JumpReLU tie at layer 2, JumpReLU is best at layers 3--9, and JumpReLU and TopK
@@ -45,8 +45,6 @@ architecture fixed effects. For the frozen truth gap the formal test passes (Hol
 ($p=0.89$). Reconstruction error measured on the truth statements themselves does not predict either outcome. Within a
 layer, reconstruction error is thus a robust predictor of behavioural damage and not of truth-information loss.
 
-\input{tables/t_reconstruction}
-
 \paragraph{The behavioural finding holds in Gemma-2-2B} The pre-registered hypothesis H-G1, carried over from GPT-2,
 states that splicing a Gemma Scope reconstruction raises next-token cross-entropy more than the norm-matched
 random-error control; it is supported at a layer if the lower bound of the 95\,\% document-bootstrap interval of the
@@ -54,20 +52,17 @@ mean paired difference is above zero. At each of layers 5, 12 and 19, the recons
 (254{,}144 non-BOS tokens per layer) is spliced back at that layer only (\evlabel{validation}). All five pre-registered
 validity gates passed, including an identity splice and a repeated pass that changed the output by exactly zero
 (\ref{app:gemma}). At their released sparsity the SAEs explain 0.813, 0.770 and 0.789 of the variance
-(Table~\ref{tab:m6}). Splicing raises cross-entropy by 0.071, 0.115 and 0.177 nats per prediction, from an original
+(Appendix Table~\ref{tab:m6}). Splicing raises cross-entropy by 0.071, 0.115 and 0.177 nats per prediction, from an original
 1.938, whereas the random-error control raises it by 0.029, 0.039 and 0.080 nats. The mean paired differences are 0.041,
 0.077 and 0.099 nats, with 95\,\% intervals [0.036, 0.046], [0.073, 0.082] and [0.094, 0.105] (Fig.~\ref{fig:hg1}); H-G1
 is supported at all three layers, also under a Bonferroni interval. Each Gemma layer has its own SAE, so the layers are
 not ranked.
 
-\paragraph{The Gemma result holds across width and sparsity} A pre-registered extension applied the same pipeline and
-the same 512 documents to 36 Gemma Scope SAEs at layers 5, 12 and 19, including the three above, spanning widths of
-16k, 32k and 65k latents and four to five released sparsity levels per width (measured L0 12.5--461.5, EV 0.66--0.91;
-\evlabel{validation}; \ref{app:gemma}). It reproduced the three H-G1 differences above to three decimals, and
-the SAE splice was more harmful than the norm-matched random error for all 36 SAEs after Holm correction over the 36,
-with ratios of mean damage between 1.4 and 6.2. The behavioural finding in Gemma therefore does not depend on the width
-or sparsity of the canonical release. The documents had already been read by the first Gemma experiment, and each
-configuration is a single pretrained SAE, so the intervals describe document sampling, not training variability.
+\paragraph{The Gemma result holds across width and sparsity} A pre-registered extension to 36 Gemma Scope SAEs at
+layers 5, 12 and 19 (widths 16k--65k, measured L0 12.5--461.5) found the SAE splice more harmful than the norm-matched
+random error for all 36 after Holm correction, with ratios of mean damage between 1.4 and 6.2 (\evlabel{validation};
+\ref{app:gemma}). The behavioural finding in Gemma therefore does not depend on the width or sparsity of the canonical
+release.
 
 \begin{figure}[t]
 \centering
@@ -78,39 +73,25 @@ reconstruction is spliced into the model at that layer (\evlabel{validation}).}
 \label{fig:recon}
 \end{figure}
 
-\input{tables/t_m6}
-
-\paragraph{Cross-model splicing and the 1{,}024-token problem} A later pre-registered analysis spliced every Gemma Scope
-SAE (26 layers) and 159 GPT-2 SAEs (12 layers) into a shared span of OWT and Pile text, to compare the two models
-directly. In Gemma the SAE splice was more harmful than random error in all 64 cells after Holm correction. The GPT-2
-arm, however, exposed a threat to validity: every GPT-2 SAE in the study was trained on 128-token contexts, whereas the
-shared span averaged 512--703 GPT-2 tokens, so most scored positions lay beyond any position the SAEs had seen. There
-the GPT-2 SAEs break down: the res-jb layer-1 SAE activates 580 latents per token instead of 15, and at layer 3 its
-explained variance becomes $-3{,}266$ (Fig.~\ref{fig:crossmodel}b). Because the random-error control inherits the
-inflated error norm, GPT-2 SAEs can then look less harmful than random error. The GPT-2 results of that arm measure the
-failure of 128-token SAEs on long contexts, not SAE faithfulness, and are not used. The issue does not affect any other
-GPT-2 result in this paper, all of which use contexts of at most 128 tokens; it does not affect Gemma, whose SAEs were
-trained at 1{,}024 tokens and remain in distribution (EV 0.74--0.88).
-
-A pre-registered amendment repeated the comparison on a 128-token span, where the GPT-2 SAEs are back in distribution
-(res-jb L0 15, 67 and 61 at layers 1, 8 and 11, matching their training values). At matched context the SAE error is
+\paragraph{Both models at matched context} A later pre-registered analysis spliced every Gemma Scope SAE (26 layers)
+and 159 GPT-2 SAEs (12 layers) into shared OWT and Pile text. On the 512--703-token shared span the GPT-2 SAEs, all
+trained on 128-token contexts, leave their training distribution (Fig.~\ref{fig:crossmodel}b), so that arm measures
+long-context failure rather than faithfulness and is not used; the issue affects no other result in this paper
+(\ref{app:gemma}). On a pre-registered 128-token span, where the GPT-2 SAEs are back in distribution, the SAE error is
 more harmful than random error in both models (\evlabel{validation}, sensitivity; Fig.~\ref{fig:crossmodel}a): the
-damage ratio is 1.5--4.8 in GPT-2 and 0.7--3.0 in Gemma at depth-matched layers, and loss recovered is 0.91--1.00 and
-0.97--1.00. By the uncorrected bootstrap interval the hypothesis is supported in 297 of 318 GPT-2 cells (3
-contradicted) and 49 of 52 Gemma cells (1 contradicted, at a Pile layer near the input). The Holm labels of both
-analyses carry no weight, because 1{,}000 resamples cannot reach Holm significance over 159 cells
-(Section~\ref{sec:methods}); the uncorrected verdicts are descriptive. Most cross-model differences seen at 1{,}024
-tokens shrink at 128 tokens (269 of 324, including loss recovered in all 54), so the apparent gap between the models was
-largely the GPT-2 context mismatch. No GPT-2 and Gemma SAEs are matched in width and sparsity, so no claim about one
-model being more faithful is made.
+damage ratio is 1.5--4.8 in GPT-2 and 0.7--3.0 in Gemma at depth-matched layers, and by the uncorrected bootstrap
+interval the hypothesis is supported in 297 of 318 GPT-2 cells and 49 of 52 Gemma cells (descriptive). No GPT-2 and
+Gemma SAEs are matched in width and sparsity, so no claim about one model being more faithful is made.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig3_h_g1_paired_difference}
-\caption{H-G1 in Gemma-2-2B (\evlabel{validation}). Left: per-document paired difference
+\caption{H-G1 in Gemma-2-2B (\evlabel{validation}). (a) Per-document paired difference
 $d=\Delta\mathrm{CE}_{\mathrm{SAE}}-\Delta\mathrm{CE}_{\mathrm{random}}$ for 512 Pile validation documents (boxes show
-quartiles). Right: mean $d$ with 95\,\% (thick) and Bonferroni 98.33\,\% (thin) document-bootstrap intervals. Each layer
-has a different SAE, so values are not compared between layers.}
+quartiles). (b) Mean $d$ with 95\,\% (thick) and Bonferroni 98.33\,\% (thin) document-bootstrap intervals; H-G1 is
+supported at a layer if the 95\,\% lower bound is above zero. Each layer
+has a different SAE, so values are not compared between layers. $d$ is computed per document from document-mean
+$\Delta$CE, so mean $d$ differs slightly from the token-weighted gap of Fig.~\ref{fig:m6-splice}.}
 \label{fig:hg1}
 \end{figure}
 
@@ -140,7 +121,7 @@ assigned at random to other statements lowers the frozen reader's AUROC by only 
 0.26--0.32 for the error itself. About a third to a half of the frozen drop at those layers is therefore SAE error
 aligned with the truth label (\ref{app:sensitivity}).
 
-\paragraph{Re-fitted readers show a smaller but real loss} Readers re-trained on the reconstructions are 0.07--0.12
+\paragraph{Re-fitted readers show a smaller but real loss} Readers re-fitted on the reconstructions are 0.07--0.12
 AUROC worse than readers trained on original activations, and no cell meets the pre-registered 0.02 tolerance for
 ``preserved''. The label can also be decoded from the reconstruction error alone (AUROC 0.62--0.68), so part of the
 truth information remains in the activation but outside the reconstruction.
@@ -164,21 +145,13 @@ geometrically: for each pair, the reconstructed honest-minus-dishonest differenc
 the original difference, although the mean difference over all pairs is kept better (0.70--0.86). The SAE reconstructs
 each prompt reasonably well but their difference poorly, because the two reconstruction errors do not cancel.
 
-\paragraph{The same pattern in both models} A later pre-registered analysis applied one protocol to 410 SAE--task cells:
-Gemma Scope SAEs at all 26 Gemma layers, and public, data-scaled and base SAEs at the GPT-2 layers, on truth statements
-from three GoT families and on the persona and neutral RepE-LM tasks (\evlabel{validation}). Three results hold in both
-models. First, no cell shows a readout shift: a linear map fitted on unlabelled OWT activations never restores the
-frozen reader, so frozen-reader drops are not a global rotation or affine distortion that a recalibration would undo.
-Second, persona information is lost in 56 of 56 GPT-2 and 26 of 26 Gemma cells, beyond error-matched PCA in 34 and 21
-of them, and the neutral control loses information in 27 of 56 and 26 of 26, which again argues against an
-honesty-specific loss. Third, the SAE error is concentrated along the task's own label direction: its enrichment
-(Section~\ref{sec:background}) exceeds one with a confidence interval above one in 258 of 280 GPT-2 and 130 of 130
-Gemma cells, with median enrichment 1.7--5.7 in GPT-2 and 6--34 in Gemma (Fig.~\ref{fig:crossmodel}d); because the scale
-depends on $d$, it is compared only within a model. Relative to decodable headroom, Gemma Scope keeps more persona
-information than the public GPT-2 SAEs at matched relative depth (Fig.~\ref{fig:crossmodel}c), but the two are
-different SAE families trained differently and we do not rank them. On GoT cities, Gemma's original truth AUROC is at
-ceiling at 20 of 26 layers, where a gap cannot be measured; GPT-2 loses cities information in 35 of 56 cells and little
-on the \texttt{companies} and \texttt{common\_claim} families.
+\paragraph{The same pattern in both models} A later pre-registered analysis applied one protocol to 410 SAE--task cells
+in both models (\evlabel{validation}; \ref{app:gemma}). Three results hold in both. No cell shows a readout shift that
+a linear recalibration fitted on unlabelled OWT activations would undo. Persona information is lost in 56 of 56 GPT-2
+and 26 of 26 Gemma cells, and the neutral control loses information in 27 of 56 and 26 of 26, which again argues
+against an honesty-specific loss. The SAE error is concentrated along the task's own label direction: its enrichment
+(Section~\ref{sec:background}) is above one in 258 of 280 GPT-2 and 130 of 130 Gemma cells
+(Fig.~\ref{fig:crossmodel}d).
 
 \paragraph{The SAE-versus-PCA verdict depends on the constraint} Matched to the SAE's OWT reconstruction error, PCA keeps
 at least as much task information in every cell, and the SAE is worse under the per-cell criterion in 52 of 81 truth,
@@ -196,7 +169,7 @@ paired intervals are wider than the margin. Whether an SAE preserves more inform
 whether reconstruction error or the per-token active budget is equalised, and an advantage is established only in the
 listed cells. The persona and neutral tasks were compared at equal error only.
 
-\begin{figure}[t]
+\begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{fig_crossmodel}
 \caption{GPT-2 Small and Gemma-2-2B at matched relative depth (\evlabel{validation}; descriptive, no matched pair of
@@ -211,13 +184,11 @@ Enrichment of the SAE error along the truth direction on GoT cities; 1 is isotro
 
 \input{tables/t_pcacm}
 
-\paragraph{A caveat on architecture comparisons} Because TopK fires exactly 128 latents on task prompts while ReLU and
-JumpReLU fire 23--216, architecture differences on task metrics are confounded with task-level sparsity. Truncating
-every SAE to a common task-level L0 changes 13 of 19 orderings of the base architectures on task metrics
-(\ref{app:sensitivity}). A pre-registered experiment then trained TopK SAEs at the task-level L0 of each
-competitor (36 SAEs): of the four architecture differences that were significant at $k=128$, only one persists after BH
-correction (\evlabel{validation}), and GoT cities shows no architecture difference at either sparsity. We therefore do
-not rank the architectures on information or causal metrics.
+\paragraph{A caveat on architecture comparisons} TopK fires exactly 128 latents on task prompts while ReLU and JumpReLU
+fire 23--216, so architecture differences on task metrics are confounded with task-level sparsity: matching it changes
+13 of 19 orderings of the base architectures, and only one of four significant differences persists
+(\evlabel{validation}; \ref{app:sensitivity}). We therefore do not rank the architectures on information or causal
+metrics.
 
 \paragraph{Interpretation and limits} Information claims must name the reader. A frozen reader conflates genuine loss
 with sensitivity to displacement, a re-fitted reader measures what a new linear reader can recover from a finite sample,
@@ -257,30 +228,21 @@ and was not re-tested at matched task-level L0 (Section~\ref{sec:f2}), so it sho
 disagree, not which architecture is better.
 
 \paragraph{Feature patches and a low-rank reference} Patching only the top-$k$ SAE latents, with the error term kept,
-restores more of the effect than 200 frequency- and magnitude-matched random latent sets for every SAE and site
-($p=0.005$, the minimum attainable with 200 draws), and the effect is distributed: one latent carries 2--10\,\% of the
-reconstructed share and 64 latents carry 47--74\,\%. The SAE's input-dependent selection of latents is therefore
-informative about the effect, but no small set of latents explains it. In a descriptive comparison, the effect is
-low-rank: at layer 8 a supervised rank-4 subspace carries more of it than the whole SAE reconstruction (0.91 versus
-0.62--0.67), whereas random subspaces carry at most 0.13 even at rank 64 (Appendix Table~\ref{tab:r5}). The partial
-preservation at later sites is thus a property of the SAE basis, not of the task. The effect is small at layer 8 (0.022
-nats), so one SAE's preservation share there can only be resolved to about 0.05--0.11, and smaller differences between
-SAEs at that site are not interpretable.
+restores more of the effect than 200 matched random latent sets for every SAE and site ($p=0.005$), but the effect is
+distributed: 64 latents carry 47--74\,\% of the reconstructed share. At layer 8 a supervised rank-4 subspace carries
+more of the effect than the whole SAE reconstruction (0.91 versus 0.62--0.67; descriptive; Appendix
+Table~\ref{tab:r5}), so the partial preservation at later sites is a property of the SAE basis, not of the task
+(\ref{app:causal}).
 
 \paragraph{A mediated test is inconclusive} Because these patches keep the error term, each adds one vector to the
 original activation (Section~\ref{sec:background}); they show how much of the effect the reconstruction carries, not
-that downstream computation is mediated by SAE latents. A pre-registered SAE-in-the-loop experiment addressed
-mediation directly: SAEs were spliced into the forward pass at layer 1 and, in addition, at layers 8 and 11, so that
-later layers received reconstructions, and at the layer-1 persona slot the dishonest prompt's latent code was replaced
-by the honest one, $z_U\rightarrow z_H$, before decoding (\evlabel{validation}). With all three splices in place, TopK,
-BatchTopK and JumpReLU SAEs retain 0.82--0.92 of the original effect (0.044 nats) and both ReLU families about 0.5. By
-the pre-registered rule every trained family is ``mediated'', but the pre-registered negative control, a TopK
-autoencoder with a random decoder, is classified the same way (retention 0.51). The rule therefore does not distinguish
-a trained SAE from any autoencoder with non-trivial reconstruction, and SAE-specific mediation remains inconclusive. The
-retention values are descriptive; the random-decoder control also produces a three to ten times larger response to
-neutral swaps, so its retention is less specific to the persona change.
+that downstream computation is mediated by SAE latents. A pre-registered SAE-in-the-loop experiment, which spliced SAEs
+into the forward pass at layers 1, 8 and 11 and replaced the latent code at the layer-1 persona slot, classified every
+trained family as ``mediated'' (retention 0.82--0.92 for TopK, BatchTopK and JumpReLU, about 0.5 for both ReLU
+families; \evlabel{validation}), but it classified the pre-registered negative control, a TopK autoencoder with a random
+decoder, the same way (retention 0.51). SAE-specific mediation therefore remains inconclusive (\ref{app:causal}).
 
-\begin{figure}[t]
+\begin{figure}[tbp]
 \centering
 \begin{minipage}[t]{0.49\linewidth}
   \centering
@@ -312,22 +274,17 @@ data, more width or a targeted objective would close, and whether a gain at one 
 faithfulness were one quantity, any method that improved reconstruction or behaviour would also improve information and
 causal preservation. Every improved SAE was trained by us and compared with a control trained on identical tokens.
 
-\paragraph{Truth-focused fine-tuning moves a frozen reader only} Fine-tuning a base SAE for 500 steps on reconstruction
-of truth statements from city group A, with OWT replay (Method~A), passed every guard, cut reconstruction error on truth
-statements by 61--85\,\% and lowered the pre-registered truth gap, measured by a frozen nonlinear reader fitted on group
-B, on all three seeds in all nine layer$\times$architecture cells at layers 3, 8 and 9 (\evlabel{validation}). The
-criterion of consistent improvement against both the base SAE and the OWT-only control was met in four of nine cells.
-The gain is specific to that frozen reader: a frozen logistic reader on the same activations, and re-fitted readers on
-truth and persona prompts, show no consistent change in any cell (Appendix Table~\ref{tab:impl_readers}). Method~A
-mostly moves reconstructions back towards where the original reader was fitted, which is exactly the ambiguity of
-Finding~2. It also left causal preservation at the layer-8 site unchanged (0.61--0.69 after every fine-tune; Appendix
-Table~\ref{tab:e3}). A first version of this objective, which distilled a linear probe, appeared to remove most of the
-truth gap until an audit found that the evaluation probe was also the training teacher; all results reported here use
-readers that no objective sees. Adding an output-KL term improved behaviour on every seed, but for ReLU and JumpReLU at
-layers 8 and 9 it raised L0 beyond the pre-registered $\pm5\,\%$ guard, so those cells are not creditable, and its only
-causal gains occurred in cells that violated the guard.
+\paragraph{Truth-focused fine-tuning moves a frozen reader only} Fine-tuning base SAEs on reconstruction of truth
+statements with OWT replay (Method~A) lowered the pre-registered truth gap, measured by a frozen nonlinear reader, on all
+three seeds in all nine layer$\times$architecture cells at layers 3, 8 and 9, and met the criterion of consistent
+improvement against both controls in four of nine (\evlabel{validation}; \ref{app:finetune}). The gain is specific to
+that frozen reader: frozen logistic and re-fitted readers show no consistent change in any cell (Appendix
+Table~\ref{tab:impl_readers}), and causal preservation at the layer-8 site was unchanged (0.61--0.69; Appendix
+Table~\ref{tab:e3}). Method~A mostly moves reconstructions back towards where the original reader was fitted, which is
+exactly the ambiguity of Finding~2. An added output-KL term improved behaviour but, for ReLU and JumpReLU at layers 8 and
+9, raised L0 beyond the pre-registered guard, so those cells are not creditable.
 
-\begin{figure}[t]
+\begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{fig_scaling}
 \caption{Base (open markers, 3{,}072 latents, 101{,}600 training tokens) versus data-scaled GPT-2 SAEs (filled, 12{,}288
@@ -343,16 +300,12 @@ frozen-random-decoder baseline is omitted for scale (NMSE 0.41, $\Delta$CE 0.61 
 101{,}600 unique tokens, and their validation EV was still rising when training stopped. The data-scaled SAEs (12{,}288
 latents, about 100M unique tokens; Section~\ref{sec:methods}) were compared with the base SAEs under rules fixed before
 training and then evaluated once on the OWT and truth test splits under a frozen protocol (81 SAEs;
-Fig.~\ref{fig:scaling}, Table~\ref{tab:m5}). The reconstruction and behaviour gains are confirmed test findings: across
-layers and comparisons NMSE fell by 31--74\,\% and spliced $\Delta$CE by 35--79\,\%. For TopK at layers 8 and 11, test
-NMSE fell from 0.160 and 0.185 to 0.094 and 0.111, and $\Delta$CE from 0.133 and 0.204 to 0.062 and 0.096 nats. Within
-the training runs, held-out NMSE improved between the 25M- and 50M-token checkpoints in all 12 runs and splice damage in
-11 of 12, so the recipe was not saturated at half its budget (\evlabel{validation}, descriptive). On the same held-out
-test the remaining TopK splice damage is still 1.20 and 1.48 times that of norm-matched random error at layers 8 and 11,
-so the error that remains is still more harmful than random error of its size \citep{engels2024darkmatter}. The width
-ablation at 3{,}072 latents shows that equal-width retraining accounts for 23--35\,\% of the NMSE reduction on
-validation data, and every trained scaled SAE has at most 0.36\,\% dead latents, against up to 95.7\,\% for the worst
-base run.
+Fig.~\ref{fig:scaling}, Appendix Table~\ref{tab:m5}). The reconstruction and behaviour gains are confirmed test
+findings: across layers and comparisons NMSE fell by 31--74\,\% and spliced $\Delta$CE by 35--79\,\%. For TopK at layers
+8 and 11, test NMSE fell from 0.160 and 0.185 to 0.094 and 0.111, and $\Delta$CE from 0.133 and 0.204 to 0.062 and 0.096
+nats. On the same held-out test the remaining TopK splice damage is still 1.20 and 1.48 times that of norm-matched
+random error at layers 8 and 11, so the error that remains is still more harmful than random error of its size
+\citep{engels2024darkmatter}. Checkpoint, width-ablation and dead-latent analyses are in \ref{app:finetune}.
 
 \paragraph{Truth information did not follow} No comparison improved the re-fitted truth gap or the SAE-minus-PCA gap on
 test, and the width ablation made both slightly worse at layer 8 ($|d|=0.012$--0.015 AUROC, about one quarter of the
@@ -362,13 +315,11 @@ been detected, and the observed differences are at most 0.025. The re-fitted tru
 SAEs from the frozen-random-decoder baseline at layer 8, where on validation data the baseline had the smaller gap
 (0.052 versus 0.081 for the matched trained SAE, seed 42).
 
-\input{tables/t_m5}
-
 \paragraph{Held-out test of the persona and causal gains} On validation data the scaled SAEs also reduced the re-fitted
 persona gap by 27--31\,\% for TopK at layers 8 and 11 and raised causal preservation from 0.62 to 0.73 at layer 8 and
 from 0.62 to 0.69 at layer 11. We built a RepE-LM test split (86 held-out statements in 2{,}408 prompts, with test-only
 wordings and neutral swaps) and evaluated the 81 SAEs on it once, with the protocol, script and checkpoint hashes frozen
-before any test row was read (Table~\ref{tab:h1test}). A cell is confirmed only if all nine cross-seed pairs favour the
+before any test row was read (Appendix Table~\ref{tab:h1test}). A cell is confirmed only if all nine cross-seed pairs favour the
 scaled SAE, the Welch 95\,\% interval excludes zero and the Holm-adjusted $p$ over 13 cells is below 0.05. The per-pair
 persona direction cosine improved in all nine cells, by $+0.035$ to $+0.141$ (\evlabel{confirmed test}), and this
 survives adding statement-sampling uncertainty. Causal preservation at layer 8 and the persona re-fitted gap are not
@@ -377,8 +328,6 @@ Holm $p=0.046$), and with statement-sampling uncertainty both adjusted $p$ value
 BatchTopK-versus-JumpReLU cells are not confirmed: the causal gain points the same way in all nine seed pairs but has
 Holm $p=0.058$, and the re-fitted gap shows no clear change. One pre-registered negative control failed: test-only
 neutral swaps gave the persona reader an AUROC of 0.561 and 0.551 at layers 8 and 11, just above the 0.55 floor.
-
-\input{tables/t_h1test}
 
 \paragraph{Behaviour-targeted training is a trade-off} Because earlier output-KL gains were confounded by sparsity drift,
 we fine-tuned the scaled TopK SAEs, whose L0 is fixed at 128, with reconstruction plus output KL \citep{karvonen2025kl}
@@ -393,24 +342,18 @@ truth information directly with the penalty of Eq.~(\ref{eq:tsp}), fine-tuning l
 cross-fitted folds over 635 city groups, 120 fine-tunes, L0 $=128$ throughout) against an otherwise identical control
 and against label-shuffled, random and PCA subspaces. On held-out folds of the training and validation cities, the
 penalty reduced the re-fitted logistic truth gap relative to the control by 0.021 AUROC (95\,\% CI 0.015--0.026; 8 of 8
-seeds), from 0.032 to 0.012 (base SAE 0.068), with OWT reconstruction error, splice $\Delta$CE and KL non-inferior to
-the control (\evlabel{validation}, confirmatory). The reductions relative to the shuffled, random and PCA subspaces were
-similar, so the effect was specific to the truth subspace, and a second pre-registered experiment reproduced it in all
-three further layer$\times$architecture cells it tested ($-0.042$ at layer-11 TopK, $-0.015$ at layer-8 BatchTopK and
-$-0.026$ at layer-8 ReLU; Holm $p<0.001$). It did not transfer to other statement families (\texttt{companies} $-0.004$
-[$-0.013$, 0.006]; \texttt{counterfact} $+0.001$ [$-0.003$, 0.004]). In a single pass on 450 never-used cities it also
-did not replicate (0 of 4 cells): three cells showed no meaningful effect, with the 90\,\% interval inside $\pm0.010$,
-and one was inconclusive. On those fresh cities the measurable gain came from replaying truth statements during
-fine-tuning, which the control shares, not from the subspace term. The penalty therefore preserves the truth
-information it targets on the population it was fitted to; it is not evidence of general truth preservation.
+seeds), with reconstruction and behaviour non-inferior to the control (\evlabel{validation}, confirmatory); the effect
+was specific to the truth subspace and reproduced in three further layer$\times$architecture cells (\ref{app:finetune}).
+It did not transfer to other statement families, and in a single pass on 450 never-used cities it did not replicate (0
+of 4 cells); there the measurable gain came from replaying truth statements during fine-tuning, which the control
+shares, not from the subspace term. The penalty therefore preserves the truth information it targets on the population
+it was fitted to; it is not evidence of general truth preservation.
 
 \paragraph{The same trend in Gemma-2-2B} The Gemma width and sparsity study of Section~\ref{sec:f1} also tests the
 behavioural side of this finding in a second model (\evlabel{validation}). Within each of the seven layer$\times$width
 cells, every step to the next higher-L0 SAE lowered splice damage (29 of 29 adjacent pairs, every 95\,\% interval above
-zero), and at matched sparsity every step to a wider SAE lowered it (7 of 7 pairs in the four sparsity bands that
-formed, at layers 12 and 19). Sparsity was matched to within $\pm10\,\%$ rather than exactly, and in every width pair
-the wider SAE had the slightly lower L0 (by 1.9--9.3\,\%), which works against the width effect; no band formed at layer
-5, and a planned tier of wider SAEs (131k--524k) was not run. The study measured reconstruction and behaviour only, so
+zero), and at sparsity matched to within $\pm10\,\%$ every step to a wider SAE lowered it (7 of 7 pairs at layers 12 and
+19; \ref{app:gemma}). The study measured reconstruction and behaviour only, so
 it supports the first half of this finding in Gemma and says nothing about truth information there.
 
 \paragraph{Interpretation and limits} Each method improved what it optimised and little else. More data and width gave

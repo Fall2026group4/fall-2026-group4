@@ -22,6 +22,7 @@ The output folder must not exist yet (the script refuses to overwrite).
 """
 import argparse
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -145,7 +146,7 @@ def fig_framework_journal(out):
         ax.text(x, y, t, fontsize=sz, ha=ha, va='center', fontweight='bold' if bold else 'normal')
 
     CY = 205
-    box(8, CY - 40, 92, 80, [('Input tokens', 8.5, True), (r'$t_1,\ldots,t_T$', 8.5, False)])
+    box(8, CY - 40, 92, 80, [('Input', 8.5, True), ('tokens', 8.5, True), (r'$t_1,\ldots,t_T$', 8.5, False)])
     arr([(100, CY), (118, CY)])
     box(118, CY - 55, 118, 110, [('Frozen LLM', 8.5, True), ('GPT-2 Small or', 7.5, False), ('Gemma-2-2B', 7.5, False),
                                  (r'layers $1,\ldots,\ell-1$', 7.5, False)])
@@ -209,12 +210,122 @@ def _journal_savefig(self, fname, *a, **k):
     for t in self.findobj(Text):
         if 're-trained' in t.get_text():
             t.set_text(t.get_text().replace('re-trained', 're-fitted'))
-    if 'gemma' in str(fname):
-        if self._suptitle is not None:
-            self._suptitle.set_text('')
-        for t in list(self.texts):
-            t.set_text('')
+    if 'fig_m2' in str(fname):
+        # loc='best' lands on the noise and PCA curves in recent matplotlib; use the recovered figure's position.
+        for ax in self.axes:
+            if ax.get_legend() is not None:
+                ax.get_legend().set_loc('upper left')
     return _ORIG_SAVEFIG(self, fname, *a, **k)
+
+
+# ----------------------------------------------------------------------------------------------- Figs. 4 and H.12
+# Journal set only: the two Gemma manuscript figures redrawn for print at the 6.5 in text width (elsarticle 3p), with
+# no text below 7 pt. Inputs, input-hash checks, the H-G1 recomputation check, the per-document statistic, the jitter
+# seed, the marks and the axis limits are those of scripts/gemma/04_pile_gemma_scope_figures.py (fig2, fig3); only the
+# canvas, panel arrangement, font sizes and wording of the panel titles change. The embedded results-folder title and
+# footer are left out because the manuscript captions carry them.
+GEM_TICK, GEM_LABEL, GEM_TITLE, GEM_NOTE = 7.5, 7.5, 8, 7     # pt at final size (figures are included at \linewidth)
+
+
+def _gem_style(gem, ax, title, ylabel=None):
+    gem.style(ax, title, ylabel)
+    ax.set_facecolor('white')
+    ax.tick_params(labelsize=GEM_TICK)
+    ax.title.set_fontsize(GEM_TITLE)
+    ax._left_title.set_fontsize(GEM_TITLE)
+    if ylabel:
+        ax.yaxis.label.set_fontsize(GEM_LABEL)
+
+
+def _gem_layer_axis(gem, ax, layers, labels=None):
+    gem.layer_axis(ax, layers)
+    ax.set_xticklabels(labels or [f'layer {L}' for L in layers], color=gem.INK2, fontsize=GEM_TICK)
+
+
+def _gem_value_labels(gem, ax, x, v, fmt):
+    for xi, vi in zip(x, v):
+        ax.annotate(format(vi, fmt), (xi, vi), xytext=(6, 0), textcoords='offset points', fontsize=GEM_NOTE,
+                    color=gem.INK2, va='center')
+
+
+def fig_gemma_splicing_journal(gem, s, layers, out):
+    """Fig. H.12: same four quantities, intervals and zero-based axes as gemma fig2, as a 2 x 2 grid."""
+    x = np.arange(len(layers))
+    fig, axes = plt.subplots(2, 2, figsize=(6.5, 5.0), facecolor='white')
+    ax = axes[0, 0]
+    _gem_style(gem, ax, '(a) $\\Delta$CE when spliced\n(nats / prediction; lower is better)')
+    gem.point_ci(ax, x - 0.12, s.delta_ce_sae, s.delta_ce_sae_ci95_lo, s.delta_ce_sae_ci95_hi, gem.SAE_C,
+                 'SAE reconstruction')
+    gem.point_ci(ax, x + 0.12, s.delta_ce_random, s.delta_ce_random_ci95_lo, s.delta_ce_random_ci95_hi, gem.RAND_C,
+                 'norm-matched random error', marker='s')
+    _gem_value_labels(gem, ax, x - 0.12, s.delta_ce_sae, '.3f')
+    _gem_value_labels(gem, ax, x + 0.12, s.delta_ce_random, '.3f')
+    gem.zero_axis(ax, s.delta_ce_sae_ci95_hi, False)
+    ax.legend(fontsize=GEM_NOTE, frameon=False, labelcolor=gem.INK2, loc='upper left')
+    for ax, col, title, bounded in (
+            (axes[0, 1], 'kl_sae', '(b) KL(original $\\Vert$ SAE-spliced)\n(nats / prediction; lower is better)', False),
+            (axes[1, 0], 'top1_agreement_sae', '(c) Top-1 agreement with original\n(SAE splice; higher is better)', True),
+            (axes[1, 1], 'loss_recovered', '(d) Loss recovered vs mean ablation\n(SAE splice; higher is better)', True)):
+        _gem_style(gem, ax, title)
+        gem.point_ci(ax, x, s[col], s[f'{col}_ci95_lo'], s[f'{col}_ci95_hi'], gem.SAE_C)
+        _gem_value_labels(gem, ax, x, s[col], '.3f')
+        gem.zero_axis(ax, s[f'{col}_ci95_hi'], bounded)
+    for ax in axes.flat:
+        _gem_layer_axis(gem, ax, layers)
+    fig.tight_layout(h_pad=1.5)
+    save(fig, out, 'fig2_splicing_by_layer')
+
+
+def fig_gemma_hg1_journal(gem, d, h, layers, out):
+    """Fig. 4: same per-document differences (same jitter seed), boxes, mean d and 95 % / 98.33 % intervals and
+    verdicts as gemma fig3, at text width."""
+    rng = np.random.default_rng(gem.JITTER_SEED)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(6.5, 3.3), facecolor='white', gridspec_kw={'width_ratios': [1.2, 1]})
+    _gem_style(gem, a, '(a) Per-document paired difference\n$d=\\Delta\\mathrm{CE}_{\\mathrm{SAE}}-'
+                       '\\Delta\\mathrm{CE}_{\\mathrm{random}}$ (box = quartiles)', 'd (nats / prediction)')
+    for i, L in enumerate(layers):
+        v = d.loc[d.layer == L, 'd'].to_numpy()
+        a.scatter(i + rng.uniform(-0.28, 0.28, len(v)), v, s=4, color=gem.SAE_C, alpha=0.35, linewidths=0, zorder=2)
+        a.boxplot(v, positions=[i], widths=0.5, showfliers=False, patch_artist=True, zorder=3,
+                  boxprops=dict(facecolor='none', edgecolor=gem.INK, lw=1.0), medianprops=dict(color=gem.INK, lw=1.3),
+                  whiskerprops=dict(color=gem.INK, lw=0.9), capprops=dict(color=gem.INK, lw=0.9))
+    a.axhline(0, color=gem.INK2, lw=0.9, ls='--', zorder=1)
+    _gem_layer_axis(gem, a, layers, [f'layer {L}\n{(d.loc[d.layer == L, "d"] > 0).mean():.0%} of docs\nwith d > 0'
+                                     for L in layers])
+
+    _gem_style(gem, b, '(b) Mean d: 95 % CI (thick),\nBonferroni 98.33 % CI (thin)', 'mean d (nats / prediction)')
+    x = np.arange(len(layers))
+    b.errorbar(x, h.mean_d, yerr=[h.mean_d - h['ci98.33_lo'], h['ci98.33_hi'] - h.mean_d], fmt='none',
+               ecolor=gem.SAE_C, elinewidth=1, capsize=5, zorder=2)
+    b.errorbar(x, h.mean_d, yerr=[h.mean_d - h.ci95_lo, h.ci95_hi - h.mean_d], fmt='none', ecolor=gem.SAE_C,
+               elinewidth=3.2, capsize=0, zorder=3)
+    b.scatter(x, h.mean_d, s=36, color='white', edgecolors=gem.SAE_C, linewidths=1.5, zorder=4)
+    for i, r in enumerate(h.itertuples()):
+        b.annotate(f'{r.mean_d:.3f}\n[{r.ci95_lo:.3f}, {r.ci95_hi:.3f}]\n{r.verdict}', (i, r.mean_d),
+                   xytext=(9, 0), textcoords='offset points', fontsize=GEM_NOTE, color=gem.INK2, va='center')
+    b.axhline(0, color=gem.INK2, lw=0.9, ls='--', zorder=1)
+    b.set_ylim(bottom=min(0, float(h['ci98.33_lo'].min())) - 0.01)
+    _gem_layer_axis(gem, b, layers)
+    b.set_xlim(-0.6, len(layers) - 0.4 + 0.9)          # room for the value labels right of the last layer
+    fig.tight_layout(w_pad=1.5)
+    save(fig, out, 'fig3_h_g1_paired_difference')
+
+
+def gemma_journal(out):
+    """Load and verify the Gemma inputs exactly as scripts/gemma/04_pile_gemma_scope_figures.py main() does."""
+    gem = load_module(GEMMA, 'gemma_figures')
+    gem.check_inputs()                                   # run_info, failure files, input SHA-256, validity gates
+    prereg = json.loads((gem.EXP / 'preregistration.json').read_text(encoding='utf-8'))
+    layers = list(prereg['layers'])
+    s = pd.read_csv(gem.EXP / 'summary_by_layer.csv').set_index('layer').loc[layers].reset_index()
+    h = pd.read_csv(gem.EXP / 'h_g1.csv').set_index('layer').loc[layers].reset_index()
+    d = gem.doc_level_d(pd.read_csv(gem.EXP / 'per_doc_metrics.csv'))
+    gem.check_h_g1(d, h)                                 # recomputed mean d must equal h_g1.csv
+    gout = out / 'gemma'
+    gout.mkdir()
+    plt.rcParams.update({'font.family': 'DejaVu Sans'})
+    fig_gemma_splicing_journal(gem, s, layers, gout)
+    fig_gemma_hg1_journal(gem, d, h, layers, gout)
 
 
 # ----------------------------------------------------------------------------------------------- Fig. 2
@@ -457,7 +568,11 @@ def main():
 
     fig_framework_journal(out) if journal else fig_framework(out)
     plt.rcParams.update({'font.size': 8, 'svg.fonttype': 'none', 'font.family': 'DejaVu Sans'})
-    fig_methods(out, scale=1.2 if journal else 1.0)
+    # Fig. 2 is not redrawn for the journal set: its schematic layout has no room for larger type (at scale 1.08 and
+    # above, labels overflow their boxes and panels), and this re-implementation does not reproduce the recovered
+    # layout exactly. The journal manuscript includes the recovered research_paper/Latex_Fig/fig_methods.pdf.
+    if not journal:
+        fig_methods(out)
     fig_crossmodel(out, grid=journal)
     fig_scaling(out, grid=journal)
 
@@ -467,6 +582,9 @@ def main():
     for f in (art.fig_recon_behaviour, art.fig_m2, art.fig_m3, art.fig_m4, art.fig_impl, art.fig_rlm, art.fig_e3):
         f()
         print(out / f.__name__)
+    if journal:   # the two Gemma manuscript figures, redrawn for print from the same verified inputs
+        gemma_journal(out)
+        return
     # Gemma figures: same plotting code as scripts/gemma/04_pile_gemma_scope_figures.py, saved as vector PDF
     gem = load_module(GEMMA, 'gemma_figures')
     gem.FIGURES = [f.replace('.png', '.pdf') for f in gem.FIGURES]

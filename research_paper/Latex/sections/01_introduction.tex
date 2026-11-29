@@ -56,7 +56,7 @@ pre-registered, and the strongest claims were confirmed once on held-out data.
 truth-information loss, and that SAE errors are more harmful to next-token prediction than random errors of the same
 norm in most GPT-2 Small SAEs and in every one of 36 Gemma Scope SAEs tested in Gemma-2-2B (Section~\ref{sec:f1}).
 \item It shows that information-preservation estimates depend on reader adaptation and on the capacity constraint of the
-baseline: frozen probes exaggerate the loss, re-trained probes reveal a smaller but real loss, and whether an SAE
+baseline: frozen probes exaggerate the loss, re-fitted probes reveal a smaller but real loss, and whether an SAE
 preserves more than PCA depends on whether reconstruction error or the number of active dimensions is equalised
 (Section~\ref{sec:f2}).
 \item It decomposes a located persona-instruction effect into reconstructed, error and interaction parts and shows that
@@ -72,10 +72,11 @@ improvement in truth information, and that targeted objectives improve what they
 \includegraphics[width=\textwidth]{fig_framework.pdf}
 \caption{Evaluation framework. Input tokens pass through a frozen language model to the activation $\mathbf{x}$ at
 layer~$\ell$. The SAE encodes $\mathbf{x}$ into sparse latents $\mathbf{z}$ and decodes a reconstruction
-$\hat{\mathbf{x}}$; ReLU, TopK and JumpReLU SAEs differ only in the sparsity function $f$ and the penalty $P$. In the
+$\hat{\mathbf{x}}$; ReLU, TopK and JumpReLU SAEs differ only in the sparsity function $f$ and the training penalty
+(Section~\ref{sec:bg-sae}). In the
 original pathway $\mathbf{x}$ continues through the frozen layers $\ell,\dots,L$ to the output $p$; in the
 reconstructed pathway $\hat{\mathbf{x}}$ is spliced in at layer~$\ell$ and produces $\hat{p}$. The two pathways are
-compared on four properties, each with its own metric and target. Bold symbols denote vectors; the symbols are defined
+compared on four properties, each with its own metric. Bold symbols denote vectors; the symbols are defined
 in Section~\ref{sec:background}. GPT-2 Small uses in-house SAEs at the input of each block, Gemma-2-2B public Gemma
 Scope JumpReLU SAEs at the output of each layer; the beginning-of-sequence position is never replaced.}
 \label{fig:framework}
