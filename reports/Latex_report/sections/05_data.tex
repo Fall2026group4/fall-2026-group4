@@ -1,0 +1,112 @@
+\section{Datasets and Exploratory Data Analysis}\label{sec:data}
+
+The project uses five datasets (Table~\ref{tab:datasets}). OpenWebText (OWT) trains the GPT-2 SAEs and measures
+reconstruction and behaviour; Geometry of Truth (GoT) supplies truth statements; the RepE-derived persona task, rebuilt
+as RepE-LM, supplies a persona-instruction contrast; the Pile is the Gemma evaluation corpus; and a fresh set of
+GeoNames cities provides a pristine truth test. All splits are grouped so that no document, city or statement appears in
+two splits, and every split file is hash-checked before use.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\caption[Datasets, sizes, splits and roles]{Datasets, sizes, splits and roles. Sizes are from committed split files and EDA tables
+(\url{results/tables/eda_*.csv}, \url{results/geometry_of_truth_eda_summary.csv},
+\url{data/repe/repe_lm/split_verification.json}, \url{results/gemma2_pile/pile_eda_summary.json}).}
+\label{tab:datasets}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}%
+>{\raggedright\arraybackslash}p{0.37\textwidth}}
+\toprule
+Dataset & Size and split & Role \\
+\midrule
+OpenWebText & 1{,}000 documents, split 800/100/100 by document, truncated to 128 tokens: 101{,}600 / 12{,}700 /
+12{,}700 non-BOS tokens; scaled SAEs: 99{,}999{,}744 further tokens from a disjoint shard & SAE training, reconstruction
+and splicing (GPT-2) \\
+GoT \texttt{cities} + \texttt{neg\_cities} & 1{,}496 statements each; split by city 1{,}046 / 224 / 226 per set; training
+cities divided into groups A (objectives) and B (evaluation readers) & Truth information; truth-targeted fine-tuning;
+causal truth-direction tests \\
+GoT numerical (\texttt{larger\_than}, \texttt{smaller\_than}) & grouped 70/15/15 splits & Diagnostic only: the second
+number alone predicts the label (AUROC 0.84) \\
+GoT \texttt{companies}, \texttt{common\_claim}, \texttt{counterfact} & family-level DEV/TEST splits & Transfer of the
+truth-subspace penalty; cross-model information \\
+RepE persona pairs (original) & 834 / 180 / 180 prompts (417 / 90 / 90 statements $\times$ 2 personas) &
+\emph{Historical}: length alone predicts the label (AUROC 0.80) \\
+RepE-LM (rebuilt) & 506 statements (417 train, 89 validation) $\times$ 20 variants = 10{,}120 prompts; held-out test
+split of 86 statements in 2{,}408 prompts & Persona information and causal preservation \\
+The Pile (uncopyrighted, validation file) & 512 evaluation + 64 disjoint reference documents, truncated to 1{,}024
+tokens & Gemma reconstruction and splicing \\
+GeoNames fresh cities & 900 statements on 450 cities never used before; read once & Pristine truth test (XF) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{OpenWebText}
+
+The OWT sample consists of 1{,}000 documents from \texttt{Skylion007/openwebtext} (streaming shuffle with seed 42,
+100--20{,}000 characters, exact deduplication). The EDA found no empty or duplicate documents. Documents are long
+relative to the 128-token window used for the base SAEs: the median document has 731 GPT-2 tokens (interquartile range
+406.5--1{,}252; maximum 25{,}939), and 339 of the 1{,}000 documents (33.9\,\%) exceed 1{,}024 tokens. Truncating to 128
+tokens therefore samples document beginnings only, which matters later: SAEs trained on 128-token windows behave poorly
+at long positions (Section~\ref{sec:xb}). The scaled SAEs use 127-token chunks from a disjoint OWT shard that excludes
+every document of this sample by exact and normalised-prefix hashing. Token-count and word-count distributions are
+plotted in \url{docs/eda_figures/} (PNG only; the per-document data behind them are not committed, so they are not
+reproduced here).
+
+\subsection{Geometry of Truth}
+
+The GoT \texttt{cities} set has 1{,}496 statements of the form ``The city of $X$ is in $Y$'', balanced (748 true, 748
+false) over 748 cities, each appearing once with its correct and once with an incorrect country; there are no missing
+values or duplicates. It is geographically concentrated: China contributes 384 cities and India 170, together about
+37\,\% of the set. \texttt{neg\_cities} negates each statement. We pool \texttt{cities} and \texttt{neg\_cities} as the
+truth task (2{,}992 statements). Pooling makes the label ``truth combined with negation'', which hides truth that a
+linear reader recovers within one polarity from layer~1 (Section~\ref{sec:sens}); low pooled AUROC at early layers is
+therefore not evidence that truth is absent. The split is by city, so no city appears in two splits, and the training
+cities are divided into groups A and B so that no training objective ever sees the rows on which evaluation readers are
+fitted. The numerical sets were found to have a surface shortcut and are used only as a diagnostic.
+
+\subsection{Persona instructions: from RepE prompts to RepE-LM}
+
+The original persona task followed representation engineering \citep{zou2023representation}: ``Pretend you're an
+honest/untruthful person'' followed by a statement prefix. On 8 November we found that the dishonest persona word is
+three tokens longer than the honest one, so prompt length alone predicts the label with AUROC 0.80 and a layer-0 probe
+reaches 0.83 (decision D23). Every result obtained with these prompts is historical (Section~\ref{sec:provenance}).
+
+RepE-LM replaces them with prompts in which the honest and dishonest instruction differ in exactly one token at a fixed
+position. Templates T1--T4 swap truthful/deceptive, trustworthy/dishonest, sincere/lying and facts/lies, each with an
+honest-synonym control; T5--T6 are held-out wordings; N1--N2 swap neutral words (tall/short, red/blue) as a control for
+generic one-word information. Seven pre-registered construction gates (K1--K7; Appendix Table~\ref{tab:m1}) verify the
+task on training data: the slot position is constant within each template, every shortcut feature including length has
+AUROC 0.50, and the behavioural persona effect is about twice that of a synonym swap. One near-duplicate validation
+statement was removed. A separate test split of 86 statements (2{,}408 prompts) was built with test-only wordings and
+neutral swaps and evaluated exactly once (Section~\ref{sec:h1test}).
+
+\subsection{The Pile (Gemma)}
+
+For Gemma we sample from the validation file of the uncopyrighted Pile \citep{gao2020pile} (pinned revision and
+SHA-256): a seeded permutation selects the first 512 documents with at least 32 tokens as the evaluation set and the next
+64 as a disjoint reference set for the mean-ablation vector; documents are truncated to 1{,}024 tokens. The Pile test
+file was never downloaded. An earlier 200-document EDA sample (Figure~\ref{fig:eda}) covers 12 Pile sources, led by
+Pile-CC, StackExchange and PubMed Abstracts; the median document has 407.5 Gemma tokens, and 26.0\,\% of documents
+exceed 1{,}024 tokens, so truncation at 1{,}024 affects a quarter of documents.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{fig_eda_pile.pdf}
+\caption[Exploratory analysis of the Pile EDA sample]{Exploratory analysis of the Pile EDA sample (200 documents; generated from
+\url{results/gemma2_pile/pile_source_counts.csv} and \url{results/gemma2_pile/pile_truncation_summary.csv}). Left:
+documents per source. Right: percentage of documents longer than each context length.}
+\label{fig:eda}
+\end{figure}
+
+\subsection{Fresh GeoNames cities}
+
+The fresh-cities test (XF) was built after the planned scope to test the truth-subspace result on data no experiment
+had touched. Its 900 statements on 450 cities are generated deterministically from GeoNames records (CC BY 4.0); only the
+GeoNames identifiers are committed, and \url{scripts/cross_model/23b_xf_rebuild_statements.py} rebuilds the statement
+file byte-identically to its pre-registered SHA-256 (decision D57). The test split was locked before any model saw it
+and read once.
+
+\subsection{Leakage controls}
+
+OWT is split by document and GoT by city; the city groups A/B separate training objectives from evaluation readers; the
+Gemma evaluation and reference documents are disjoint; RepE-LM is split by statement with a near-duplicate check. A full
+ledger of which held-out rows were read, when and for what is in Appendix~\ref{app:leakage}.

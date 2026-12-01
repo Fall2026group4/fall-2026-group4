@@ -1,0 +1,130 @@
+\section{Experimental Methodology and Evaluation Protocols}\label{sec:methods}
+
+\subsection{Models and sites}\label{sec:models}
+
+GPT-2 Small has 12 blocks and a residual stream of width 768; Gemma-2-2B has 26 layers and width 2{,}304. Activations for
+the information and causal experiments are taken at the final token of each statement or prompt, the position from
+which the next token is predicted; the causal site sweeps also cover earlier position groups. Models, tokenizers, SAEs
+and datasets are pinned to fixed revisions and hashes. Cross-model comparisons are made at matched relative depth and
+are descriptive, because no GPT-2 and Gemma SAEs are matched in width, sparsity, training data or hook point.
+Table~\ref{tab:overview} summarises the two settings.
+
+\input{tables/ms/t_overview}
+
+\subsection{Sparse autoencoders}\label{sec:saes}
+
+\paragraph{Base GPT-2 SAEs.} At each of the 12 layers we trained ReLU, TopK ($k=128$) and JumpReLU SAEs
+(Eqs.~\ref{eq:relu}--\ref{eq:jumprelu}) with 3{,}072 latents ($4\times$ expansion) and a target L0 of 128, with three
+seeds (42, 1042, 2042), giving 108 SAEs. Each was trained in one uninterrupted run of 15{,}000 Adam steps (learning rate
+$3\times10^{-4}$, batch 256 sampled with replacement, gradient clipping at 10): 3.84M samples drawn from \textbf{101{,}600
+unique training tokens}, about 38 passes. Validation explained variance was still rising when training stopped, and a
+pilot that selected checkpoints on validation always chose the last step (Section~\ref{sec:p1}), so the base SAEs are not
+converged. Architectures are compared only when every run's L0 on OWT is within $\pm10\,\%$ of the target; 107 of 108
+runs qualify, and the unmatched layer-0 JumpReLU run (seed 42, L0 73.6) is kept but excluded from rankings.
+
+\paragraph{Data-scaled GPT-2 SAEs (R2).} At layers 1, 8 and 11 we trained TopK SAEs with the auxiliary dead-latent loss,
+BatchTopK SAEs and ReLU SAEs controlled to L0 $=128$, each with 12{,}288 latents and three seeds, on 99{,}999{,}744 unique
+OWT tokens (24{,}414 steps of 4{,}096 tokens, one pass, no repetition), with the encoder initialised to the decoder
+transpose, input scaling folded into the weights and a warm-up and decay schedule. Relative to the base SAEs this changes
+three things at once: about 1{,}000 times more unique tokens (100M against 0.1M), four times the width, and a modern
+recipe. A TopK width ablation at 3{,}072 latents with the new recipe and data separates width from data-plus-recipe, but
+not data from recipe; a TopK SAE whose decoder stays at its random initialisation is a sanity baseline
+\citep{korznikov2026random}. A modern straight-through JumpReLU could not be brought to L0 $=128$ in a pilot and was not
+run; BatchTopK replaces it as the threshold-style architecture, so the C3 comparison changes architecture as well.
+
+\paragraph{Public SAEs.} The \texttt{gpt2-small-res-jb} SAEs \citep{bloom2024gpt2} (24{,}576 latents, about 300M training
+tokens, 128-token contexts) serve as an external GPT-2 family. In Gemma-2-2B we use the canonical width-16k Gemma Scope
+JumpReLU SAEs, plus 36 SAEs of widths 16k--65k for the ladder study.
+
+\paragraph{Fine-tuned SAEs.} Truth-focused fine-tunes run 500 steps from a base SAE at learning rate $10^{-5}$, with the
+sparsity controller continued from the base coefficient and pre-registered guards on OWT L0 ($\pm5\,\%$ of the base), OWT
+EV and splice damage. Behaviour-targeted and truth-subspace fine-tunes start from the data-scaled TopK SAEs, whose L0 is
+fixed at 128, and run for 5M OWT tokens at learning rate $2\times10^{-5}$.
+
+\subsection{Evaluation protocols}\label{sec:protocols}
+
+\begin{itemize}
+  \item \textbf{Reconstruction} on held-out OWT tokens (12{,}700 validation and 12{,}700 test tokens), with L0 reported
+        separately on OWT, GoT and RepE-LM prompts.
+  \item \textbf{Behaviour} by splicing the reconstruction into one layer at every non-BOS position (Eq.~\ref{eq:dce}),
+        with an identity splice that must change nothing, a norm-matched isotropic random-error splice
+        (Eq.~\ref{eq:random}) and a mean-ablation splice.
+  \item \textbf{Information} with frozen and re-fitted readers on validation statements, with isotropic-noise and PCA
+        references (Eq.~\ref{eq:gaps}); readers are fitted on original activations of training rows (GoT group B where
+        a training objective uses group A) and never share parameters or rows with a training teacher.
+  \item \textbf{Causal preservation} at sites selected on training prompts and confirmed on validation prompts, against
+        200 matched-norm random vectors per cell, synonym swaps and neutral swaps
+        (Eqs.~\ref{eq:restoration}--\ref{eq:decomp}).
+  \item \textbf{Causal interventions on truth} (C4, XC-2) add probe-derived or SAE-derived directions at the final
+        prefix token of GoT statements against 600 norm-matched random directions, with an unembedding-contrast positive
+        control.
+\end{itemize}
+
+\subsection{Statistics}\label{sec:stats}
+
+\paragraph{Paired designs.} Seeded GPT-2 comparisons are paired by seed. Fine-tuning comparisons use the pre-registered
+``consistent'' rule: better on all three seeds and a mean paired difference above twice its standard deviation.
+Comparisons between SAE families require all nine cross-seed pairs to agree and a Welch 95\,\% interval that excludes
+zero. Information gaps use statement-grouped paired bootstraps. Gemma results use document-bootstrap intervals over one
+pretrained SAE per configuration, which describe sampling uncertainty, not training variability. The within-layer
+reanalysis uses fixed-effects regressions with layer and architecture effects and Freedman--Lane permutation within
+layer.
+
+\paragraph{Multiplicity.} Multiplicity is controlled by the Holm procedure within pre-registered families and by
+Benjamini--Hochberg (BH) across SAEs; a fine-tuning criterion is applied per cell without correction, which we state
+wherever it matters.
+
+\paragraph{Bootstrap $p$-values and the Holm resolution limit.} The two cross-model splicing analyses (XB, A4) compute a
+two-sided bootstrap $p$-value from $B=1{,}000$ document resamples of the mean paired difference $\bar{d}^{*}$ as
+\begin{equation}\label{eq:pboot}
+p=\min\Bigl(1,\;2\min\bigl(\widehat{\Pr}(\bar{d}^{*}\le0),\,\widehat{\Pr}(\bar{d}^{*}\ge0)\bigr)+1/B\Bigr)
+\end{equation}
+(\url{scripts/cross_model/03_matched_splicing_analysis.py}, line 140). When no resample crosses zero, the smallest
+attainable value is $1/B=0.001$, and the committed outputs confirm a minimum of 0.001. The journal manuscript described
+this floor as ``about 0.002''; that description is corrected here. Holm's procedure multiplies the smallest $p$ in a
+family by the family size, so with 159 GPT-2 SAEs in a family the smallest adjusted value is $159\times0.001=0.159$ and
+no GPT-2 cell can reach 0.05 whatever its effect size; the 26-SAE Gemma families can (smallest adjusted value 0.026). For
+the GPT-2 arms the pre-registered Holm labels therefore carry no evidential weight in either direction, and we report the
+uncorrected interval verdicts as descriptive. A finer bootstrap would remove the floor, but it would be a post hoc
+re-analysis and has not been run. Equation~(\ref{eq:pboot}) also differs from the more common $(1+\#\{\text{crossings}\})/(1+B)$
+form; verdicts were not recomputed under that alternative. Elsewhere, empirical $p$-values against $N$ random controls
+use $(1+\#\{\text{controls}\ge\text{effect}\})/(N+1)$, so the floor is $1/201\approx0.005$ for 200 controls and
+$1/601\approx0.0017$ for 600 controls.
+
+\paragraph{Wording of statistical results.} ``Supported'', ``confirmed'' and ``improvement'' are used only when the
+pre-registered rule is met. Results that pass a seed-level rule but fail once statement sampling is added are called
+fragile. A non-significant difference is reported as absence of evidence at the stated sensitivity, never as evidence of
+equivalence; the pre-registered equivalence margins (for example $\pm0.02$ AUROC for capacity-matched PCA, $\pm0.010$
+for the truth-subspace replication) are reported separately, and ``not worse'' is never written as ``equivalent''.
+
+\paragraph{Sensitivity of the design.} Minimum detectable effects (two-sided $\alpha=0.05$, power 0.80) are 0.030--0.048
+AUROC for one SAE's truth re-fit gap on test, about 0.05--0.09 AUROC between SAE families, and 0.013--0.017 (layer 1),
+0.054--0.107 (layer 8) and 0.036--0.069 (layer 11) for one SAE's causal preservation share
+(\url{results/shared/power_sensitivity/}). These are design sensitivities, not post hoc power for observed effects.
+
+\subsection{Evidence levels, pre-registration and held-out evaluation}\label{sec:evidence}
+
+Pre-registration, validation and held-out testing are three different things, and this report keeps them apart.
+\emph{Pre-registration} fixes the hypothesis, the decision rule and the script hashes before a run; from the within-layer
+reanalysis (8 November) onwards every experiment was pre-registered, but earlier experiments (the base-SAE pipelines, the
+Phase-0 splicing, the first fine-tunes) were not, and some pre-registrations were amended before results were read
+(amendments are listed in the result folders). \emph{Validation} results use rows that were also used to compare and
+select methods, so even a pre-registered validation result may be optimistic. \emph{Held-out} results use test rows
+evaluated once under a frozen protocol; they are labelled fresh when the rows had never been read and previously exposed
+when the rows had been scored earlier for another quantity (Appendix~\ref{app:leakage}). The base reconstruction table
+uses the OWT test split, evaluated before the formal pre-registration discipline began; it is reported as a test result
+but not as a confirmatory one.
+
+The confirmatory held-out evaluations of the project are:
+\begin{itemize}
+  \item \textbf{M5} (10 November): OWT and GoT test pass for 81 improvement-phase SAEs (both splits previously exposed:
+        the OWT test rows by the base reconstruction table, the GoT test rows by the frozen-probe evaluation of the base
+        SAEs and two layer-6 fine-tune evaluations; neither had been used for the compared improvement-phase SAEs);
+  \item \textbf{H1-TEST} (13 November): RepE-LM held-out test, fresh rows, evaluated once;
+  \item \textbf{PCA-CM-T} (22 November): capacity-matched PCA on the GoT test rows of M5, PCA arms unseen;
+  \item \textbf{XC-3} (23 November): steering parity, GPT-2 rows previously exposed by H1-TEST, Gemma rows fresh;
+  \item \textbf{XC-2} (23 November) and \textbf{C4} (10 November): GoT causal truth-direction tests on cities test pairs
+        previously scored for probe AUROC;
+  \item \textbf{XF} (23 November): fresh GeoNames cities, read once.
+\end{itemize}
+Every other result is a validation finding, an exploratory analysis or a provenance record.

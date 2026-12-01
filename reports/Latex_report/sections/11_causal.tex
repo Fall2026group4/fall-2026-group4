@@ -1,0 +1,153 @@
+\section{Causal Preservation and Causal Interventions}\label{sec:causal}
+
+Information that a reader can decode need not be information the model uses. RQ3 therefore starts from an effect the
+model demonstrably uses and asks how much of it the reconstruction carries. This section also reports the mediation test
+and the pre-registered causal tests of truth directions.
+
+\subsection{Where GPT-2 carries the persona effect}
+
+For each RepE-LM pair, the honest and dishonest instructions change the next-token distribution by a mean
+$\mathrm{KL}(p_H\Vert p_U)$ of 0.033 nats. Copying the honest activation into the dishonest run at one layer and one
+position group restores a share of that divergence (Eq.~\ref{eq:restoration}). In the site sweep (M3; sites selected on
+training prompts and confirmed on validation prompts) the effect is carried by the persona word early (share 0.97 at the
+layer-1 persona slot) and by the final token late (0.95 at layer 11), with a handover at layers 7--8
+(Figure~\ref{fig:causal}a). Of 65 layer$\times$position cells, 50 pass the pre-registered test against 200 matched-norm
+random vectors with Holm correction. Three sites were selected: the layer-1 persona slot, the layer-11 final token and,
+by a pre-registered amendment, the layer-8 final token. A same-meaning synonym swap travels the same route at about half
+the size; template T1 (truthful/deceptive) has no effect beyond its synonym control, so templates T2--T4 form the primary
+set.
+
+\subsection{How much of the effect the reconstruction carries}
+
+At each site we patch the reconstructed and the error parts of the activation difference separately
+(Eq.~\ref{eq:decomp}; M4, \evlabel{validation}; Table~\ref{tab:m4}). The reconstructed difference restores 93--97\,\% of
+the effect at the layer-1 persona slot but only 62--68\,\% at the layer-8 and layer-11 final token
+(Figure~\ref{fig:causal}b). At the later sites the error part of the ReLU SAEs alone carries 40--45\,\%, and for TopK and
+JumpReLU the interaction is large (0.26--0.38 of the effect), so their shares cannot be read additively. Higher explained
+variance does not imply higher causal preservation: at layer 11 TopK has higher EV than ReLU (0.815 versus 0.757) but
+retains less of the effect (0.62 versus 0.68). That ordering is at sparsity matched on OWT and was not re-tested at
+matched task-level L0, so it shows that EV and causal preservation can disagree, not which architecture is better.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig_causal}
+\caption[Causal sites and causal preservation in GPT-2 Small]{Causal sites and causal preservation in GPT-2 Small (\evlabel{validation}; copied from the journal
+manuscript). (a) Share of the persona-instruction effect restored by patching one position group at one layer of the
+original model. (b) Share carried by the SAE-reconstructed activation difference at the three selected sites (mean
+$\pm$ sd over 3 seeds; templates T2--T4).}
+\label{fig:causal}
+\end{figure}
+
+\input{tables/ms/t_m4}
+
+\paragraph{The effect is small.} The located effects are 0.0435 nats at the layer-1 slot, 0.022 nats at the layer-8
+final token and 0.043 nats at the layer-11 final token: about 0.02--0.04 nats of next-token KL. Preservation shares of
+small effects are imprecise. The design's minimum detectable difference in one SAE's preservation share is 0.013--0.017
+at layer 1 but 0.054--0.107 at layer 8 and 0.036--0.069 at layer 11, so differences between SAEs smaller than these at the
+later sites are not interpretable. All these results are about one persona-instruction effect of one model.
+
+\paragraph{Depth and token position are confounded.} The high-preservation site is early \emph{and} at the persona token;
+the low-preservation sites are late \emph{and} at the final token. The project never measured preservation at an early
+final-token site or a late persona-token site, because the effect is not carried there (its share is near zero at those
+cells, Figure~\ref{fig:sites}). The contrast between 93--97\,\% and 62--68\,\% therefore cannot be attributed to depth
+(for example, more transformed, distributed representations at later layers) or to token position (a token's identity
+versus a summary at the final position); both explanations, and their combination, fit the data. The Gemma replication
+(M4-G, Section~\ref{sec:m4g}) has the same structure, with the slot site at layer 0 and final-token sites at layers 12 and
+23, so its agreement with GPT-2 does not separate the two factors either. Separating them would need an effect that is
+carried at the same position across depth, or a design that patches the same position group at several depths with the
+effect measured there.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig_sites_confound}
+\caption[Where the persona-instruction effect is carried, and where SAE preservation was measured]{Where the persona-instruction effect is carried, and where SAE preservation was measured (generated from
+\url{results/repe/causal_site_sweep/cells_train.csv}, \url{results/cross_model/xc1_gemma_site_sweep/cells_train.csv} and
+the M4 / M4-G decomposition files). Lines: share of the effect restored by patching the persona slot or the final token
+at each relative depth (TRAIN prompts). Diamonds: SAE preservation $T(\Delta_{\mathrm{rec}})/T(\Delta)$ at the selected
+sites (\evlabel{validation}; GPT-2: mean and range over three architectures; Gemma: 95\,\% bootstrap interval). Each
+preservation value sits where one position group carries almost all of the effect, so the early sites are slot sites and
+the late sites are final-token sites: depth and position are confounded.}
+\label{fig:sites}
+\end{figure}
+
+\subsection{Feature patches and a low-rank reference}
+
+Patching only the top-$k$ SAE latents, with the error term kept, restores more of the effect than 200 frequency- and
+magnitude-matched random latent sets for every SAE and site ($p=0.005$, the minimum attainable with 200 draws), but the
+effect is distributed: one latent carries 2--10\,\% of the reconstructed share and 64 latents carry 47--74\,\%. In a
+descriptive comparison (R5; \evlabel{validation}; Appendix Table~\ref{tab:r5}) a supervised rank-4 subspace at layer 8
+carries more of the effect than the whole SAE reconstruction (0.91 versus 0.62--0.67), whereas random subspaces carry at
+most 0.13 even at rank 64. The partial preservation at later sites is thus a property of the SAE basis, not of the task.
+
+\paragraph{Why these patches are not mediation.} Because the error term is kept, every patch has the form $x_U+v$ with
+$v=W_{\mathrm{dec}}(z'-z_U)$; the decoder bias cancels. Each patch is identical to adding one vector to the original
+activation, and the same holds for any encode--edit--decode intervention that keeps the error, including
+input-dependent clamps. Because a dictionary of 3{,}072 or 12{,}288 latents spans the residual stream, lying in decoder
+space does not restrict $v$. The only SAE-specific ingredient is how $v$ is chosen, namely the encoder's input-dependent
+selection of latents, which the matched random-latent and isotropic controls test. These experiments show which
+directions the SAE selects and how much of the effect its reconstruction carries, not that downstream computation is
+mediated by SAE latents.
+
+\subsection{SAE-in-the-loop mediation: inconclusive}\label{sec:sil}
+
+A pre-registered test of mediation (SIL; \evlabel{validation}) spliced SAEs into the forward pass at layer 1 and, in
+addition, at layers 8 and 11, so that later layers received reconstructions, and replaced the dishonest prompt's latent
+code at the layer-1 persona slot by the honest one before decoding. With all three splices in place (D2), TopK, BatchTopK
+and JumpReLU SAEs retain 0.82--0.92 of the original effect (0.0435 nats) and both ReLU families about 0.5
+(Table~\ref{tab:sil}, Figure~\ref{fig:sil}). By the pre-registered rule every trained family is ``mediated'', but the
+pre-registered negative control, a TopK autoencoder with a random decoder, is classified the same way (retention 0.51).
+The rule therefore does not distinguish a trained SAE from an autoencoder with non-trivial reconstruction, and
+SAE-specific mediation remains \evlabel{inconclusive}. The retention values are descriptive; the random-decoder control
+also responds three to ten times more strongly to neutral swaps, so its retention is less specific to the persona change.
+
+\input{tables/gen/t_sil}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.85\linewidth]{fig_sil}
+\caption[SAE-in-the-loop mediation]{SAE-in-the-loop mediation (\evlabel{validation}; \evlabel{inconclusive}; generated from
+\url{results/repe/sae_in_the_loop_mediation/validation/summary.csv}). Retained share of the persona effect as more SAE
+splices are added. The random-decoder control (dashed) ends near the ReLU families and passes the same rule.}
+\label{fig:sil}
+\end{figure}
+
+\subsection{Causal tests of truth directions in GPT-2 (C4)}\label{sec:c4}
+
+A pre-registered test by Dhruv Rai (C4; \evlabel{test}, cities test pairs previously scored for probe AUROC; run on
+10 November, integrated on 26 November under decision D56) asked whether the truth directions found by probes, and
+directions derived from SAEs, change which answer GPT-2 prefers. Each direction was added at the final prefix token of
+113 test pairs at layers 4, 6, 8 and 10, and the change in $\log P(\text{true})-\log P(\text{false})$ was compared with 600
+norm-matched random directions per layer; an unembedding-contrast positive control was detectable at the smallest dose
+(0.01) at every layer.
+
+The raw truth directions were not distinguishable from matched random controls under the tested protocol
+(Table~\ref{tab:truthsteer}, Figure~\ref{fig:truthsteer}): the mass-mean direction moved the preference by $-0.001$,
+$+0.005$, $+0.129$ and $+0.080$ nats at layers 4, 6, 8 and 10 (best one-sided $p=0.188$), and the logistic-probe direction
+moved it the wrong way at layers 6--10. Of 108 SAE-derived directions (three architectures, three seeds, three direction
+types per layer, on rebuilt SAEs that are metric-equivalent to the originals), none passed BH correction (smallest
+adjusted $p=0.599$; six were nominally significant two-sided). These are null results within the sensitivity of the
+test, not evidence that truth directions play no causal role in GPT-2; the steering directions never pass through the
+SAE in this test. The same protocol in Gemma-2-2B gives clear effects (XC-2, Section~\ref{sec:xc2}); because effects are
+not comparable in size between the models, the contrast is descriptive.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig_truth_steering}
+\caption[GoT causal truth-direction tests]{GoT causal truth-direction tests (\evlabel{test}, rows previously exposed; generated from
+\url{results/geometry_of_truth/causal_truth_steering/summary.csv} and
+\url{results/cross_model/xc2_gemma_got_causal/test/summary.csv}). Effect of adding the mass-mean and logistic-probe truth
+directions on the true-minus-false log-probability, with 95\,\% intervals; grey bars mark the 95th percentile of 600
+norm-matched random directions. Scales differ between the panels and are not compared.}
+\label{fig:truthsteer}
+\end{figure}
+
+\input{tables/gen/t_truth_steering}
+
+\subsection{What this section establishes}
+
+For one small persona-instruction effect, the reconstruction carries almost all of it at an early persona-token site and
+about two-thirds of it at later final-token sites, on validation data; whether depth or position is responsible is not
+identifiable. The SAE's choice of latents is informative about the effect, but the effect is distributed and a supervised
+rank-4 subspace carries more of it. Mediation through SAE latents was not established. Raw and SAE-derived truth
+directions in GPT-2 were not distinguishable from random directions in a held-out causal test. The held-out test of the
+layer-8 preservation gain of the scaled SAEs is reported in Section~\ref{sec:h1test}.

@@ -1,0 +1,73 @@
+\section{Additional Controls and Sensitivity Analyses}\label{sec:controls}
+
+This section collects the analyses that qualify the main results rather than producing new findings. None of them is a
+confirmatory test, and none changed a frozen verdict; several changed how a verdict may be worded.
+
+\subsection{Audit sensitivity analyses S1--S6}\label{sec:sens}
+
+After an independent audit of the code and results (12--13 November) we ran six pre-registered sensitivity analyses on
+validation rows only (\url{results/shared/audit_sensitivity/}; decision D38):
+\begin{itemize}
+  \item \textbf{S1, statement and document uncertainty.} The seed-only intervals of the confirmatory passes omit the
+        sampling of documents or statements, which accounts for 33--99\,\% of each comparison's variance on validation.
+        Adding it, the persona pair-direction cosine holds in all nine cells, but the TopK cells of causal preservation
+        (adjusted 95\,\% CI $[+0.014, +0.240]$) and of the persona re-fitted gap ($[-0.093, -0.002]$) no longer pass Holm
+        over 13 cells (adjusted $p=0.156$ for both). Sixteen of 18 reconstruction and behaviour cells of the OWT test
+        pass hold.
+  \item \textbf{S2, persona versus neutral.} Normalised by decodable headroom, no layer shows a persona-specific loss;
+        the neutral contrast loses a significantly larger share at layers 5 and 7--11. The reading that part of the
+        persona loss is persona-specific is withdrawn.
+  \item \textbf{S3, matched task-level L0 by truncation.} Truncating every SAE to the smallest natural task-level L0 among
+        the compared arms leaves 54 of 57 scaled-versus-base comparison classes unchanged, including the layer-8 causal
+        gain of BatchTopK over JumpReLU, but changes the ordering of the base architectures in 13 of 19 metric--layer
+        cells.
+  \item \textbf{S4, the pooled truth task.} Text-only baselines are at chance (AUROC at most 0.55). Within one polarity a
+        linear reader recovers truth from layer 1 (0.75--0.77), while the pooled reader stays at 0.52--0.59 at layers
+        1--2 (a post hoc reading). Low pooled AUROC at early layers is not evidence that truth is absent.
+  \item \textbf{S5, noise references.} Shuffled-error and error-covariance references for the frozen readers
+        (Section~\ref{sec:info-noise}). The reading that the frozen truth collapse is ``largely perturbation sensitivity''
+        is withdrawn as worded: 33--50\,\% of it at layers 6--11 is input-specific SAE error.
+  \item \textbf{S6, reader regularisation.} An 11-value regularisation grid changes no comparison class, and no reader
+        selects a grid edge.
+\end{itemize}
+
+\subsection{Architecture comparisons at task-matched sparsity (E1)}\label{sec:e1}
+
+Because TopK always fires 128 latents on task prompts while ReLU and JumpReLU fire between 23 and 216, every architecture
+comparison on task metrics is confounded with task-level sparsity. E1 (\evlabel{validation}; pre-registered) retrained
+TopK SAEs at the task-level L0 $k^\ast$ of each competitor (36 SAEs) and re-tested the information and causal differences
+(Table~\ref{tab:e1}). Of the four differences significant at $k=128$, only one persists after BH correction at $k^\ast$
+(the layer-11 persona preservation difference of JumpReLU, $+0.058\rightarrow+0.045$, $q=0.028$); three are attenuated.
+The pre-registered headline (at least 75\,\% persist) is therefore not met: architecture differences on task prompts are
+largely sparsity-confounded, and the project does not rank architectures on information or causal metrics. GoT cities
+shows no architecture difference at either sparsity. A first attempt at the E1 gate failed on a numerical-determinism
+check (BLAS threads) and was repeated; the failed attempt is kept.
+
+\input{tables/gen/t_e1}
+
+\subsection{Power and minimum detectable effects}
+
+The design's sensitivity (\url{results/shared/power_sensitivity/}; descriptive) is reported with every null result:
+0.030--0.048 AUROC for one SAE's truth re-fit gap on test, about 0.05--0.09 AUROC between SAE families, and
+0.013--0.107 for one SAE's causal preservation share depending on the site (Section~\ref{sec:stats}). At the observed
+pilot effect, the truth-subspace pilot had a passing probability of 0.02 (frozen) and below 0.001 (re-fitted) with three
+seeds, which motivated the eight-seed replication. These are minimum detectable effects of the design, not post hoc power
+for observed effects.
+
+\subsection{Reproducibility and numerical checks}
+
+\begin{itemize}
+  \item \textbf{Rebuild of the base SAEs.} All 108 base SAEs were rebuilt on the replacement instance; against the
+        original OWT test metrics $|\Delta\mathrm{EV}|\le0.0013$ and $|\Delta\mathrm{L0}|\le1.19$, with no systematic
+        sign. The rebuilt checkpoints are metric-equivalent but not byte-identical (decision D57); only the SAE-derived
+        directions of C4 depend on them.
+  \item \textbf{Layer-6 bridge.} The historical resumed layer-6 SAEs used by the GoT, RepE and fine-tuning experiments
+        agree with the uninterrupted layer-6 SAEs on every validation metric within about one seed standard deviation.
+  \item \textbf{Bit-identical reproduction checks.} Several fine-tuning pipelines were re-run on one seed before the
+        full experiment and reproduced their reference checkpoints bit-identically (Method A TopK, E2E, KL ablation, R1).
+  \item \textbf{Gemma precision.} bf16 logits were within the pre-registered margin of fp32 for $\Delta$CE but beyond it
+        for top-1 agreement in one cell (R3, Q0b).
+  \item \textbf{Cross-checks against published values.} At layer 12 the M6 $\Delta$CE and fraction of variance
+        unexplained are within about 5\,\% and 2\,\% of values read from the Gemma Scope paper's figures (Dhruv Rai's
+        independent check; descriptive, read from plots).
+\end{itemize}

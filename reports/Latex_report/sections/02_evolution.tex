@@ -1,0 +1,116 @@
+\section{Evolution of the Research Question}\label{sec:evolution}
+
+The project began with a different question and changed it as experiments exposed problems with the measurements.
+This section records that history, because several of the final conclusions exist only because an earlier result was
+found to be wrong. Dates are taken from the dated project journal (\url{docs/RESEARCH_PROGRESS.md}) and the Git history.
+
+\subsection{The original proposal: are SAE feature labels causally faithful?}
+
+The September proposal (\url{proposal.md}) asked: \emph{Are sparse autoencoder features causally faithful to their
+auto-generated labels?} Its central benchmark was steering: strengthen an SAE feature that has a natural-language label
+and test whether model outputs move towards the labelled concept. It planned GPT-2 Small and Gemma-2-2B, ReLU, TopK and
+JumpReLU SAEs, and OpenWebText, the Pile, Geometry of Truth and RepE persona prompts, with research questions on
+label quality, detection, steering, layer, sparsity and architecture.
+
+The first experiment (Phase~1, 15 September; \evlabel{exploratory}) used the public \url{gpt2-small-res-jb} SAE at
+layer~8 of GPT-2 Small. Feature~974 was the most active feature at the token ``Paris'' (activation 57.5 against 20.1
+for the runner-up), was labelled ``mentions of Paris'' on Neuronpedia \citep{neuronpedia}, and averaged 58.97 on five
+Paris sentences against 6.91 on five sentences about other cities (\url{results/tables/feature_974_detection_results.csv}).
+This is selectivity on ten hand-written examples, not causal evidence, and it motivated the controlled work that
+followed. Section~\ref{sec:prov-early} lists the other early experiments.
+
+\subsection{From labels to reconstruction faithfulness}
+
+During October the team worked on separate branches (Section~\ref{sec:prov-branch}): a Geometry of Truth (GoT) truth
+probe on public-SAE reconstructions, fidelity and steering checks of public GPT-2 SAEs, GoT and RepE probing and
+steering pipelines, a first Gemma-2-2B truth-steering baseline, and an exploratory data analysis of the Pile. Two
+lessons from this period redirected the project. First, a label-steering benchmark presupposes that the SAE carries
+what the model uses; that presupposition had to be tested first. Second, public SAEs differ in training data, width and
+procedure, so architectures cannot be compared fairly through them. From 30 October the project trained its own SAEs
+under one protocol, and the question became whether SAE reconstructions preserve truth-related information and
+behaviour, and whether reconstruction can be improved without losing them.
+
+\subsection{Corrections that changed the question}
+
+Four methodological problems, each found by an audit or an instructor review, changed what could be claimed
+(Table~\ref{tab:pivots}). The professor-review corrections of 4~November introduced one uninterrupted training protocol,
+sparsity matching within $\pm10\,\%$ of the target L0, and pre-registered causal tests with 200 random controls. On
+7~November the truth-aware fine-tuning objective was found to be circular. On 8~November the persona prompts were found
+to be length-confounded, which retired every RepE result obtained with them (decision D23) and led to the equal-length
+RepE-LM task and the four-property measurement programme (M0--M4). On 10~November an independent review found that the
+base SAEs were data-starved (101{,}600 unique training tokens), which led to the data-scaled SAEs and the single
+confirmatory test pass (M5).
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\caption[Turning points of the project]{Turning points of the project: the problem found, the correction, and what it changed. Decision numbers refer
+to \url{docs/RESEARCH_DECISIONS.md}.}
+\label{tab:pivots}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.1\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}%
+>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}}
+\toprule
+Date & Problem found & Correction & Consequence \\
+\midrule
+Oct.\ 30 & Public SAEs differ in data, width and recipe & In-house SAEs under one protocol & Architecture comparison
+becomes possible \\
+Nov.\ 4 & Mixed optimiser procedures across layers; unmatched sparsity; steering without controls & One uninterrupted
+15k-step protocol; $\pm10\,\%$ L0 matching; 200-control causal tests & 108-run all-layer baseline; an architecture
+summary over unmatched runs declared \emph{invalid} \\
+Nov.\ 7 & Truth-aware objective distilled the evaluation probe (same rows and weights) & City groups A (training) and B
+(evaluation readers); random-teacher control & Truth-aware ``gain'' reclassified as circular; worse than reconstruction
+fine-tuning under independent readers \\
+Nov.\ 8 & Persona prompts length-confounded (length alone AUROC 0.80) & Equal-length RepE-LM task (D23) & All earlier
+RepE preservation and steering results become historical \\
+Nov.\ 8 & Correlations pooled across layers mix depth with SAE differences & Within-layer fixed-effects reanalysis (M0)
+& Pooled ``reconstruction tracks preservation'' claims withdrawn \\
+Nov.\ 10 & Base SAEs data-starved (101{,}600 tokens, about 38 passes) & Data-scaled SAEs on 100M tokens; frozen test
+protocol & Confirmed reconstruction and behaviour gains (M5) \\
+Nov.\ 13 & Seed-only intervals omit statement sampling; isotropic noise is the only reference & Sensitivity analyses
+S1--S6 (D38) & Two held-out confirmations marked fragile; two readings withdrawn \\
+Nov.\ 21 & GPT-2 SAEs trained on 128-token contexts fail at 1{,}024 tokens & 128-token amendment A4 (D50, D52) &
+Cross-model comparisons restricted to matched context \\
+Nov.\ 22--23 & Instance loss; checkpoints of two runs on instance storage lost & Recovery; status rules (D57) & TI-2 and
+TI-4 provenance-limited \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Timeline}
+
+Figure~\ref{fig:timeline} places the experiments in time. The project had five phases: set-up and exploration
+(September to October), in-house pipelines and corrections (late October to 8 November), the measurement programme and
+improvement phase (8 to 16 November), the final-week cross-model and confirmatory programme (21 to 26 November), and
+manuscript, presentation and report preparation (26 November to 5 December).
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=0.158cm,y=0.55cm,font=\scriptsize]
+  % axis: day 0 = 1 September 2026
+  \draw[-{Stealth}] (0,0) -- (99,0);
+  \foreach \d/\l in {0/Sep 1,15/Sep 15,30/Oct 1,45/Oct 15,61/Nov 1,75/Nov 15,91/Dec 1}{
+    \draw (\d,0.15) -- (\d,-0.15) node[below] {\l};}
+  \fill[blue!12] (0,0.4) rectangle (59,1.3);   \node[anchor=west] at (0.5,0.85) {1.\ Set-up, EDA, Phase 1, team branches};
+  \fill[orange!20] (59,1.5) rectangle (68,2.4); \node[anchor=east] at (58.5,1.95) {2.\ In-house SAEs, corrections};
+  \fill[green!18] (68,2.6) rectangle (76,3.5);  \node[anchor=east] at (67.5,3.05) {3.\ Measurement programme, improvement phase};
+  \fill[violet!15] (81,3.7) rectangle (86,4.6); \node[anchor=east] at (80.5,4.15) {4.\ Final-week cross-model programme};
+  \fill[gray!20] (86,4.8) rectangle (95,5.7);   \node[anchor=east] at (85.5,5.25) {5.\ Manuscript, presentation, report};
+  \foreach \d/\n/\h in {14/a/-1.4, 49/b/-1.4, 64/c/-1.4, 68/d/-2.0, 70/e/-1.4, 73/f/-2.0, 82/g/-1.4, 89/h/-2.0,
+                        95/i/-1.4}{
+    \draw[gray] (\d,0) -- (\d,\h+0.3); \node[circle,draw,inner sep=0.6pt,font=\tiny] at (\d,\h) {\n};}
+\end{tikzpicture}
+\caption[Project timeline]{Project timeline (schematic; dates from \url{docs/RESEARCH_PROGRESS.md}). Bars mark the five phases. Lettered
+events: (a) Phase 1, Feature 974 (15 Sept.); (b) preliminary presentation (20 Oct.); (c) professor-review corrections
+(4 Nov.); (d) length confound found, D23 (8 Nov.); (e) M5 test pass (10 Nov.); (f) H1-TEST (13 Nov.); (g) instance lost
+(22 Nov.); (h) Instructor Review \#11 (29 Nov.); (i) report due (5 Dec.).}
+\label{fig:timeline}
+\end{figure}
+
+\subsection{The final question and how this report answers it}
+
+The final question (Section~\ref{sec:intro}) keeps the original interest in faithfulness but moves it from feature
+labels to the reconstruction on which every label, probe and circuit claim depends. It also separates four properties
+that the proposal had conflated. Steering, the proposal's central benchmark, survives in two forms: as historical
+experiments (Section~\ref{sec:provenance}) and as the pre-registered GoT truth-direction and steering-parity tests of
+Sections~\ref{sec:causal} and~\ref{sec:gemma}, which are reported as causal interventions with controls, not as evidence
+that feature labels are faithful. The label-faithfulness question itself was not answered.

@@ -1,0 +1,305 @@
+\section{Experimental Details}\label{app:details}
+
+\paragraph{Datasets and splits.} OWT: 1{,}000 documents from \texttt{Skylion007/openwebtext} (streaming shuffle with seed
+42, 100--20{,}000 characters, exact deduplication), split 800/100/100 by document and truncated to 128 tokens, giving
+101{,}600 training, 12{,}700 validation and 12{,}700 test tokens excluding BOS. The scaled SAEs use 99{,}999{,}744 tokens from
+an OWT shard that excludes every document in this sample, in 127-token chunks with BOS. GoT: \texttt{cities} and
+\texttt{neg\_cities}, 1{,}496 statements each, split by city into 1{,}046/224/226 per set; the training split is further
+divided into city groups A (training objectives) and B (evaluation readers). RepE-LM: 506 statements (train 417,
+validation 89, and a separate held-out test split) times 20 prompt variants (Table~\ref{tab:m1}). The Pile: validation file
+of \texttt{monology/pile-uncopyrighted} (pinned revision and SHA-256); a seeded permutation (seed 42) selects the first 512
+documents with at least 32 tokens as the evaluation set and the next 64 as a disjoint reference set; each document is
+tokenised with BOS and truncated to 1{,}024 tokens. The Pile test file was never downloaded.
+
+\paragraph{Base SAE training.} Each base SAE was trained in one uninterrupted run of 15{,}000 Adam steps (learning rate
+$3\times10^{-4}$, batch 256 sampled with replacement, gradient clipping at 10), about 38 passes over the training tokens.
+The sparsity controller adjusted $\lambda$ every 25 steps towards L0 $=128$ for ReLU and JumpReLU (surrogate temperature
+$\tau=0.1$); TopK fixes L0 by construction. Decoder columns were renormalised to unit norm after every step. ReLU runs
+2--6\,\% above the target L0. Of 3{,}072 latents, ReLU keeps 2{,}920--3{,}063 alive, TopK 1{,}711--2{,}851 and JumpReLU
+469--2{,}941.
+
+\paragraph{Scaled SAEs and behaviour-targeted fine-tune.} The scaled SAEs (TopK with an auxiliary dead-latent loss, k\_aux
+512, $\alpha=1/32$; BatchTopK; ReLU controlled to L0 $=128$; width 12{,}288; three seeds) were trained on activations
+streamed from GPT-2 into a shuffled buffer, with Adam at learning rate $2\times10^{-4}$, a 500-step warm-up, linear decay
+over the last 20\,\%, gradient clipping at 1.0, unit-norm decoder columns, the encoder initialised to the decoder
+transpose and the decoder bias to the data mean; 39 runs were evaluated (36 trained SAEs and 3 frozen-random-decoder
+baselines), in 5.5 hours on one A10G. Checkpoints after 10M, 25M and 50M tokens were kept. The behaviour-targeted fine-tune
+trains the scaled TopK SAEs for 5M tokens at learning rate $2\times10^{-5}$ with NMSE plus $\alpha\,\mathrm{KL}(p\Vert\hat{p})$,
+$\alpha$ set by first-batch scale matching.
+
+\paragraph{Truth-focused fine-tuning.} Every fine-tune starts from a base SAE and runs 500 Adam steps at learning rate
+$10^{-5}$ with the sparsity controller continued from the base coefficient. Guards: OWT L0 within $\pm5\,\%$ of the base,
+OWT EV at most 0.005 below the base (output-KL: 0.02 below Method~A), spliced $\Delta$CE at most $1.10\times$ the base, and
+no loss of the truth preference beyond 0.018.
+
+\FloatBarrier
+\section{Statistical Procedures}\label{app:stats}
+
+\begin{itemize}
+  \item \textbf{Within-layer reanalysis.} Fixed-effects regressions (layer and architecture fixed effects, log L0) with
+        Freedman--Lane permutation within layer (5{,}000 permutations), bootstrap intervals (2{,}000) and Holm correction
+        over four primary tests.
+  \item \textbf{Information.} Statement-grouped paired bootstrap, one-sided tests against noise and PCA references,
+        Benjamini--Hochberg correction across SAEs per task; a 0.02 AUROC tolerance defines ``preserved''.
+  \item \textbf{Causal.} Holm correction over 65 cells; 200 matched-norm random vectors per cell; synonym and neutral
+        controls; for latent patches, 200 random latent sets matched on activation frequency and magnitude; empirical
+        $p=(1+\#\{\text{controls}\ge\text{effect}\})/201$.
+  \item \textbf{Fine-tuning.} Paired by seed; mean, sd, per-seed values and a 95\,\% $t$-interval with two degrees of
+        freedom. The ``consistent'' rule (all three seeds and $|$mean$|>2$\,sd) is not equivalent to that interval. No
+        correction is applied across the 9--12 cells of a criterion.
+  \item \textbf{Capacity-matched PCA.} Per seed, a paired statement-grouped bootstrap (1{,}000 resamples) of SAE gap minus
+        PCA gap; a cell is better or worse only if every seed's interval excludes zero. On validation an approximate post
+        hoc Holm correction over the 40 capacity-matched cells is reported alongside; on test, Holm is applied within the
+        pre-registered families of three and eight cells.
+  \item \textbf{Truth-subspace penalty.} Hierarchical seed and city-cluster bootstrap; Holm over cells; a smallest effect
+        of interest of $\pm0.010$ AUROC defines ``no meaningful effect'' when the 90\,\% interval lies inside it.
+  \item \textbf{Cross-model splicing.} Document-bootstrap intervals (1{,}000 resamples) per SAE; two-sided $p$ by
+        Eq.~(\ref{eq:pboot}), minimum 0.001; Holm within model, corpus and context (Section~\ref{sec:stats}).
+  \item \textbf{GoT causal tests.} 600 norm-matched random directions per layer; empirical $p=(1+\#)/601$; BH within
+        families (positive control, raw directions, SAE directions).
+  \item \textbf{Minimum detectable effect} (MDE $=2.80\times$SE at two-sided $\alpha=0.05$ and power 0.80): one SAE's
+        truth re-fit gap on test 0.030--0.048 AUROC; between-family truth comparisons about 0.05--0.09 AUROC; one SAE's
+        causal preservation share 0.013--0.017 at layer 1, 0.054--0.107 at layer 8 and 0.036--0.069 at layer 11.
+  \item \textbf{Gemma.} One pretrained SAE per configuration; 95\,\% percentile intervals from 1{,}000 document resamples
+        (seed 0), with a Bonferroni (98.33\,\%) sensitivity interval for H-G1.
+  \item \textbf{What the confirmatory intervals cover.} The pre-registered comparison rules use Welch tests over three
+        seeds per arm on one fixed evaluation set, so they generalise over SAE training seeds, not over statements or
+        documents. Sensitivity analysis S1 adds the cluster-sampling variance (paired cluster bootstrap, 2{,}000 resamples;
+        degrees of freedom the smaller of Satterthwaite and Welch).
+\end{itemize}
+Raw MSE is never averaged across layers, and MSE improvement is $100\times(\text{baseline}-\text{improved})/\text{baseline}$.
+
+\FloatBarrier
+\section{Causal Analysis Details}\label{app:causal}
+
+All exact decomposition checks pass ($\Delta$ identity error $9.5\times10^{-7}$; $T(\Delta)$ reproduces the site sweep to
+$7\times10^{-8}$). A same-meaning synonym swap travels the same route as the persona swap at about half the size, and the
+persona-minus-synonym difference is preserved in the reconstruction at every site. The instruction words after the persona
+slot carry up to 0.28 of the effect. One latent carries 2--10\,\% of the reconstructed share, so the SAE's latent selection is
+informative about the effect, but no small set of latents explains it. Because the layer-8 effect is small (0.022 nats), one
+SAE's preservation share there can only be resolved to about 0.05--0.11.
+
+\input{tables/ms/t_r5}
+
+\FloatBarrier
+\section{Detailed GPT-2 Results}\label{app:gpt2}
+
+This appendix holds the detailed tables behind Sections~\ref{sec:recon}--\ref{sec:info}. In the persona analysis, the frozen
+reader transfers only weakly to the held-out wordings T5/T6 even on original activations (AUROC 0.54--0.69), honest-synonym
+prompts behave like honest prompts (synonym gap within 0.024 of the persona gap), and dropping the 14 validation statements
+with an opposite-label near duplicate in training changes any gap by at most 0.02. An exploratory control that keeps each
+token's 128 largest latents raises JumpReLU's re-fitted persona gap from 0.144 to 0.210 at layer 3 and from 0.162 to 0.188 at
+layer 8, while ReLU changes by at most 0.009, a further reason not to rank architectures on persona preservation.
+
+\input{tables/ms/t_reconstruction}
+\input{tables/ms/t_splice}
+\input{tables/ms/t_m0}
+\input{tables/ms/t_m1}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_rlm_layers}
+  \caption[Persona representation preservation]{Persona representation preservation (\evlabel{validation}; 99 base SAEs, mean over 3 seeds; copied from the
+  journal manuscript). (a) Persona gaps: frozen logistic, re-fitted logistic and the norm-matched noise reference. (b)
+  Frozen gap on held-out wording T5/T6, and the re-fitted gap on the neutral control. (c) Per-pair cosine and norm ratio
+  between the reconstructed and original honest-minus-dishonest difference.}
+  \label{fig:rlm}
+\end{figure}
+
+\input{tables/ms/t_rlm_layers}
+\input{tables/ms/t_e2}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{owt_all_layers_actual_l0}
+  \caption[Measured L0 of the 108 base SAEs on OWT by layer and architecture]{Measured L0 of the 108 base SAEs on OWT by layer and architecture (copied from
+  \url{results/openwebtext/figures/vector/}); the $\pm10\,\%$ band around 128 defines a sparsity-matched run.}
+  \label{fig:owtl0}
+\end{figure}
+
+\FloatBarrier
+\section{Fine-Tuning and Scaling Details}\label{app:finetune}
+
+\input{tables/ms/t_finetune_l6}
+\input{tables/ms/t_impl_summary}
+\input{tables/ms/t_impl_readers}
+\begin{sidewaystable}
+\sidewaysinput{tables/ms/t_impl_l0}
+\end{sidewaystable}
+\input{tables/ms/t_rlm_finetune_split}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_impl_multilayer.pdf}
+  \caption[Truth-focused fine-tuning]{Truth-focused fine-tuning: per-arm means ($\pm$1 sd over 3 seeds) of the independent truth gap (top) and OWT
+  spliced KL (bottom) at layers 3, 8 and 9 (\evlabel{validation}; copied from the journal manuscript). Output-KL points for
+  ReLU and JumpReLU at layers 8 and 9 violate the pre-registered L0 guard.}
+  \label{fig:impl}
+\end{figure}
+
+\input{tables/ms/t_impl_layer3}
+\input{tables/ms/t_impl_layer8}
+\input{tables/ms/t_impl_layer9}
+\input{tables/ms/t_e3}
+\input{tables/ms/t_e3_classes}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=0.7\linewidth]{fig_e3_preservation}
+  \caption[Causal preservation at the layer-8 final token for base, OWT-only, Method~A and output-KL SAEs]{Causal preservation at the layer-8 final token for base, OWT-only, Method~A and output-KL SAEs
+  (\evlabel{validation}; bars: mean of 3 seeds; dots: seeds; copied from the journal manuscript).}
+  \label{fig:e3}
+\end{figure}
+
+\input{tables/ms/t_r2_c1}
+\input{tables/ms/t_r2_c2}
+\input{tables/ms/t_r2_c3}
+\input{tables/ms/t_r2_counts}
+\input{tables/ms/t_m5}
+\input{tables/ms/t_m5_counts}
+\input{tables/ms/t_h1test}
+\input{tables/ms/t_r4}
+
+\FloatBarrier
+\section{Gemma-2-2B Details}\label{app:gemma}
+
+\paragraph{M6 validity gates.} All five gates passed before any result was read: sample integrity (data SHA-256 and
+tokenizer revision match the pre-registration; 512 + 64 disjoint documents); hook equivalence (all 1{,}536 checks);
+determinism and identity (identity-splice and repeat-pass mean KL exactly 0.0); SAE sanity (measured L0 69.5, 84.8 and 75.1
+against release values 68, 82 and 73); and no substitution of the pinned SAEs. Six Pile sources have at least 20 evaluation
+documents; the SAE-to-random $\Delta$CE ratio exceeds 1 in each of them at every layer, but no per-source test was
+pre-registered (Figure~\ref{fig:gemmasrc}). Gemma's pretraining data are not public, so Gemma may have seen some of these
+documents; this affects absolute cross-entropy but not the paired comparisons.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig2_splicing_by_layer}
+  \caption[Gemma-2-2B behavioural splicing]{Gemma-2-2B behavioural splicing (M6, \evlabel{validation}; copied from the journal manuscript): (a) $\Delta$CE
+  for the SAE splice and the norm-matched random-error control, (b) KL, (c) top-1 agreement and (d) loss recovered, with
+  95\,\% document-bootstrap intervals. Layers are described side by side, not ranked.}
+  \label{fig:m6-splice}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{gemma_fig4_source_variation}
+  \caption[M6 per-source variation]{M6 per-source variation (descriptive; copied from \url{research_paper/figures_regenerated/gemma/}).}
+  \label{fig:gemmasrc}
+\end{figure}
+
+\paragraph{R3 details.} Sparsity bands are formed from measured, not released, L0, so H2 has no test at layer 5. In every
+width pair the wider SAE had the slightly lower L0 (by 1.9--9.3\,\%), which works against the width effect. The ladder
+reproduced the three M6 H-G1 differences to three decimals.
+
+\FloatBarrier
+\section{Leakage Controls and Test-Exposure Ledger}\label{app:leakage}
+
+OWT is split by document and truth statements by city, so no document or city appears in two splits. Training objectives
+use city group A only, and evaluation readers are fitted on group B. The Gemma evaluation and reference documents are
+disjoint, and the mean-ablation vector uses the reference set only. Table~\ref{tab:exposure} lists every read of a
+held-out split.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\caption[Test-exposure ledger]{Test-exposure ledger: every evaluation that read held-out rows, in order.}
+\label{tab:exposure}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}%
+>{\raggedright\arraybackslash}p{0.58\textwidth}}
+\toprule
+Held-out split & Date & Reads \\
+\midrule
+OWT test & Nov.\ 7 & Base reconstruction table (108 SAEs) \\
+ & Nov.\ 10 & M5 confirmatory pass (improvement-phase SAEs) \\
+GoT \texttt{cities}+\texttt{neg\_cities} test & Nov.\ 1--7 & Historical layer-6 fine-tunes (twice); all-layer frozen probes
+(108 SAEs) \\
+ & Nov.\ 10 & M5 (truth gaps of improvement-phase SAEs); C4 causal test pairs \\
+ & Nov.\ 22--23 & PCA-CM-T (PCA arms unseen); XC-2 (Gemma) \\
+Original RepE test & Nov.\ 3--7 & 6c causal test; all-layer probes (historical) \\
+RepE-LM test & Nov.\ 13 & H1-TEST, once; then XC-3 GPT-2 rows (previously exposed) and XC-3 Gemma rows (fresh) \\
+GeoNames fresh cities & Nov.\ 23 & XF, once \\
+Fresh GoT families (TEST) & Nov.\ 15 & TSP-R secondary transfer checks (companies, common\_claim, counterfact) \\
+Pile test file & -- & Never downloaded \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{Glossary of Experiment Identifiers}\label{app:glossary}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.5\textwidth}%
+>{\raggedright\arraybackslash}p{0.27\textwidth}}
+\caption[Experiment identifiers used in the repository and in this report]{Experiment identifiers used in the repository and in this report.}\label{tab:glossary}\\
+\toprule
+ID & Experiment & Section \\
+\midrule
+\endfirsthead
+\toprule
+ID & Experiment & Section \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Phase 1 & Feature 974 with a public SAE & \ref{sec:evolution} \\
+Phase 0 & Activation splicing of the 108 base SAEs & \ref{sec:behaviour} \\
+P1 & Sparsity-control pilot & \ref{sec:p1} \\
+6c & Historical causal test with 200 controls & \ref{sec:prov-historical} \\
+M0 & Within-layer reanalysis & \ref{sec:m0} \\
+M1 & RepE-LM construction gates & \ref{sec:data} \\
+M2 & Four-level information analysis & \ref{sec:info} \\
+M3 & Causal site sweep (GPT-2) & \ref{sec:causal} \\
+M4 & SAE causal decomposition (GPT-2) & \ref{sec:causal} \\
+M5 & Confirmatory OWT and GoT test pass & \ref{sec:scaling} \\
+M6 & Gemma Scope reconstruction and splicing & \ref{sec:m6} \\
+R1 & Honesty-preservation fine-tuning (historical) & \ref{sec:prov-historical} \\
+R2 & Data-scaled SAEs (also: R2-clamp, historical SAE-in-the-loop clamp) & \ref{sec:scaling}, \ref{sec:prov-historical} \\
+R3 & Gemma Scope width $\times$ L0 ladder & \ref{sec:r3} \\
+R4 & KL fine-tune at fixed L0 & \ref{sec:r4} \\
+R5 & Low-rank causal reference & \ref{sec:causal} \\
+E1 & TopK at task-matched L0 & \ref{sec:e1} \\
+E2 & Public \texttt{gpt2-small-res-jb} reference & \ref{sec:info} \\
+E3 & Causal preservation after fine-tuning & \ref{sec:improve} \\
+IMP-L & Truth-focused fine-tuning at layers 3, 8, 9 & \ref{sec:improve} \\
+RLM-RP & RepE-LM persona preservation & \ref{sec:rlmrp} \\
+PCA-CM(-T) & Capacity-matched PCA (on test) & \ref{sec:pca} \\
+H1-TEST & RepE-LM held-out test & \ref{sec:h1test} \\
+S1--S6 & Audit sensitivity analyses & \ref{sec:sens} \\
+TSP, TSP-R & Truth-subspace penalty: pilot and replication & \ref{sec:tsp} \\
+TI-1 / 2 / 3 / 4 & TSP generalisation / multi-family / minimal pairs / $\times$ KL & \ref{sec:tsp}, \ref{sec:prov-limited} \\
+X0 & Token exposure within scaled runs & \ref{sec:scaling} \\
+SIL & SAE-in-the-loop mediation & \ref{sec:sil} \\
+XB, A4 & Cross-model splicing at 1{,}024 and 128 tokens & \ref{sec:xb} \\
+XT-G / DX & Truth and persona preservation in both models & \ref{sec:xtg} \\
+XC-1 & Gemma causal site sweep & \ref{sec:m4g} \\
+M4-G & Gemma SAE causal decomposition & \ref{sec:m4g} \\
+XC-2 & Gemma GoT causal truth directions & \ref{sec:xc2} \\
+XC-3 & Steering parity, GPT-2 vs Gemma & \ref{sec:xc3} \\
+XF & Fresh GeoNames cities test & \ref{sec:tsp}, \ref{sec:xtg} \\
+C4 & GPT-2 GoT causal truth directions & \ref{sec:c4} \\
+D\textit{n} & Decision $n$ in \url{docs/RESEARCH_DECISIONS.md} & -- \\
+\end{longtable}
+
+\FloatBarrier
+\section{Verification of This Report}\label{app:verification}
+
+\paragraph{Numbers.} \url{verification/claims_ledger.csv} lists the numerical claims made in the prose of this report with
+the committed file and the selector from which each is computed; \url{scripts/check_report_numbers.py} recomputes every
+entry and writes \url{verification/claims_check.md}. Numbers inside copied tables are checked by their generating script in
+the repository; numbers inside generated tables come directly from committed files.
+
+\paragraph{Citations.} Every bibliography entry was checked online on 1 December 2026 against arXiv, Crossref, the
+proceedings pages (PMLR, NeurIPS, OpenReview) or the live URL (\url{verification/citation_check.md} and
+\url{verification/citation_manual_checks.md}).
+
+\paragraph{Corrections relative to the journal manuscript.} This report differs from the journal manuscript in the
+following places, each verified against committed files: the caption range of the R5 table (0.93--0.97 instead of
+0.94--0.97 at layer 1, matching the M4 table's 0.931); the bootstrap minimum $p$ (0.001, not about 0.002); the pooling
+example in the within-layer analysis (the historical 0.89 $\rightarrow$ 0.05 correlation replaced by valid ones);
+``necessary but not sufficient'' replaced by ``not sufficient at achievable quality; necessity not established'';
+``aligned with the truth label'' qualified as input-specific alignment; the scaling percentages attributed explicitly to
+the comparisons C1--C3; the R4 layer-8 improvement reported as 17.4\,\% (against the control) and 17.0\,\% (against
+the scaled base); the error-term truth AUROC range given as 0.61--0.68 (the M2 TopK value is 0.615; the manuscript has
+0.62--0.68); the S5 frozen-gap ranges at layers 6--11 given as 0.26--0.31 for the SAE and 0.20--0.26 under covariance-matched
+noise, as computed from \url{results/shared/audit_sensitivity/s5_noise_references/by_layer.csv} (the S5 README and the
+manuscript give 0.26--0.32 and 0.21--0.26); and the scaled-SAE learning-rate schedule described as a warm-up with linear
+decay over the last 20\,\% of steps, as in the R2 README (the manuscript says ``cosine decay'').

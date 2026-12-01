@@ -1,0 +1,74 @@
+\section{System Architecture and Computational Infrastructure}\label{sec:infrastructure}
+
+\subsection{Experimental architecture}
+
+Every experiment follows the same pattern (Figure~\ref{fig:architecture}). Input tokens pass through a frozen language
+model up to layer $\ell$; the residual-stream activation $x$ is encoded and decoded by an SAE; the reconstruction
+$\hat{x}$ is either analysed directly (reconstruction, information) or spliced back into the same frozen model in place of
+$x$ (behaviour), or used to build patches between paired prompts (causal preservation). The original pathway is always
+computed alongside, so every comparison is paired. In GPT-2 Small all SAEs read the activation entering block $\ell$
+(\texttt{blocks.$\ell$.hook\_resid\_pre} in TransformerLens); in Gemma-2-2B the Gemma Scope SAEs read the output of
+layer $\ell$ (\texttt{resid\_post}), the site they were trained on. The two hook conventions imply no correspondence
+between layers of the two models. The beginning-of-sequence (BOS) position is excluded from SAE training, from
+reconstruction metrics and from every splice.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{fig_architecture.pdf}
+\caption[System architecture]{System architecture: original and reconstructed pathways and the four faithfulness properties. Rendered for
+print by \url{reports/Latex_report/scripts/build_architecture_pdf.py} from the element list of the repository diagram
+(\url{architecture/diagrams/build_sae_architecture.py}); the box ``Information preservation'' shows the frozen reader,
+and the report also uses re-fitted readers (Section~\ref{sec:bg-info}).}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Software}
+
+The code base is Python with PyTorch. TransformerLens \citep{transformerlens2022} loads GPT-2, caches activations and
+registers the hooks used for splicing and patching; SAELens \citep{saelens2024} loads the public GPT-2 SAEs; Hugging Face
+\texttt{transformers} loads Gemma-2-2B and the Gemma Scope weights. Shared code lives in \url{src/}: SAE classes
+(\url{src/sae/geometry_sae.py}, \url{src/sae/modern_sae.py}), the checkpoint registry (\url{src/sae/checkpoint_registry.py}),
+the truth-subspace term (\url{src/sae/truth_subspace.py}), metrics (\url{src/evaluation/faithfulness_metrics.py}),
+information readers (\url{src/evaluation/information_levels.py}), patching (\url{src/evaluation/patching.py}) and Pile
+splicing (\url{src/evaluation/pile_splicing.py}). Experiment scripts are numbered in run order under
+\url{scripts/openwebtext/}, \url{scripts/geometry_of_truth/}, \url{scripts/repe/}, \url{scripts/gemma/},
+\url{scripts/cross_model/} and \url{scripts/shared/}, and write to the matching folder under \url{results/}.
+
+\subsection{Compute}
+
+\begin{itemize}
+  \item \textbf{GPT-2 experiments} ran on one NVIDIA A10G GPU on an AWS EC2 instance. A base SAE trained in about
+        45\,s on average (15{,}000 steps; \url{all_layers_per_run.csv}); the 39 data-scaled runs took 5.5 hours in total.
+  \item \textbf{The first Gemma experiment (M6)} ran on one Tesla T4 GPU (bf16 emulated, strict deterministic
+        algorithms) from a clean tree at code commit \texttt{13eaeca}; it took 8{,}067.5\,s and peaked at 8.58\,GB of GPU
+        memory.
+  \item \textbf{The Gemma width--sparsity ladder (R3)} ran on two Kaggle Tesla T4 GPUs after a pre-registered hardware
+        amendment, within Kaggle's 10-hour session and weekly quota limits; its second tier (wider SAEs) was cancelled
+        for compute reasons before any result was read. The GPT-2 GoT causal test (C4) also ran on Kaggle.
+  \item \textbf{Final-week cross-model experiments} ran on the EC2 instance until it became unavailable on 22 November;
+        the root volume was recovered read-only and the work continued on a replacement instance
+        (Section~\ref{sec:repro-ckpt}).
+\end{itemize}
+
+\subsection{Research workflow and safeguards}
+
+The repository enforces a fixed workflow for every experiment (\url{CLAUDE.md}, \url{docs/README.md}):
+\begin{enumerate}
+  \item \textbf{Pre-registration.} Before training, a \url{README.md} or \url{preregistration.json} in the result folder
+        records the question, hypotheses, design, metrics with their direction, success criteria, and SHA-256 hashes of
+        the scripts, split files and the pre-registration itself.
+  \item \textbf{Leakage guards.} Scripts refuse to read test splits unless a pre-registered test pass is invoked; test
+        rows are never used for training, tuning, checkpoint selection or method selection.
+  \item \textbf{No overwriting.} Scripts refuse to overwrite existing outputs; new variants go into new folders, and
+        superseded results are marked, not removed.
+  \item \textbf{Registries.} Every checkpoint is listed with its SHA-256 hash in \url{docs/checkpoint_registry.csv}
+        (897 entries), every experiment in \url{docs/experiment_manifest.csv}, and every citable result with its status
+        in \url{docs/results_registry.md}.
+  \item \textbf{Documentation as part of done.} Each experiment updates the progress journal, changelog, results
+        summary, decision log and roadmap in the same commit as its results.
+  \item \textbf{Tests.} A pytest suite in \url{src/tests/} and a GitHub Actions workflow (\url{.github/workflows/}) check
+        metrics, hooks, split hashes and output hygiene; large per-document outputs are committed gzipped behind a
+        preflight check (decision D55).
+\end{enumerate}
+Activation caches, checkpoints, logs and credentials are never committed. Section~\ref{sec:reproducibility} describes
+what this means for reproducing the results.

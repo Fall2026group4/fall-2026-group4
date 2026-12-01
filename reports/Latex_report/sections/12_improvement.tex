@@ -1,0 +1,203 @@
+\section{Improvement Attempts: Fine-Tuning and Scaled Training}\label{sec:improve}
+
+RQ4 asks whether the gaps found so far are deficits of under-trained SAEs that more data, more width or a targeted
+objective would close, and whether a gain at one property transfers to the others. If faithfulness were one quantity,
+any method that improved reconstruction or behaviour would also improve information and causal preservation. Every
+improved SAE was trained by us and compared with a control trained on identical tokens. The attempts are reported in
+the order they were run, including those that failed.
+
+\subsection{Truth-aware fine-tuning and the circularity audit (layer 6)}\label{sec:truthaware}
+
+The first improvement attempt (30 October to 1 November) fine-tuned the layer-6 base SAEs for 500 steps on GoT training
+statements with no sparsity term, in two variants: reconstruction only, and ``truth-aware'' reconstruction plus 0.1 times
+the squared difference between a frozen logistic probe's logits on reconstructions and on originals. Judged by that
+logistic probe, the truth-aware variant appeared to remove most of the truth gap (gaps 0.019, 0.076 and 0.063 for ReLU,
+TopK and JumpReLU, against about 0.26--0.30 for the base SAEs). On 7 November an audit found that the evaluation probe
+was the training teacher, with the same rows, labels, regularisation and weights
+(\url{docs/2026-11-07_truth_aware_finetuning_audit.md}). Those numbers measure only that the objective was attained and
+are \emph{invalid} as evidence of truth preservation (Section~\ref{sec:prov-invalid}). Judged by an independent nonlinear
+(MLP) probe on the GoT test split, the truth-aware variant was worse than reconstruction-only in all six comparisons
+(MLP gaps for ReLU / TopK / JumpReLU: base 0.327 / 0.154 / 0.323; reconstruction-only 0.161 / 0.110 / 0.146;
+truth-aware 0.225 / 0.184 / 0.218). Fine-tuning without a sparsity term also let L0 drift (ReLU on GoT prompts from 65 to
+144), and the GoT test split had now been scored twice for these SAEs, so it could no longer select among them.
+
+A corrected pilot (\evlabel{validation}; TopK, three seeds) fitted the teacher on city group A and the evaluation readers
+on group B, with a random-teacher control. The pre-registered success criterion was not met: on the group-B MLP reader
+the truth-aware variant (gap 0.189) was worse than reconstruction-only (0.107) on every seed, and close to the random
+teacher (0.165). The group-B logistic reader has cosine 0.64 with the teacher, so it is only partly independent.
+
+\subsection{Method A and output-KL fine-tuning at layer 6}
+
+Method A fine-tunes a base SAE for 500 steps on reconstruction of group-A truth statements with OWT replay, with the
+sparsity controller continued and an OWT-only control trained on the same steps (\evlabel{validation};
+Appendix Table~\ref{tab:ft6}). It cut reconstruction error on truth statements by 72--82\,\% and lowered the group-B MLP
+truth gap on all 18 paired comparisons (ReLU 0.321 $\rightarrow$ 0.245, TopK 0.204 $\rightarrow$ 0.107, JumpReLU 0.292
+$\rightarrow$ 0.238), but never by more than twice the seed standard deviation, so the pre-registered criterion was not
+met. OWT reconstruction, the logistic reader and RepE were unchanged.
+
+Two behaviour-targeted variants (``E2E-inspired'', not an exact reproduction of \citealp{braun2024e2e}) added an output KL
+term (B) and also a downstream-reconstruction term at layers 7--11 (C). For TopK both met the pre-registered behavioural
+criteria (OWT KL 0.115 $\rightarrow$ 0.102; GoT statement KL 0.110 $\rightarrow$ 0.036--0.038). For ReLU and JumpReLU the KL
+term pushed OWT L0 up by 5--11\,\%, failing the sparsity guard, so their gains are not creditable. The truth hypothesis
+failed for every architecture. A pre-registered KL-weight ablation for TopK (weights 0.25 and 0.50 of B's) was
+\evlabel{inconclusive}: 0.25 kept about 85\,\% of B's KL gain, but Method A and B differed in truth gap by only 0.007,
+below the 0.02 threshold, so there was no truth trade-off to improve.
+
+\subsection{Truth-focused fine-tuning at layers 3, 8 and 9 (IMP-L)}
+
+The pre-registered multi-layer experiment (IMP-L; \evlabel{validation}; 81 fine-tunes: Method A, OWT-only control and
+output-KL at layers 3, 8 and 9, three architectures, three seeds) gave a clear but narrow result
+(Appendix Tables~\ref{tab:impl_summary}--\ref{tab:impl9}, Figure~\ref{fig:impl}). Method A passed every guard, cut
+reconstruction error on truth statements by 61--85\,\%, and lowered the pre-registered truth gap measured by a frozen
+nonlinear reader on all three seeds in all nine layer$\times$architecture cells; the criterion of consistent improvement
+against both the base SAE and the control was met in four of nine cells (``preliminary improvement''). The gain is
+specific to that frozen reader: a frozen logistic reader and re-fitted readers on truth and persona prompts show no
+consistent change in any cell (Table~\ref{tab:impl_readers}). Method A therefore mostly moves reconstructions back
+towards where the original reader was fitted; it does not measurably restore information that a re-fitted reader can
+recover. It also left causal preservation at the layer-8 site unchanged (0.61--0.69 after every fine-tune; E3,
+Table~\ref{tab:e3}). The output-KL term improved behaviour on every seed, but for ReLU and JumpReLU at layers 8 and 9 it
+raised L0 by 5.3--8.1\,\%, beyond the $\pm5\,\%$ guard; its only causal gains (about $+0.02$ of the effect) occurred in those
+non-creditable cells. A separate Method A extension to layers 5, 6 and 9 on a team branch was excluded from the final
+scope (Section~\ref{sec:prov-branch}).
+
+\subsection{More data, more width and a new recipe (R2)}\label{sec:scaling}
+
+The independent review of 10 November found the base SAEs data-starved: 101{,}600 unique tokens, about 38 passes, and
+validation EV still rising (Section~\ref{sec:p1}). The data-scaled SAEs (Section~\ref{sec:saes}) were compared with the
+base SAEs under rules fixed before training, first on validation (Appendix Tables~\ref{tab:r2_c1}--\ref{tab:r2_counts})
+and then once on the OWT and GoT test splits under a frozen protocol (M5; 81 SAEs; Table~\ref{tab:m5},
+Figure~\ref{fig:scaling}).
+
+\paragraph{What the comparison changes.} The old-to-scaled comparisons are C1 (TopK 3{,}072 $\rightarrow$ TopK 12{,}288),
+C2 (ReLU 3{,}072 $\rightarrow$ ReLU 12{,}288) and C3 (JumpReLU 3{,}072 $\rightarrow$ BatchTopK 12{,}288). Each changes the
+amount of unique training data about 1{,}000-fold (0.1M to 100M tokens, from 38 passes to one), the width fourfold, and
+the training recipe (auxiliary dead-latent loss for TopK, initialisation, schedule, input scaling); C3 also changes the
+architecture. The comparisons therefore show what a modern, data-rich, wider SAE achieves relative to the base SAEs, not
+the effect of any single factor. The width ablation (TopK at 3{,}072 latents with the new data and recipe) splits C1 into
+A1, data plus recipe at equal width, and A2, width at equal data and recipe; data and recipe remain inseparable, and no
+controlled comparison tests whether training scale matters more than architecture (decision D57).
+
+\paragraph{Reconstruction and behaviour: confirmed on held-out data.} In the three old-to-scaled comparisons C1--C3 at
+layers 1, 8 and 11, held-out NMSE fell by 31--74\,\% and spliced $\Delta$CE by 35--79\,\% (\evlabel{test}, previously
+exposed rows; all nine seed pairs and the Welch interval agree in every cell). For TopK at layers 8 and 11, test NMSE fell
+from 0.160 and 0.185 to 0.094 and 0.111, and $\Delta$CE from 0.133 and 0.204 to 0.062 and 0.096 nats. In the TopK width
+ablation, data plus recipe at equal width (A1) reduced test NMSE by 22.0\,\% and 24.6\,\% at layers 8 and 11, and width
+at equal data and recipe (A2) by a further 24.5\,\% and 20.2\,\%. With statement and document sampling added (S1), 16 of
+18 reconstruction and behaviour cells hold; the exceptions are the small layer-1 $\Delta$CE gains of ReLU and of
+BatchTopK over JumpReLU.
+
+\paragraph{Training exposure (X0).} Within the scaled runs, held-out NMSE improved between the 25M- and 50M-token
+checkpoints in all 12 layer$\times$family cells and splice damage in 11 of 12 (\evlabel{validation}, descriptive;
+Figure~\ref{fig:x0}), so the recipe was not saturated at half its budget.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig_scaling}
+\caption[Base versus data-scaled GPT-2 SAEs on the held-out test pass]{Base (open markers, 3{,}072 latents, 101{,}600 training tokens) versus data-scaled GPT-2 SAEs (filled, 12{,}288
+latents, about 100M tokens) and the same recipe at 3{,}072 latents (crosses) on the held-out test pass (copied from the
+journal manuscript). (a) OWT NMSE and (b) spliced $\Delta$CE improve at every layer (\evlabel{test}); (c) the re-fitted
+truth gap on the previously exposed cities test split shows no confirmed improvement; (d) splice damage relative to
+norm-matched isotropic random error stays above 1 for most SAEs.}
+\label{fig:scaling}
+\end{figure}
+
+\paragraph{Truth information did not follow.} No comparison improved the re-fitted truth gap or the SAE-minus-PCA gap on
+test, and the width ablation made both slightly worse at layer 8 ($|d|=0.012$--0.015 AUROC, about one quarter of the
+minimum detectable effect); these small differences are not evidence of degradation. This is absence of evidence within
+the design's sensitivity: differences between SAE families smaller than about 0.05--0.09 AUROC could not have been
+detected, and the observed differences are at most 0.025, so the data are compatible with no change and with small
+gains or losses. The re-fitted truth gap also does not separate trained SAEs from the frozen-random-decoder baseline at
+layer 8, where on validation data the baseline had the smaller gap (0.052 versus 0.081 for the matched trained SAE, seed
+42).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.8\linewidth]{x0_exposure_curve}
+\caption[Token exposure within the scaled runs]{Token exposure within the scaled runs (X0; \evlabel{validation}, descriptive; copied from
+\url{results/openwebtext/r2_scaled_saes/scaling/figures/x0_exposure_curve.pdf}). Held-out metrics at the 10M, 25M and
+50M-token checkpoints and at the end of training.}
+\label{fig:x0}
+\end{figure}
+
+\subsection{Held-out test of the persona and causal gains (H1-TEST)}\label{sec:h1test}
+
+On validation data the scaled SAEs also reduced the re-fitted persona gap by 27--31\,\% for TopK at layers 8 and 11 and
+raised causal preservation from 0.62 to 0.73 at layer 8 and from 0.62 to 0.69 at layer 11. We built a RepE-LM test split
+(86 held-out statements in 2{,}408 prompts, with test-only wordings and neutral swaps) and evaluated the 81 SAEs on it
+once, with the protocol, script and checkpoint hashes frozen before any test row was read (\evlabel{test}, fresh rows;
+Appendix Table~\ref{tab:h1test}). A cell is confirmed only if all nine cross-seed pairs favour the scaled SAE, the Welch
+95\,\% interval excludes zero and the Holm-adjusted $p$ over 13 cells is below 0.05.
+\begin{itemize}
+  \item \textbf{HT2, the per-pair persona direction cosine,} improved in all nine cells, by $+0.035$ to $+0.141$
+        (\evlabel{confirmed test}), and survives adding statement-sampling uncertainty.
+  \item \textbf{HT1 (causal preservation at layer 8) and HT3 (persona re-fitted gap)} are not confirmed as hypotheses:
+        only their TopK layer-8 cells pass (preservation 0.602 $\rightarrow$ 0.729, Holm $p=0.021$; gap $-0.048$, Holm
+        $p=0.046$), and with statement sampling both adjusted $p$ values rise to 0.156, so these two confirmations are
+        fragile. The BatchTopK-versus-JumpReLU cells are not confirmed: the causal gain points the same way in all nine
+        seed pairs but has Holm $p=0.058$, which is not evidence of no gain.
+  \item \textbf{A pre-registered negative control failed:} test-only neutral swaps gave the persona reader an AUROC of
+        0.561 and 0.551 at layers 8 and 11, just above the 0.55 floor. The floor was not changed after this was seen.
+\end{itemize}
+HT1 measures causal preservation with the error term kept, not mediation. The layer-11 causal gain was not part of this
+test and remains \evlabel{validation} only.
+
+\subsection{Behaviour-targeted training at fixed sparsity (R4)}\label{sec:r4}
+
+Because earlier output-KL gains were confounded with sparsity drift, we fine-tuned the scaled TopK SAEs, whose L0 is fixed
+at 128, with reconstruction plus output KL \citep{karvonen2025kl} for 5M tokens at layers 8 and 11, against a
+reconstruction-only control on identical tokens (Appendix Table~\ref{tab:r4}). On the held-out test (\evlabel{test},
+previously exposed rows; M5), spliced $\Delta$CE fell from 0.0623 to 0.0514 nats at layer 8 and from 0.0964 to 0.0807
+nats at layer 11 against the control, improvements of 17.4\,\% and 16.3\,\%; against the scaled base SAEs the improvements
+are 17.0\,\% and 16.1\,\%. NMSE rose by about 2\,\%, within the pre-registered explained-variance guard. On validation data
+no information gap changed, the per-pair persona cosine fell by 0.012--0.013, and causal preservation at layer 11
+decreased from 0.694 to 0.671 on every seed (``regression''); at layer 8 it did not change. A behavioural objective thus
+improves behaviour once sparsity is fixed, at a small cost in reconstruction and a loss of causal preservation at one of
+two sites.
+
+\paragraph{Note on the layer-8 percentage.} The December 1 review suggested correcting the layer-8 improvement to
+17.7\,\%. That value follows from the rounded figures $0.062\rightarrow0.051$ ($(0.062-0.051)/0.062=17.7\,\%$). The
+committed values give 17.4\,\% against the control (K1, the pre-registered primary comparison) and 17.0\,\% against the
+scaled base SAE (K4) (\url{results/shared/m5_confirmatory_test/comparisons.csv}). This report uses the unrounded values
+and flags the discrepancy for confirmation (Section~\ref{sec:outstanding}).
+
+\subsection{Targeted truth-subspace preservation (TSP)}\label{sec:tsp}
+
+The last improvement line targeted truth information directly with the penalty of Eq.~(\ref{eq:tsp}).
+\begin{itemize}
+  \item \textbf{Pilot} (\evlabel{validation}; layer-8 scaled TopK, three seeds): all three seeds favoured the penalty
+        over its control, but the intervals were wide (re-fitted gap $-0.020$ [$-0.058$, $+0.017$], Holm $p=0.147$), so
+        the pre-registered verdict was \emph{not supported}. An independent re-computation reproduced the numbers and the
+        verdict.
+  \item \textbf{Replication TSP-R} (\evlabel{validation}, confirmatory; eight seeds, three cross-fitted folds over 635
+        city groups, 120 fine-tunes, L0 $=128$): on held-out folds of the training and validation cities, the penalty
+        reduced the re-fitted logistic truth gap relative to the control by 0.021 AUROC (95\,\% CI 0.015--0.026; 8 of 8
+        seeds), from 0.032 to 0.012 (base SAE 0.068), with OWT reconstruction, $\Delta$CE and KL non-inferior to the
+        control. Reductions relative to label-shuffled, random and PCA subspaces were similar, so the effect is specific to
+        the truth subspace. Non-inferiority on the persona and causal guards could not be demonstrated because their
+        intervals were wide, so the result carries the pre-registered qualifier ``trade-off''.
+  \item \textbf{Generalisation TI-1} (\evlabel{validation}): the effect reproduced in three further cells
+        ($-0.042$ at layer-11 TopK, $-0.015$ at layer-8 BatchTopK, $-0.026$ at layer-8 ReLU; Holm $p<0.001$;
+        Table~\ref{tab:tspfam}).
+  \item \textbf{Transfer}: no detectable transfer to other GoT families (\texttt{companies} $-0.004$ [$-0.013$, 0.006];
+        \texttt{counterfact} $+0.001$ [$-0.003$, 0.004]).
+  \item \textbf{Fresh test XF} (\evlabel{confirmed test}, pristine rows read once; Table~\ref{tab:xf2}): on 450 never-used
+        cities the penalty did not replicate (0 of 4 cells). Three cells showed no meaningful effect (90\,\% interval
+        inside the pre-registered $\pm0.010$) and one was inconclusive. The measurable gain on fresh cities came from
+        replaying truth statements during fine-tuning, which the control shares (ctrl $-$ base $-0.005$ to $-0.026$),
+        not from the subspace term.
+\end{itemize}
+\input{tables/gen/t_xf_p2}
+
+Two later follow-ups (TI-2, a multi-family penalty, and TI-4, the penalty combined with output KL) are provenance-limited
+and reported in Section~\ref{sec:prov-limited}. The penalty therefore preserves the truth information it targets on the
+population it was fitted to; it is not evidence of general truth preservation, and the cross-fitted results must always
+be cited together with the fresh-test failure.
+
+\subsection{What this section establishes}
+
+Each method improved what it optimised and little else. More data, more width and a modern recipe gave large held-out
+gains in reconstruction and behaviour and a confirmed gain in the persona pair direction, but no detectable gain in truth
+information; a behavioural objective improved behaviour at a cost elsewhere; a truth-focused reconstruction objective
+moved a frozen reader; a probe-distillation objective was circular; and a truth-subspace penalty helped only in
+distribution. A claim that one SAE is ``more faithful'' than another is meaningful only when it names the property, the
+reader and the evidence.

@@ -1,0 +1,154 @@
+\section{Discussion and Limitations}\label{sec:discussion}
+
+\subsection{Why reconstruction and faithfulness come apart}
+
+Reconstruction error weights every direction of the activation space by its variance and every input equally. The
+distinctions a task depends on are often small differences between nearly identical activations, such as two prompts that
+differ in one instruction word, or a low-rank direction that separates true from false statements. An SAE can reconstruct
+each activation well while reconstructing such differences poorly, because the errors of two similar inputs need not
+cancel. The results show this at three properties: the per-pair persona difference is reconstructed with a cosine of only
+0.35--0.58 although each prompt is reconstructed well; truth information is lost although reconstruction is good; and a
+located causal effect is carried only partly at later final-token sites although a rank-4 supervised subspace carries more
+than 90\,\% of it at layer 8. Reconstruction tracks behaviour more closely, plausibly because next-token prediction depends
+on the whole activation; it is the only property whose within-layer association with reconstruction is consistent across
+layers, and even there the association cannot be separated from architecture.
+
+\subsection{Sufficiency, not necessity}
+
+The evidence supports one direction of the relation between reconstruction and faithfulness. Reconstruction quality is
+\emph{not sufficient} for faithfulness at the quality achievable here: the data-scaled SAEs, with held-out explained
+variance of 0.83--0.91 at layers 8 and 11, still had re-fitted truth gaps of 0.028--0.087 AUROC on the GoT test split, they
+improved reconstruction greatly without a detectable truth gain, and at layer 11 the architecture with higher explained variance retained less of the causal effect. The evidence
+does \emph{not} show that reconstruction quality is \emph{necessary} for faithfulness. That would require showing that SAEs
+with poor reconstruction cannot preserve information or causal effects, and the project did not test it: the
+random-decoder TopK control, whose reconstruction is much worse (layer-8 NMSE 0.41), had the smaller re-fitted truth gap
+on validation (0.052 versus 0.081), which is one observation against a simple necessity reading. The journal manuscript's
+phrase ``necessary but not sufficient'' is therefore replaced in this report by ``not sufficient at achievable quality;
+necessity not established''.
+
+\subsection{What the error controls show}
+
+The SAE error damages next-token prediction more than an isotropic error of the same norm in most GPT-2 SAEs and in every
+Gemma Scope SAE at 1{,}024 tokens, and its information-level effects are larger than those of shuffled and
+covariance-matched errors for the frozen readers. Together with the enrichment of the error along task directions, this
+is consistent with the finding that SAE errors are partly predictable from the input \citep{engels2024darkmatter}. It does
+not establish that the error is targeted at task labels, and the behavioural comparison has no covariance-matched
+reference (Section~\ref{sec:structured}). A practical consequence still holds: a norm-matched random error is a necessary
+control for any behavioural claim, and a small reconstruction error is not reassuring by itself.
+
+\subsection{Reader-dependent information}
+
+The frozen and re-fitted readers answer different questions, and both are useful. The frozen reader asks whether a
+reconstruction stays where the model's own downstream computation, or an analyst's existing probe, expects it; the
+re-fitted reader asks whether the information is still linearly present. Truth-focused fine-tuning improved the first and
+not the second, so a method can appear to preserve information while only recalibrating its output. The absence of any
+affine readout shift in 410 cells shows that frozen-reader drops are not a simple distortion that a recalibration would
+remove. Information claims made through SAEs should report both readers, the frozen mass-mean reader as well as the
+logistic one, a noise reference of the same norm, and the AUROC headroom of the original activation.
+
+\subsection{Causal preservation and the efficiency of features}
+
+The SAE's input-dependent choice of latents is informative: its top latents carry far more of the persona effect than
+matched random latent sets. But the effect is spread over dozens of latents, the whole reconstruction carries only about
+two-thirds of it at later final-token sites, and a supervised rank-4 subspace carries more. An SAE basis can therefore be
+informative about an effect without being an efficient or complete description of it. Because our patches keep the error
+term, they measure what the reconstruction carries; establishing mediation requires splicing SAEs into the forward pass,
+and our attempt did not separate trained SAEs from a random-decoder autoencoder.
+
+\subsection{Training trade-offs}
+
+More data and width improved reconstruction and behaviour substantially and confirmed one persona-geometry gain on
+held-out data, but not truth information; a behavioural objective improved behaviour at a cost in reconstruction and, at
+one site, causal preservation; two truth-targeted objectives improved a frozen reader or an in-distribution re-fitted
+reader; and a probe-distillation objective was circular. Faithfulness is not one scalar.
+
+\subsection{Consistency across models}
+
+The behavioural and information findings point in the same direction in GPT-2 Small and Gemma-2-2B: in both, the SAE error
+is usually more harmful than isotropic random error, persona information is lost by a re-fitted reader, the loss is shared
+by a neutral control, the error is enriched along task directions, and causal preservation falls from an early
+persona-token site to later final-token sites. Differences in magnitude cannot be attributed to the models, because the SAE
+families, widths, sparsities, hook points, training data and context lengths differ, and no pair of SAEs is matched. The
+context-length analysis shows how easily such differences arise.
+
+\subsection{Limitations}\label{sec:limitations}
+
+\paragraph{Training data and operating point.} The base SAEs saw 101{,}600 unique tokens, about 38 passes, and were still
+improving when training stopped; every base-SAE conclusion is about under-trained SAEs at one operating point (width
+3{,}072, L0 128). The scaled comparisons change data volume about 1{,}000-fold together with width and recipe, so they do
+not isolate any single factor.
+
+\paragraph{Coverage.} Two models and a finite set of SAEs: three in-house architectures, one scaled recipe and one public
+family in GPT-2, and one public family in Gemma. Our JumpReLU uses a surrogate gradient and has many dead latents at early
+layers, and a modern JumpReLU could not be trained to the target sparsity. Information is measured on truth statements and
+one-word instruction contrasts; causal preservation on one persona-instruction effect of 0.02--0.04 nats at three sites
+per model.
+
+\paragraph{Confounds.} Architecture and reconstruction error are almost perfectly confounded within a layer (99.8\,\% of
+the NMSE variance), so within-layer associations cannot be attributed to reconstruction error. Architectures are matched in
+sparsity on OWT, not on task prompts, and most architecture differences on task metrics disappear at task-matched
+sparsity. In the causal comparisons depth and token position are confounded. In the scaled comparisons data, width and
+recipe are confounded.
+
+\paragraph{Readers and references.} Information is measured by readers trained on finite samples, not in the
+information-theoretic sense. Noise references exist for frozen readers only; there is no re-fit-under-noise reference. The
+behavioural random-error reference is isotropic. The persona task measures one-word instruction retention, not honesty.
+\texttt{cities} and \texttt{neg\_cities} are pooled, which hides truth that a reader recovers within one polarity. In Gemma,
+truth decoding is at ceiling at 20 of 26 layers, so Gemma information evidence is persona-only.
+
+\paragraph{Evidence status.} Most results are validation findings. The held-out results are the base reconstruction
+table, the M5 and PCA-CM-T passes (on previously exposed rows), the RepE-LM test (fresh), XC-2, XC-3 and C4 (partly
+previously exposed) and XF (fresh). Validation effect sizes may be optimistic because the same data were used to compare
+methods.
+
+\paragraph{Statistics.} Three seeds per arm share training data, so seed spread understates training variability, and
+the pre-registered comparison rules treat the evaluation set as fixed; with statement and document sampling added, two
+held-out cells that passed the frozen rule are no longer supported. Fine-tuning criteria are applied per cell without
+correction. Differences between SAE families smaller than about 0.05--0.09 AUROC could not have been detected. In the
+cross-model splicing analyses the Holm correction cannot be passed with 1{,}000 bootstrap resamples over 159 GPT-2 cells
+(minimum attainable $p=0.001$; smallest adjusted value 0.159), so those verdicts are descriptive. Gemma intervals describe
+document sampling for one pretrained SAE per configuration, not training variability. Non-significant results throughout
+are absence of evidence at the stated sensitivity, not evidence of equivalence.
+
+\paragraph{Context length.} SAEs trained on 128-token contexts fail on longer contexts, so every interpreted GPT-2 result
+uses at most 128 tokens, and Gemma behavioural results hold at the context length at which they were measured.
+
+\paragraph{Provenance.} Two final-week experiments lost their checkpoints and cannot be re-evaluated; the 897 registered
+in-house checkpoints are not publicly archived (Section~\ref{sec:reproducibility}).
+
+\subsection{Future work}\label{sec:future}
+
+The following analyses are proposed. None of them has been run, and no result in this report depends on them.
+\begin{enumerate}
+  \item \textbf{Behavioural covariance-matched and shuffled-error controls}: splice errors drawn with the SAE error's
+        covariance, and the SAE's own errors reassigned between tokens, to test whether the behavioural damage ratio
+        reflects structure beyond anisotropy.
+  \item \textbf{Re-fit-under-noise reference}: re-fit readers on noise-perturbed activations of the same norm, so that the
+        re-fitted information gap has a perturbation baseline.
+  \item \textbf{Higher-resolution bootstrap re-analysis} of the cross-model splicing (for example $B\ge20{,}000$) so that
+        Holm-corrected verdicts become attainable, declared as post hoc.
+  \item \textbf{Depth$\times$position design}: an effect carried at the same position group across depth, or patches of
+        the same position at several depths, to separate the two factors in causal preservation.
+  \item \textbf{Within-layer variation in reconstruction} independent of architecture (several widths, L0 targets and
+        training budgets per architecture) to make the within-layer question identifiable.
+  \item \textbf{Mediation with a specificity contrast} against random-decoder autoencoders, fixed before the run.
+  \item \textbf{Task-matched sparsity and matched context} for every architecture comparison, and SAEs trained at the
+        context length of the evaluation.
+  \item \textbf{Truth information in Gemma} with tasks whose original decoding is below ceiling, and information and
+        causal evaluations for larger models with SAEs matched in width and sparsity.
+  \item \textbf{Public archival of checkpoints} with a DOI (Section~\ref{sec:repro-ckpt}).
+\end{enumerate}
+
+\subsection{Outstanding issues}\label{sec:outstanding}
+
+\begin{itemize}
+  \item The December 1 review suggested 17.7\,\% for the layer-8 behaviour-targeted improvement; the committed values give
+        17.4\,\% against the pre-registered control and 17.0\,\% against the scaled base (Section~\ref{sec:r4}). The
+        difference comes from rounding and is flagged for confirmation.
+  \item The journal manuscript's bootstrap-floor description (``about 0.002''), its ``necessary but not sufficient''
+        wording, its use of the historical 0.89 correlation as an example, its ``aligned with the truth label''
+        wording, the R5 caption range, the error-term AUROC range, the S5 noise-reference ranges and the description of
+        the scaled-SAE learning-rate schedule are corrected in this report (Appendix~\ref{app:verification}) but not in
+        the journal manuscript, which this task did not modify.
+  \item Individual contribution statements require confirmation by each team member (Section~\ref{sec:contributions}).
+\end{itemize}

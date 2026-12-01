@@ -1,0 +1,119 @@
+\section{Introduction and Research Objectives}\label{sec:intro}
+
+\subsection{Motivation}
+
+Sparse autoencoders decompose a language model's dense activations into a larger set of sparsely active latents, many
+of which appear human-interpretable \citep{bricken2023monosemanticity,cunningham2023sparse}. They have become a standard
+tool of mechanistic interpretability, with architectures that trade reconstruction against sparsity in different ways
+\citep{gao2024scaling,rajamanoharan2024jumping,bussmann2024batchtopk} and public suites for GPT-2 Small
+\citep{bloom2024gpt2} and Gemma~2 \citep{gemmascope2024}. Claims made through an SAE, for example that a model
+represents truth with certain latents, rest on an assumption that is rarely tested directly: that the SAE is a
+\emph{faithful} replacement for the activation it reconstructs.
+
+SAEs are trained and compared mainly on reconstruction error and sparsity. These quantities average closeness over all
+directions and all inputs, so they are dominated by high-variance directions shared by most inputs, whereas the
+distinctions a task depends on can lie in small, low-variance differences between nearly identical activations. An SAE
+can therefore reconstruct activations well on average while discarding or distorting what the model uses.
+
+\subsection{Research question and objectives}
+
+The final research question of the project is:
+\begin{quote}
+\emph{Can we improve SAE reconstruction of frozen LLM activations while preserving truth-related information and causal
+behaviour across transformer layers?}
+\end{quote}
+It decomposes into four questions that structure the results (Sections~\ref{sec:recon}--\ref{sec:improve}):
+\begin{enumerate}[label=\textbf{RQ\arabic*.}]
+  \item Does the property SAEs are trained on, reconstruction, predict the other properties within and across layers?
+  \item How much task information (truth, persona instruction) survives reconstruction, and how does the answer depend
+        on the reader and on the reference it is compared with?
+  \item How much of an effect that the model demonstrably uses does the reconstruction carry?
+  \item Do more data, more width or targeted objectives close the gaps, and does a gain on one property transfer to the
+        others?
+\end{enumerate}
+A fifth, cross-model question asks whether the GPT-2 findings hold in Gemma-2-2B with an independently trained public
+SAE family (Section~\ref{sec:gemma}). The question evolved substantially during the semester; Section~\ref{sec:evolution}
+documents how and why.
+
+\subsection{Four properties of faithfulness}\label{sec:levels}
+
+We measure four properties separately (Figure~\ref{fig:framework}) and attribute every result to exactly one of them:
+\begin{itemize}
+  \item \textbf{Reconstruction}: is the reconstruction $\hat{x}$ close to the activation $x$? (explained variance,
+        NMSE, cosine, L0);
+  \item \textbf{Information preservation}: can task labels still be read from $\hat{x}$? (frozen and re-fitted readers,
+        with noise and PCA references);
+  \item \textbf{Behavioural preservation}: does the model behave the same when $\hat{x}$ is spliced into its forward
+        pass? (next-token $\Delta$CE and KL, with a norm-matched random-error control);
+  \item \textbf{Causal preservation}: does $\hat{x}$ carry a specific, located effect that the model uses? (activation
+        patching with matched random controls).
+\end{itemize}
+None of these properties implies another, and the project's rules forbid using one as evidence for another. Steering,
+adding a direction to the activation, is reported separately and is not counted as evidence of faithfulness.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{fig_framework.pdf}
+\caption[The four properties of faithfulness]{The four properties of faithfulness evaluated in this project, each with its own metrics, controls and
+evidence labels (copied from the journal manuscript; vector figure built by
+\url{scripts/shared/build_final_paper_figures.py}).}
+\label{fig:framework}
+\end{figure}
+
+\subsection{Summary of findings}
+
+Five findings emerge; their evidence status is summarised in Section~\ref{sec:evidence-summary}
+(Table~\ref{tab:principal}).
+\begin{enumerate}
+  \item \textbf{Reconstruction tracks behaviour, not information.} Across depth, reconstruction and splice damage
+        degrade together, and within a layer lower reconstruction error goes with less splice damage. Whether
+        reconstruction error predicts truth-information loss within a layer is not identifiable, because architecture
+        accounts for 99.8\,\% of the within-layer variation in reconstruction error (Sections~\ref{sec:recon}
+        and~\ref{sec:behaviour}).
+  \item \textbf{Information estimates depend on the reader and on the comparison constraint.} Frozen logistic probes
+        exaggerate truth-information loss, frozen mass-mean readers show little loss, and re-fitted readers show a
+        smaller but real loss; whether an SAE keeps more information than PCA depends on whether reconstruction error
+        or the number of active dimensions is equalised (Section~\ref{sec:info}).
+  \item \textbf{Causal preservation is incomplete at later final-token sites.} On validation data the reconstruction
+        carries most of a small persona-instruction effect at an early persona-token site and about two-thirds of it at
+        later final-token sites; site depth and token position are confounded in this contrast
+        (Section~\ref{sec:causal}).
+  \item \textbf{Scaling improves reconstruction and behaviour but not detectably truth information.} Data-scaled SAEs
+        cut held-out reconstruction error and splice damage substantially; truth information did not improve
+        detectably, a targeted truth-subspace penalty helped only in distribution, and a behavioural objective was a
+        trade-off (Section~\ref{sec:improve}).
+  \item \textbf{The behavioural pattern holds in Gemma-2-2B at the contexts tested.} Gemma Scope SAEs damaged
+        next-token prediction more than norm-matched random error at all layers and widths tested at 1{,}024 tokens; the
+        result is context-length dependent, and Gemma information evidence is persona-only because truth decoding is
+        at ceiling (Section~\ref{sec:gemma}).
+\end{enumerate}
+The overall conclusion is that reconstruction quality is not sufficient evidence of faithfulness at the quality we
+could achieve. Whether it is necessary was not tested and is not claimed.
+
+\subsection{Contributions of the project}
+
+\begin{itemize}
+  \item A four-property evaluation protocol with explicit controls for each property and an evidence label for each
+        result, applied to 108 in-house SAEs at every GPT-2 layer, 39 data-scaled runs and many fine-tuned variants
+        (897 registered in-house checkpoints in all), a public GPT-2 family and 36 Gemma Scope SAEs at several widths.
+  \item A persona-instruction task (RepE-LM) whose honest and dishonest prompts differ in one token at a fixed position,
+        built after the original persona prompts were found to be length-confounded.
+  \item Documentation of four methodological corrections that changed earlier conclusions: a circular probe-teacher
+        objective, length-confounded persona prompts, an architecture summary over unmatched runs, and correlations
+        pooled across layers.
+  \item A complete provenance record: pre-registrations with file hashes, a checkpoint registry with SHA-256 hashes, a
+        test-exposure ledger, and an explicit list of results that are superseded, invalid, provenance-limited or
+        withdrawn.
+\end{itemize}
+
+\subsection{Organisation of the report}
+
+Section~\ref{sec:evolution} traces how the research question evolved. Sections~\ref{sec:literature}
+and~\ref{sec:background} review the literature and define every quantity. Sections~\ref{sec:data}--\ref{sec:methods}
+describe the data, the computational infrastructure and the experimental methodology. GPT-2 results follow by property
+(Sections~\ref{sec:recon}--\ref{sec:causal}), then the improvement attempts (Section~\ref{sec:improve}) and the Gemma and
+cross-model experiments (Section~\ref{sec:gemma}). Section~\ref{sec:controls} collects the sensitivity analyses and
+controls, Section~\ref{sec:provenance} the inconclusive, negative and provenance-only investigations, and
+Section~\ref{sec:evidence-summary} maps every principal finding to its evidence. Discussion and limitations,
+reproducibility, individual contributions and conclusions close the report; the appendices hold detailed tables,
+procedures, the test-exposure ledger and a glossary.

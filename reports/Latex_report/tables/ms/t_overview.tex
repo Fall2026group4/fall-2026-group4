@@ -1,0 +1,32 @@
+% Copied (body unchanged; short List-of-Tables caption added 2026-12-01) from research_paper/Latex/tables/t_overview.tex at commit ff83215 (sha256 9a6f369640e05ee9); see tables/ms/README.md.
+% hand-written study overview (no new numbers; every value appears in the generated tables or result READMEs)
+\begin{table}[t]
+\centering
+\footnotesize
+\caption[Study overview]{Study overview. GPT-2 and Gemma use different SAE families, hook conventions and data, so their results are
+reported side by side and never ranked against each other.}
+\label{tab:overview}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.45\textwidth}%
+>{\raggedright\arraybackslash}p{0.32\textwidth}}
+\toprule
+ & GPT-2 Small & Gemma-2-2B \\
+\midrule
+Layers and site & all 12 layers, input of block $\ell$ (\texttt{hook\_resid\_pre}) & layers 5, 12, 19 (all 26 for
+information), output of layer $\ell$ \\
+\addlinespace
+SAEs & in-house ReLU, TopK, JumpReLU (sigmoid surrogate); width 3{,}072, target L0 128, 3 seeds (108 SAEs);
+data-scaled TopK, BatchTopK, ReLU, width 12{,}288, 3 seeds; public \texttt{gpt2-small-res-jb} (width 24{,}576)
+& public Gemma Scope JumpReLU, width 16{,}384 (canonical release; pinned revision); 36-SAE width (16k--65k)
+$\times$ L0 study \\
+\addlinespace
+Datasets & OpenWebText; Geometry of Truth (\texttt{cities}, \texttt{neg\_cities}); RepE-LM & The Pile (validation
+file); GoT; RepE-LM \\
+\addlinespace
+Properties evaluated & reconstruction, information, behaviour, causal & reconstruction, information, behaviour \\
+\addlinespace
+Strongest evidence & \evlabel{test} (base reconstruction), \evlabel{confirmed test} (scaling; behaviour-targeted
+fine-tuning; pair-direction cosine), \evlabel{test} (capacity-matched PCA), \evlabel{validation} (other information and
+causal results) & \evlabel{validation} \\
+\bottomrule
+\end{tabular}
+\end{table}

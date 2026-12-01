@@ -1,0 +1,217 @@
+\section{Gemma-2-2B, Gemma Scope and Cross-Model Experiments}\label{sec:gemma}
+
+The second model tests whether the GPT-2 findings depend on GPT-2 and on our own SAEs. Gemma-2-2B has 26 layers and a
+residual width of 2{,}304, and its public Gemma Scope SAEs \citep{gemmascope2024} are JumpReLU SAEs trained with the
+published estimator on 1{,}024-token contexts at the output of each layer. Because model, SAE family, width, sparsity,
+hook point, data and context length all differ from GPT-2, Gemma is used to test the direction of effects, not to rank
+the models; no GPT-2 and Gemma SAEs are matched.
+
+\subsection{Early Gemma steering (historical)}\label{sec:gemma-steer}
+
+The first Gemma work (27 October, team branch; \evlabel{provenance-only}) probed truth at every layer on GoT cities and
+steered judgments at layer 11. Validation probe AUROC rose from 0.49 at layer 0 to 0.98 at layer 7 and 1.00 from layer 11.
+Judgment steering pushed outputs towards ``TRUE'' for both signs of the direction. That run used a random row split, so
+cities leaked across splits, had no controls, and its \texttt{neg\_cities} run crashed; it is superseded. The
+professor-review correction of 4 November (\evlabel{validation} and \evlabel{test}, descriptive; 20 random directions
+per strength; Figure~\ref{fig:gemmasteer}) reproduced the ``both signs push to TRUE'' pattern with grouped splits and
+classified it as a generic response bias to large perturbations; a judgment-context direction steered with the correct
+sign at every strength.
+This experiment used no SAE, so it bears on steering, not on faithfulness; it was earmarked for an appendix
+(decision D23) and does not appear in the final journal manuscript.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig_gemma_steering}
+\caption[Gemma-2-2B truth steering at layer 11]{Gemma-2-2B truth steering at layer 11 (\evlabel{validation}, descriptive; no SAE; generated from
+\url{results/gemma/steering_sweep_layer11/gemma_steering_sweep.csv}). Change in the mean true-minus-false logit
+difference on validation statements as a function of steering strength, for a bare truth direction and a
+judgment-context direction, applied at the final position (left) or over the statement segment (right). Grey band: 20
+random directions of the same norm (mean $\pm$ 2 sd).}
+\label{fig:gemmasteer}
+\end{figure}
+
+\subsection{Reconstruction and behavioural splicing (M6)}\label{sec:m6}
+
+The first SAE experiment in Gemma (M6; pre-registered and run on 12 November by Simbarashe Simbanegavi;
+\evlabel{validation}) spliced the canonical width-16k Gemma Scope SAEs at layers 5, 12 and 19 into Gemma-2-2B on 512 Pile
+validation documents (254{,}144 non-BOS tokens per layer), at that layer only. Its hypothesis H-G1, carried over from
+GPT-2, states that SAE splicing raises next-token cross-entropy more than the norm-matched isotropic random-error control;
+it is supported at a layer if the lower bound of the 95\,\% document-bootstrap interval of the mean paired difference is
+above zero. All five pre-registered validity gates passed, including an identity splice and a repeated pass that changed
+the output by exactly zero, hook equivalence in all 1{,}536 checks, and measured L0 within 4\,\% of the released values.
+
+At their released sparsity the SAEs explain 0.813, 0.770 and 0.789 of the variance (Table~\ref{tab:m6}). Splicing raises
+cross-entropy by 0.071, 0.115 and 0.177 nats per prediction, from an original 1.938, whereas the random-error control
+raises it by 0.029, 0.039 and 0.080 nats. The mean paired differences are 0.041, 0.077 and 0.099 nats, with 95\,\%
+intervals [0.036, 0.046], [0.073, 0.082] and [0.094, 0.105] (Figure~\ref{fig:hg1}); H-G1 is supported at all three
+layers, also under a Bonferroni interval. Each layer has its own SAE, so the layers are not ranked. The logits are
+computed in bf16 as pre-registered; a smoke measurement on eight documents found a mean KL from an fp32 output head of
+0.00083 and a mean absolute CE difference of 0.026 nats per prediction, a floor that was not re-measured on the full run.
+Loss recovered (0.98--0.99) is high only because mean ablation is very destructive (about 9 nats).
+
+\input{tables/ms/t_m6}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig3_h_g1_paired_difference}
+\caption[H-G1 in Gemma-2-2B]{H-G1 in Gemma-2-2B (\evlabel{validation}; copied from the journal manuscript). (a) Per-document paired
+difference $d=\Delta\mathrm{CE}_{\mathrm{SAE}}-\Delta\mathrm{CE}_{\mathrm{random}}$ for 512 Pile validation documents.
+(b) Mean $d$ with 95\,\% (thick) and Bonferroni 98.33\,\% (thin) document-bootstrap intervals. Each layer has a
+different SAE, so values are not compared between layers.}
+\label{fig:hg1}
+\end{figure}
+
+\subsection{Width and sparsity (R3)}\label{sec:r3}
+
+A pre-registered extension by Dhruv Rai (R3; \evlabel{validation}; Tier A) evaluated 36 Gemma Scope SAEs at layers 5, 12
+and 19 (widths 16k, 32k and 65k, measured L0 12.5--461.5) with the M6 pipeline on two Kaggle T4 GPUs (Figure~\ref{fig:r3}).
+All gates passed and M6 was reproduced within its pre-registered margin. Within each of the seven layer$\times$width
+cells, every step to the next higher-L0 SAE lowered splice damage (H1: 29 of 29 adjacent pairs, every 95\,\% interval
+above zero); at L0 matched to within $\pm10\,\%$, every step to a wider SAE lowered it (H2: four of four sparsity bands
+formed, at layers 12 and 19; no band could be formed at layer 5); and every one of the 36 SAEs damaged the model more
+than its norm-matched isotropic random error after Holm correction (H3; ratios of mean damage 1.45--6.15). A precision
+check found bf16 within the pre-registered margin of fp32 for $\Delta$CE but beyond it for top-1 agreement in one cell.
+Tier B (widths 131k--524k) was cancelled for compute reasons before any result was read, so nothing is claimed above 65k
+latents. Each configuration is a single pretrained SAE, so intervals describe document sampling, not training
+variability, and no layer ranking or ``best SAE'' is claimed.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig_r3}
+\caption[Gemma Scope width $\times$ L0 ladder]{Gemma Scope width $\times$ L0 ladder (R3; \evlabel{validation}; generated from
+\url{results/gemma2_pile/r3_gemma_scope_ladder/ladder/summary_by_sae.csv}). Splice $\Delta$CE against measured L0 for each
+width (solid, 95\,\% document-bootstrap intervals) and the norm-matched isotropic random-error control of the same SAEs
+(dotted).}
+\label{fig:r3}
+\end{figure}
+
+\subsection{Context length: the 1{,}024- and 128-token analyses}\label{sec:xb}
+
+A later pre-registered analysis (XB; \evlabel{validation}) spliced every canonical Gemma Scope SAE (26 layers) and 159
+GPT-2 SAEs (public, scaled and base) into shared OWT and Pile text so that the two models could be compared on the same
+documents.
+
+\paragraph{The GPT-2 arm at 1{,}024 tokens is not interpretable.} On the shared span (512--703 GPT-2 tokens on average)
+the GPT-2 SAEs, all trained on 128-token contexts, leave their training distribution: the public layer-1 SAE activates
+580 latents per token instead of 15, and at layer 3 its explained variance becomes $-3{,}266$ (Figure~\ref{fig:crossmodel}b).
+Because the random-error control inherits the inflated error norm, GPT-2 SAEs can then look less harmful than random
+error. The GPT-2 results of that arm measure the failure of 128-token SAEs at long context, not faithfulness, and are not
+used (decision D50). Every other GPT-2 result in this report uses contexts of at most 128 tokens.
+
+\paragraph{Gemma results depend on context length.} At 1{,}024 tokens, where Gemma Scope is in its training
+distribution, the SAE splice was more harmful than isotropic random error at all 26 layers on both corpora
+(Table~\ref{tab:xbctx}, Figure~\ref{fig:xbctx}; damage ratio 1.30--3.40). A pre-registered amendment repeated the
+comparison on a 128-token span (A4) so that the GPT-2 SAEs would be back in distribution. There the Gemma ratios are
+lower at almost every layer (0.74--3.15), the interval lies above 1 at 49 of 52 Gemma layer$\times$corpus cells, and at
+one Pile layer near the input the interval lies entirely below 1: the SAE splice is \emph{less} harmful than isotropic
+random error there. The universal Gemma result at 1{,}024 tokens therefore does not carry over unchanged to 128-token
+contexts, and every Gemma behavioural statement in this report is conditional on the context length at which it was
+measured. M6 and R3 used 1{,}024-token documents.
+
+\paragraph{The comparison at matched context.} At 128 tokens the damage ratio is 1.5--4.8 in GPT-2 and 0.7--3.0 in Gemma
+at depth-matched layers, and by the uncorrected bootstrap interval the hypothesis is supported in 297 of 318 GPT-2 cells
+and 49 of 52 Gemma cells. The GPT-2 Holm labels carry no weight because 1{,}000 resamples cannot reach Holm significance
+over 159 cells (Section~\ref{sec:stats}). Most cross-model differences seen at 1{,}024 tokens shrink at 128 tokens (269
+of 324 by the uncorrected interval), so the apparent gap between the models at 1{,}024 tokens was largely the GPT-2
+context mismatch. No GPT-2 and Gemma SAEs are matched in width and sparsity (0 of 54 candidate pairs met the frozen
+$\pm15\,\%$ rule), so no claim that one model's SAEs are more faithful is made.
+
+\input{tables/gen/t_xb_context}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig_xb_context}
+\caption[Gemma Scope damage ratio at every layer, 1{,}024 versus 128 tokens]{Gemma Scope splice damage relative to norm-matched isotropic random error at every Gemma layer, on a
+1{,}024-token span (primary arm) and a 128-token span (amendment A4) (\evlabel{validation}; generated from the two
+\url{summary_by_sae.csv} files of \url{results/cross_model/xb_matched_splicing/}). Error bars are 95\,\% document-bootstrap
+intervals; values above the dashed line mean that the SAE error is more harmful than isotropic random error.}
+\label{fig:xbctx}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig_crossmodel}
+\caption[GPT-2 Small and Gemma-2-2B at matched relative depth]{GPT-2 Small and Gemma-2-2B at matched relative depth (\evlabel{validation}; descriptive, no matched pair of
+SAEs; copied from the journal manuscript). (a) Damage ratio on a 128-token OWT span. (b) Active latents per token at 128
+tokens (filled) and on the long shared span (open): GPT-2 SAEs leave their training distribution at long context. (c)
+Re-fitted persona gap divided by decodable headroom for the persona task (solid) and the neutral control (dotted). (d)
+Enrichment of the SAE error along the truth direction on GoT cities.}
+\label{fig:crossmodel}
+\end{figure}
+
+\subsection{Information in both models: persona only for Gemma}\label{sec:xtg}
+
+A pre-registered analysis (XT-G / DX; \evlabel{validation}) applied one information protocol to 410 SAE--task cells:
+Gemma Scope SAEs at all 26 Gemma layers and public, scaled and base SAEs at GPT-2 layers, on three GoT families and on
+the RepE-LM persona and neutral tasks (Table~\ref{tab:xtg}). Three results hold in both models. No cell shows a readout
+shift that a linear recalibration fitted on unlabelled OWT activations would undo, so frozen-reader drops are not a
+simple affine distortion. Persona information is lost in 56 of 56 GPT-2 and 26 of 26 Gemma cells, and the neutral control
+loses information in 27 of 56 and 26 of 26, which again argues against an honesty-specific loss. The SAE error is
+enriched along the task's mass-mean direction in 258 of 280 GPT-2 and 130 of 130 Gemma cells.
+
+\input{tables/gen/t_xtg}
+
+\paragraph{Gemma truth information cannot be measured here.} Gemma's original truth AUROC on GoT \texttt{cities} is at
+ceiling at 20 of the 26 layers, where no loss can be measured; on the fresh cities of XF the original AUROC is 0.999 and
+0.998 at layers 12 and 19 (Table~\ref{tab:xf1}). The Gemma information evidence is therefore persona-only (and
+neutral-control) evidence. The same fresh-city test confirmed an information loss for public SAEs below ceiling (GPT-2 layers 3, 6
+and 9 and Gemma layer 5; Table~\ref{tab:xf1}).
+
+\input{tables/gen/t_xf_p1}
+ The few Gemma GoT cells below ceiling (five with a measurable loss on \texttt{cities}) are too
+few, and too close to the input, to support a statement about truth information in Gemma.
+
+\subsection{Causal preservation in Gemma (XC-1, M4-G)}\label{sec:m4g}
+
+A Gemma site sweep (XC-1; \evlabel{validation}; TRAIN selection on a reduced nine-layer grid, VALIDATION confirmation) found
+the same handover as in GPT-2: the persona effect is carried by the persona slot early (share 0.98 at layer 0) and by
+the final token late (0.98 at layer 23), with the crossover between layers 8 and 12 (Figure~\ref{fig:sites}). The earliest
+and latest sites were confirmed on validation pairs (restoration 0.108 nats, share 0.98). The decomposition at these sites
+and a mid-depth final-token site (M4-G; \evlabel{validation}; Table~\ref{tab:m4g}) gives preservation 0.959 at the layer-0
+slot, 0.753 at the layer-12 final token and 0.701 at the layer-23 final token, with large interactions at the final-token
+sites (0.29--0.33 of the effect, so only bounds can be read). The Gemma pattern matches GPT-2 and has the same depth and
+position confound (Section~\ref{sec:causal}). H4c was not run.
+
+\input{tables/gen/t_m4g}
+
+\subsection{Causal truth directions in Gemma (XC-2)}\label{sec:xc2}
+
+The C4 protocol (Section~\ref{sec:c4}) was repeated in Gemma-2-2B at layers 8, 12, 16 and 21, chosen to match GPT-2 layers
+4, 6, 8 and 10 in relative depth (XC-2; \evlabel{test}, cities test rows previously exposed; 113 pairs; 600 controls;
+Table~\ref{tab:truthsteer}, Figure~\ref{fig:truthsteer}). The positive control was detectable at the smallest dose at every
+layer. The mass-mean truth direction moved the true-minus-false preference beyond the random controls at all four layers
+($+0.71$ to $+3.39$ nats; BH $p=0.003$), whereas the logistic-probe direction did so only at layer 16. The direction
+reconstructed by the SAE also passed at all four layers; the top-1 and top-10 SAE-feature directions passed at fewer
+layers. Unlike GPT-2, Gemma therefore shows a causal effect of its mass-mean truth direction under this protocol. The
+contrast between the models is descriptive, because the effect scales, positive-control sensitivities and SAE families
+differ.
+
+\subsection{Steering parity (XC-3)}\label{sec:xc3}
+
+XC-3 (\evlabel{test}: GPT-2 rows previously exposed by H1-TEST, Gemma rows fresh; 344 pairs) asked whether a raw persona
+direction steers the model and whether its SAE reconstruction steers it as much (Table~\ref{tab:xc3},
+Figure~\ref{fig:xc3}). H1 (raw direction beats both control sets) and H2 (reconstruction beats Gaussian controls) were met
+in five of six cells, every cell except Gemma layer 5, where the raw direction had no effect. H3, retention of at least 0.8
+of the raw effect by the reconstruction, was \evlabel{inconclusive} in all five testable cells, because the retention
+intervals are wide (for example 0.97 [0.52, 1.73] at Gemma layer 12). Steering retention through the SAE is therefore not
+claimed.
+
+\input{tables/gen/t_xc3}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.55\linewidth]{fig_xc3}
+\caption[XC-3 steering retention $R=E_{\mathrm{rec}}/E_{\mathrm{raw}}$ with 95\,\% intervals]{XC-3 steering retention $R=E_{\mathrm{rec}}/E_{\mathrm{raw}}$ with 95\,\% intervals (\evlabel{test}; generated from
+\url{results/cross_model/xc3_steering_parity/test/results.json}). Gemma layer 5 has no raw effect, so $R$ is undefined.
+Every interval crosses the pre-registered 0.8 threshold.}
+\label{fig:xc3}
+\end{figure}
+
+\subsection{What this section establishes}
+
+In Gemma-2-2B, Gemma Scope SAE errors damage next-token prediction more than isotropic random errors of the same norm at
+every layer and width tested with 1{,}024-token documents, and more damage goes with lower L0 and narrower width; at
+128-token contexts the effect is weaker and one layer reverses. Gemma Scope SAEs lose persona and neutral one-word
+information as GPT-2 SAEs do; truth information in Gemma could not be measured because decoding is at ceiling. The causal
+preservation pattern matches GPT-2, with the same depth--position confound. The cross-model results are descriptive: no
+pair of SAEs is matched, and one model is never ranked above the other.
