@@ -1877,7 +1877,7 @@ and submission steps are in `research_paper/AUTHOR_CHECKLIST.md`. Build: 49 page
 0 undefined references or citations, 0 missing figures, 0 overfull boxes, 43/43 references; body text unchanged apart
 from the corresponding-author footnote and the declarations.
 
-## 72. Final capstone report: comprehensive research record (2026-12-01). Status: DRAFT COMPLETE, awaiting team review (not committed)
+## 72. Final capstone report: comprehensive research record (2026-12-01). Status: DRAFT COMPLETE — committed as efd131a, pushed to report/final-capstone-report, and submitted for independent team review in PR #65. Awaiting peer review, CI validation and merge into main.
 Deliverable F1 (DATS 6501 final report, due 2026-12-05), separate from the journal manuscript. No experiment was run and
 no result file, script, dataset, checkpoint or manuscript file was changed. Evidence label: not applicable (no new
 result); the report labels every result it reports.
@@ -1906,8 +1906,11 @@ result); the report labels every result it reports.
   sizes, constants and repeats) for manual review. `verify_citations.py` plus manual checks: 44/44 entries verified (arXiv,
   Crossref, PMLR, NeurIPS proceedings, OpenReview, live URLs). Clean `latexmk` build: 0 errors, 0 undefined references or
   citations; one 1.7 pt overfull line inside a caption copied unchanged from the manuscript.
-* **Next steps:** (1) each team member confirms or edits their contribution paragraph (report Section 19); (2) confirm
-  the R4 percentage wording with the instructor; (3) user approval, then one local commit with these documentation files.
+* **Next steps:** (1) independent team review of PR #65 (Dhruv Rai's review procedure: rebuild, re-run
+  `check_report_numbers.py` and `verify_citations.py`, spot-check ledger rows and prose numbers); (2) each team member
+  confirms or edits their contribution paragraph (report Section 19); (3) CI validation of PR #65; (4) confirm the R4
+  percentage wording (17.4 % / 17.0 % committed vs 17.7 % suggested) with the instructor; (5) merge PR #65 into `main`
+  after approval; (6) submit the report by the 2026-12-05 deadline.
 * **Presentation and wording cleanup (2026-12-01, after the user's review of the 111-page draft):** short List-of-Figures
   and List-of-Tables captions (full captions kept in the body; copied tables' headers record the addition); nearly empty
   pages removed (reading guide on one page; Gemma appendix figures placed with their text); the 9-column RLM-RP

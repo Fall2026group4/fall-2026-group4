@@ -206,7 +206,7 @@ Activation splicing (Phase 0) is behavioural faithfulness, not steering. Keep it
 
 | ID | Deliverable | Current state |
 |---|---|---|
-| F1 | **Final report** (`reports/Latex_report/main.tex`; due 2026-12-05) | **DRAFT COMPLETE, awaiting team review (2026-12-01; uncommitted).** Comprehensive record (103 pages after the presentation cleanup) built from the `66af595` manuscript LaTeX, the `ff83215` manuscript and committed results; claims ledger 334/334 pass; 44/44 citations verified online. Open: team confirmation of contribution statements; instructor confirmation of the R4 layer-8 percentage (17.4 % / 17.0 % committed vs 17.7 % suggested). See `docs/RESEARCH_PROGRESS.md` §72 |
+| F1 | **Final report** (`reports/Latex_report/main.tex`; due 2026-12-05) | **DRAFT COMPLETE — committed as efd131a, pushed to report/final-capstone-report, and submitted for independent team review in PR #65. Awaiting peer review, CI validation and merge into main.** Comprehensive record (103 pages after the presentation cleanup) built from the `66af595` manuscript LaTeX, the `ff83215` manuscript and committed results; claims ledger 334/334 pass; 44/44 citations verified online. Open: team confirmation of contribution statements; instructor confirmation of the R4 layer-8 percentage (17.4 % / 17.0 % committed vs 17.7 % suggested). See `docs/RESEARCH_PROGRESS.md` §72 |
 | F2 | Methods and results drawn from `docs/RESEARCH_PROGRESS.md` and `docs/EXPERIMENT_RESULTS_SUMMARY.md`; figures from `results/*/figures/` (vector formats) | DONE within F1 (vector figures copied or generated from committed results) |
 | F3 | Journal submission | Not started |
 | F4 | Final presentation slides (`presentation/`), poster, recorded video, 1-minute project video | Not started. The 2026-10-20 preliminary slides are not in this branch |
@@ -504,10 +504,13 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
   F.17-F.18; bibliography formatting; appendix float placement; AI-declaration wording (`docs/RESEARCH_PROGRESS.md` §70).
 
 ## 2026-12-01 (final report)
-* DONE (uncommitted, awaiting review): F1 final capstone report drafted in `reports/Latex_report/` (111 pages; every
-  experiment with its evidence label; claims ledger and citation checks); presentation and wording cleanup done (103 pages). See `docs/RESEARCH_PROGRESS.md` §72.
-* OPEN: team confirmation of the individual contribution statements; instructor confirmation of the R4 layer-8 figure
-  (committed 17.4 % / 17.0 % vs suggested 17.7 %).
+* DRAFT COMPLETE — committed as efd131a, pushed to report/final-capstone-report, and submitted for independent team
+  review in PR #65. Awaiting peer review, CI validation and merge into main. F1 final capstone report in
+  `reports/Latex_report/` (103 pages after the presentation cleanup; every experiment with its evidence label; claims
+  ledger and citation checks). See `docs/RESEARCH_PROGRESS.md` §72.
+* NEXT: independent team review of PR #65; CI validation; team confirmation of the individual contribution statements;
+  instructor confirmation of the R4 layer-8 figure (committed 17.4 % / 17.0 % vs suggested 17.7 %); merge into `main`
+  after approval; submission by 2026-12-05.
 * OPEN (journal manuscript, not touched by the report task): carry the report's corrections into `research_paper/`
   if the authors agree (R5 caption, bootstrap floor, pooling example, necessity wording, label-alignment wording,
   error-term AUROC range, S5 ranges, learning-rate schedule).
