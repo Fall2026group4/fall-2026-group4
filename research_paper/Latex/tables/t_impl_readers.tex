@@ -2,12 +2,12 @@
 \begin{table}[t]
 \centering
 \small
-\caption{IMP-L, Method A $-$ base for four readers (VALIDATION; gap change, $\downarrow$ is better; mean [95\% $t$-interval] over 3 seeds). Frozen readers are fitted once on original activations of GoT group B; re-trained readers are re-fitted on the reconstructions. $^\checkmark$: consistent (lower on all 3 seeds and $|$mean$|>2$ sd) against the base. Only the frozen MLP column is the pre-registered criterion. Source: \texttt{results/\allowbreak{}geometry\_of\_truth/\allowbreak{}multilayer\_finetune/\allowbreak{}comparisons.csv}.}
+\caption{IMP-L, Method A $-$ base for four readers (VALIDATION; gap change, $\downarrow$ is better; mean [95\% $t$-interval] over 3 seeds). Frozen readers are fitted once on original activations of GoT group B; re-fitted readers are re-fitted on the reconstructions. $^\checkmark$: consistent (lower on all 3 seeds and $|$mean$|>2$ sd) against the base. Only the frozen MLP column is the pre-registered criterion. Source: \texttt{results/\allowbreak{}geometry\_of\_truth/\allowbreak{}multilayer\_finetune/\allowbreak{}comparisons.csv}.}
 \label{tab:impl_readers}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{llcccc}
 \toprule
-Layer & SAE & GoT frozen MLP & GoT frozen logistic & GoT re-trained logistic & Persona re-trained logistic \\
+Layer & SAE & GoT frozen MLP & GoT frozen logistic & GoT re-fitted logistic & Persona re-fitted logistic \\
 \midrule
 3 & ReLU & -0.018 [-0.041, +0.005] & -0.000 [-0.011, +0.010] & +0.010 [-0.028, +0.048] & -0.000 [-0.007, +0.007] \\
  & TopK & -0.098 [-0.107, -0.089]$^\checkmark$ & +0.007 [-0.047, +0.062] & -0.005 [-0.104, +0.094] & +0.004 [-0.003, +0.011] \\

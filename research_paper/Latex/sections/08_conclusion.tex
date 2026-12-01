@@ -1,0 +1,13 @@
+\section{Conclusion}\label{sec:conclusion}
+
+We asked whether reconstructing a language model's activations accurately is enough to preserve the information,
+behaviour and causal effects the model uses, and measured the four properties separately in GPT-2 Small and
+Gemma-2-2B. Reconstruction quality is informative about behaviour: within a layer it predicts the damage caused by
+splicing the reconstruction into the model, and the remaining error is more harmful than a random error of the same
+size in most GPT-2 SAEs and in every Gemma SAE tested. It is not a reliable guide to the other properties. Information
+estimates depend on whether the reader is frozen or re-fitted and on what a PCA baseline is matched on; the
+reconstruction carries most of a located causal effect at an early site but only about two-thirds of it at later sites;
+and scaling data and width improves reconstruction and behaviour on held-out data without a detectable gain in truth
+information. Reconstruction quality is therefore necessary but not sufficient evidence that an SAE is faithful.
+Evaluations of SAEs, and interpretability claims made through them, should report the property they rely on, the
+reader and the comparison constraint, and the evidential status of each result.

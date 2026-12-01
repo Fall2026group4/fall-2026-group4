@@ -156,7 +156,7 @@ def table_m2():
                      f'{f3(v["frozen_massmean_gap_mean"])} & {f3(v["refit_logistic_gap_mean"])} & {f3(v["pca_refit_logistic_gap"])} & '
                      f'{f3(v["refit_mlp_gap_mean"])} & {f3(v["error_term_auroc_mean"])} \\\\\n')
         rows += '\\midrule\n' if t != 'repe_neutral' else ''
-    head = ('Task & SAE & Frozen log. & Noise & Frozen m.-mean & Re-trained log. & PCA re-tr. & MLP & Error AUROC \\\\\n\\midrule\n')
+    head = ('Task & SAE & Frozen log. & Noise & Frozen m.-mean & Re-fitted log. & PCA re-fit. & MLP & Error AUROC \\\\\n\\midrule\n')
     write_table('t_m2', head + rows,
                 'M2 information preservation (VALIDATION): AUROC gaps (original $-$ reconstructed; $\\downarrow$), mean '
                 "over informative layers (GoT 4--11, RepE-LM 1--11) and 3 seeds. ``Noise'' adds isotropic noise with the "
@@ -397,8 +397,8 @@ def table_impl_readers():
     """Method A - base for four different truth/persona readers, kept separate (VALIDATION)."""
     comp = read('impl_comp')
     mets = [('got_geographic_indep_mlp_gap_mean', 'GoT frozen MLP'), ('got_geographic_indep_logistic_gap', 'GoT frozen logistic'),
-            ('got_geographic_refit_logistic_gap', 'GoT re-trained logistic'),
-            ('repe_lm_persona_refit_logistic_gap', 'Persona re-trained logistic')]
+            ('got_geographic_refit_logistic_gap', 'GoT re-fitted logistic'),
+            ('repe_lm_persona_refit_logistic_gap', 'Persona re-fitted logistic')]
     rows = ''
     n_cons = {m: 0 for m, _ in mets}
     for L in sorted(comp.layer.unique()):
@@ -417,7 +417,7 @@ def table_impl_readers():
     write_table('t_impl_readers', head + rows,
                 'IMP-L, Method A $-$ base for four readers (VALIDATION; gap change, $\\downarrow$ is better; mean [95\\% '
                 '$t$-interval] over 3 seeds). Frozen readers are fitted once on original activations of GoT group B; '
-                're-trained readers are re-fitted on the reconstructions. $^\\checkmark$: consistent (lower on all 3 seeds '
+                're-fitted readers are re-fitted on the reconstructions. $^\\checkmark$: consistent (lower on all 3 seeds '
                 'and $|$mean$|>2$ sd) against the base. Only the frozen MLP column is the pre-registered criterion.',
                 'tab:impl_readers', ['impl_comp'], 'llcccc')
     return n_cons
@@ -467,7 +467,7 @@ def table_rlm_layers():
                      f'{r.pair_dir_cosine_mean:.2f} & {r.pair_norm_retention_mean:.2f} & {r.massmean_dir_cosine_mean:.2f} & '
                      f'{r.repe_val_ev_mean:.3f} & {r.repe_val_l0_mean:.0f} \\\\\n')
         rows += '\\midrule\n' if L != 11 else ''
-    head = ('L & Orig. & SAE & Frozen log. gap & Noise & Frozen m.-m. & Re-trained gap & Held-out T5/T6 & Neutral re-tr. & '
+    head = ('L & Orig. & SAE & Frozen log. gap & Noise & Frozen m.-m. & Re-fitted gap & Held-out T5/T6 & Neutral re-fit. & '
             '$\\cos(\\Delta,\\hat\\Delta)$ & $\\|\\hat\\Delta\\|/\\|\\Delta\\|$ & m.-m. cos & EV & L0 \\\\\n\\midrule\n')
     write_table('t_rlm_layers', head + rows,
                 'RLM-RP: RepE-LM persona preservation by layer for the 99 base SAEs at layers 1--11 (VALIDATION; final '
@@ -498,11 +498,11 @@ def table_rlm_finetune():
                      f'{d("kl - method_a", "frozen_logistic_gap")} & {d("kl - method_a", "refit_logistic_gap")} & '
                      f'{short[v["RP_KL_frozen"]["class"]]} / {short[v["RP_KL_refit"]["class"]]} & {l0s} \\\\\n')
         rows += '\\midrule\n' if L != 9 else ''
-    head = ('L & SAE & A$-$base frozen & A$-$base re-trained & A class (fr./re.) & KL$-$A frozen & KL$-$A re-trained & '
+    head = ('L & SAE & A$-$base frozen & A$-$base re-fitted & A class (fr./re.) & KL$-$A frozen & KL$-$A re-fitted & '
             'KL class (fr./re.) & KL RepE L0 $\\Delta$\\% \\\\\n\\midrule\n')
     write_table('t_rlm_finetune', head + rows,
                 'RLM-RP: effect of fine-tuning on RepE-LM persona gaps (VALIDATION; change in AUROC gap, $\\downarrow$ is '
-                'better; mean [95\\% $t$-interval] over 3 seeds) and pre-registered classes for the frozen and re-trained '
+                'better; mean [95\\% $t$-interval] over 3 seeds) and pre-registered classes for the frozen and re-fitted '
                 'reader separately. ``not cred.\'\': an IMP-L OWT guard failed. $^\\ast$: RepE-LM L0 outside $\\pm$5\\% of '
                 'base on some seed (reported, not a guard). $^\\ddagger$ layer 6: no IMP-L-format guards exist, so classes '
                 'there are not guard-checked.', 'tab:rlm_finetune', ['rlm_comp', 'rlm_crit'], 'llccccccc')
@@ -750,7 +750,7 @@ def table_e2():
     write_table('t_e2', head + rows,
                 'E2: our headline conclusions tested on the public \\texttt{gpt2-small-res-jb} SAEs (ReLU, 24,576 '
                 'latents, 300M tokens; VALIDATION). H1: frozen loss mostly probe fragility (noise gap $\\geq 0.5\\times$ '
-                'SAE gap); H2: re-trained loss real (CI low $>0$, BH); H3: SAE does not beat PCA (SAE gap $\\geq$ PCA '
+                'SAE gap); H2: re-fitted loss real (CI low $>0$, BH); H3: SAE does not beat PCA (SAE gap $\\geq$ PCA '
                 'gap $-0.02$); H4: reconstruction carries only part of the persona effect (CI high $<0.80$, above '
                 'controls). $^\\dagger$ labelled extension layers.', 'tab:e2', ['e2_hyp'], 'lllll')
 

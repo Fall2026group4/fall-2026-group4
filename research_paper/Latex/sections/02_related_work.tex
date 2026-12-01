@@ -1,0 +1,72 @@
+\section{Related work}\label{sec:related}
+
+\paragraph{Superposition and sparse dictionaries} Mechanistic interpretability tries to explain a network's behaviour in
+terms of the features and circuits it computes \citep{olah2020zoom,elhage2021framework}. A central obstacle is that
+individual neurons are often polysemantic. \citet{elhage2022toy} showed in toy models that networks can superpose
+sparse features, packing more of them into an activation space than it has dimensions, which motivates recovering
+features with an overcomplete dictionary rather than by inspecting neurons. Sparse coding has a long history in
+neuroscience \citep{olshausen1996emergence}, and applied to transformer activations it yields many latents that humans
+judge to be interpretable \citep{bricken2023monosemanticity,cunningham2023sparse,templeton2024scaling}.
+
+\paragraph{SAE architectures and training} The first language-model SAEs used a ReLU encoder with an L1 penalty, which
+shrinks active latents and couples sparsity to magnitude. TopK SAEs fix the number of active latents per input
+\citep{gao2024scaling}, an idea that goes back to $k$-sparse autoencoders \citep{makhzani2013ksparse}, and BatchTopK
+applies the constraint over a batch so that the per-input count can vary \citep{bussmann2024batchtopk}. JumpReLU SAEs
+learn a threshold per latent and train it with straight-through estimators of an L0 penalty
+\citep{rajamanoharan2024jumping}. \citet{gao2024scaling} also studied how reconstruction scales with width and data.
+Public suites exist for GPT-2 Small \citep{bloom2024gpt2,saelens2024} and for every layer of Gemma 2
+\citep{gemmascope2024}; we use them as external references and as the subject of the Gemma experiments, not as objects
+of improvement.
+
+\paragraph{Reconstruction and behavioural faithfulness} Because reconstruction error and L0 are unsupervised proxies,
+several groups have asked what they miss. \citet{gao2024scaling} recommend reporting the increase in model loss when the
+reconstruction is spliced into the forward pass, which we adopt as our behavioural measure. \citet{engels2024darkmatter}
+find that a large part of the SAE error is linearly predictable from the input, so the error is structured rather than
+noise-like; our norm-matched random-error control tests a behavioural consequence of that structure. SAEBench
+\citep{karvonen2025saebench} evaluates SAEs on a broad set of downstream metrics and finds that improvements in
+reconstruction and sparsity often fail to carry over to its practical tasks, and \citet{makelov2024principled} compare
+SAEs against supervised dictionaries on a known task. Several studies question practical usefulness: SAEs are not
+competitive with simple representation baselines for concept detection and steering \citep{wu2025axbench}, do not
+consistently improve probing under distribution shift \citep{kantamneni2025useful}, and are matched by baselines with
+random feature directions on several downstream evaluations \citep{korznikov2026random}. Our study is narrower than
+these benchmarks, with two models and a small set of tasks, but it separates four faithfulness properties, pairs each
+with an explicit control and labels every result by its evidential status.
+
+\paragraph{Training for downstream faithfulness} \citet{braun2024e2e} train SAEs end-to-end with a KL objective on the
+model's output distribution and report a Pareto improvement over standard SAEs: more of the network's performance is
+explained with fewer total and fewer simultaneously active latents. \citet{karvonen2025kl} show that a short KL plus
+reconstruction fine-tune of a conventionally trained SAE achieves comparable reductions of the spliced loss gap. Our
+behaviour-targeted fine-tune follows the second recipe. Its role here is to measure what such an objective does to the
+other three properties when sparsity is held fixed.
+
+\paragraph{Probing, truth and honesty} Linear probes measure what can be decoded from an intermediate representation
+\citep{alain2016probes}, but probe accuracy alone is an ambiguous measure of what a representation encodes, because a
+flexible probe can learn the task itself \citep{hewitt2019control,belinkov2021probing}. Truth has been studied as a
+probing target in several forms: as an unsupervised consistency direction \citep{burns2022discovering}, as a supervised
+classifier on hidden states \citep{azaria2023internal}, as a direction that can be used to steer generation
+\citep{li2023inference}, and as emergent linear structure in true/false statement datasets \citep{marks2023geometry},
+which we use. Representation engineering \citep{zou2023representation} introduced the honest/dishonest persona
+contrasts from which our instruction task is derived. Our separation of frozen from re-fitted readers, with noise and
+PCA references, addresses one specific ambiguity: whether a reconstruction has lost information or has merely moved
+away from where the original reader was fitted.
+
+\paragraph{Activation patching and causal analysis} Causal mediation analysis \citep{vig2020causal} and activation
+patching \citep{meng2022locating,wang2022interpretability} locate where a model carries information by intervening on
+its activations. \citet{zhang2023patching} and \citet{heimersheim2024patching} show that conclusions depend on metrics
+and corruption methods and discuss how patching results should be interpreted. Attribution patching approximates these
+interventions at scale \citep{syed2023attribution}, and sparse feature circuits use SAE latents as the nodes of a
+causal graph \citep{marks2025sparse}. \citet{chaudhary2024evaluating} ask whether public GPT-2 SAEs isolate the features
+that mediate factual knowledge. Our site sweep follows the patching paradigm, and our decomposition asks a question
+that precedes SAE-based circuit work: how much of a located effect the reconstruction itself retains.
+
+\paragraph{PCA and random baselines} PCA is the natural linear baseline for a learned dictionary, and random-decoder
+SAEs are a sanity baseline for learned directions \citep{korznikov2026random}. A comparison with PCA, however, depends
+on what it holds equal. Matching reconstruction error asks whether the SAE's error is unusually costly; matching the
+number of active dimensions asks whether sparse, input-dependent selection preserves more than one fixed subspace of
+the same size. We report both, together with a third constraint matched to the SAE's activity on task prompts.
+
+\paragraph{How this work differs} Previous evaluations typically report one or two of the four properties, use one
+reader, or compare architectures at sparsity matched on the training distribution. We measure all four properties on
+the same SAEs, distinguish frozen from re-fitted readers, report PCA under three constraints, decompose causal effects
+into reconstructed, error and interaction terms, test whether improvements at one property transfer to the others, and
+confirm the main improvement claims once on held-out data under frozen protocols.

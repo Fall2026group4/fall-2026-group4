@@ -1,0 +1,52 @@
+% Table J.32 of the recovered 45-page manuscript; hand-written evidence-status and provenance table (no numbers; labels from docs/results_registry.md and result READMEs)
+% Set as a longtable with wrapped columns (2026-11-29) so that it prints at full size; cell text unchanged.
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash\ttfamily}p{0.27\textwidth}}
+\caption{Evidence status and provenance of every experiment used in this paper. Paths are relative to
+\texttt{results/} in the repository. Other final-phase experiments in the repository are outside this paper's scope and
+are not used. Historical results that are superseded (original length-confounded RepE probes, early steering, the
+circular truth-aware objective) are kept in the repository but are not used as evidence.}\label{tab:evidence}\\
+\toprule
+Experiment & Level & Evidence label & \normalfont Result folder \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\emph{Table~\ref{tab:evidence} continued}}\\
+\toprule
+Experiment & Level & Evidence label & \normalfont Result folder \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+OWT reconstruction, 108 SAEs & reconstruction & \evlabel{test} & openwebtext/\allowbreak{}reconstruction\_\allowbreak{}evaluation/\allowbreak{}uninterrupted\_\allowbreak{}protocol/\allowbreak{} \\
+Phase-0 splicing & behaviour & \evlabel{validation} & openwebtext/\allowbreak{}spliced\_\allowbreak{}evaluation/\allowbreak{} \\
+M0 within-layer reanalysis & behaviour, information & \evlabel{validation} & shared/\allowbreak{}m0\_\allowbreak{}within\_\allowbreak{}layer\_\allowbreak{}reanalysis/\allowbreak{} \\
+M1 RepE-LM construction gates & task validity & \evlabel{validation} (train gates) & repe/\allowbreak{}repe\_\allowbreak{}lm\_\allowbreak{}gates/\allowbreak{} \\
+M2 four-level information & information & \evlabel{validation} & shared/\allowbreak{}m2\_\allowbreak{}four\_\allowbreak{}level\_\allowbreak{}faithfulness/\allowbreak{} \\
+RLM-RP persona preservation & information & \evlabel{validation} & repe/\allowbreak{}repe\_\allowbreak{}lm\_\allowbreak{}representation\_\allowbreak{}preservation/\allowbreak{} \\
+PCA-CM capacity-matched PCA & information & \evlabel{validation} & shared/\allowbreak{}pca\_\allowbreak{}capacity\_\allowbreak{}matched/\allowbreak{} \\
+M3 causal site sweep & causal (original model) & \evlabel{validation} & repe/\allowbreak{}causal\_\allowbreak{}site\_\allowbreak{}sweep/\allowbreak{} \\
+M4 causal decomposition & causal & \evlabel{validation} & repe/\allowbreak{}sae\_\allowbreak{}patch\_\allowbreak{}decomposition/\allowbreak{} \\
+R5 low-rank causal reference & causal & \evlabel{validation} (descriptive) & repe/\allowbreak{}r5\_\allowbreak{}causal\_\allowbreak{}subspace\_\allowbreak{}skyline/\allowbreak{} \\
+Method A, IMP-L, output-KL & all levels & \evlabel{validation} & \texttt{geometry\_\allowbreak{}of\_\allowbreak{}truth/\allowbreak{}\{method\_\allowbreak{}a,e2e\_\allowbreak{}inspired\}\_\allowbreak{}layer6/\allowbreak{}}, geometry\_\allowbreak{}of\_\allowbreak{}truth/\allowbreak{}multilayer\_\allowbreak{}finetune/\allowbreak{} \\
+E3 causal preservation after fine-tuning & causal & \evlabel{validation} & repe/\allowbreak{}e3\_\allowbreak{}finetuned\_\allowbreak{}causal\_\allowbreak{}preservation/\allowbreak{} \\
+R2 data-scaled SAEs & all levels & \evlabel{validation}; OWT/GoT \evlabel{confirmed test} & openwebtext/\allowbreak{}r2\_\allowbreak{}scaled\_\allowbreak{}saes/\allowbreak{} \\
+R4 KL fine-tune at fixed L0 & all levels & \evlabel{validation}; OWT/GoT \evlabel{confirmed test} & openwebtext/\allowbreak{}r4\_\allowbreak{}kl\_\allowbreak{}finetune/\allowbreak{} \\
+M5 confirmatory test pass & reconstruction, behaviour, information & \evlabel{confirmed test} & shared/\allowbreak{}m5\_\allowbreak{}confirmatory\_\allowbreak{}test/\allowbreak{} \\
+E2 public \texttt{gpt2-small-res-jb} & information, causal & \evlabel{validation} & shared/\allowbreak{}e2\_\allowbreak{}public\_\allowbreak{}sae\_\allowbreak{}reference/\allowbreak{} \\
+M6 Gemma Scope on The Pile & reconstruction, behaviour & \evlabel{validation} & gemma2\_\allowbreak{}pile/\allowbreak{}gemma\_\allowbreak{}scope\_\allowbreak{}splicing/\allowbreak{} \\
+RepE-LM held-out test & information, causal & \evlabel{confirmed test} (pair cosine only) & repe/\allowbreak{}repe\_\allowbreak{}lm\_\allowbreak{}test\_\allowbreak{}evaluation/\allowbreak{} \\
+Sensitivity analyses & information, causal & \evlabel{validation} & shared/\allowbreak{}audit\_\allowbreak{}sensitivity/\allowbreak{} \\
+TSP truth-subspace fine-tune & information & \evlabel{validation} (confirmatory) & geometry\_\allowbreak{}of\_\allowbreak{}truth/\allowbreak{}truth\_\allowbreak{}subspace\_\allowbreak{}preservation/\allowbreak{}replication/\allowbreak{} \\
+TI-1 truth-subspace penalty across cells & information & \evlabel{validation} & geometry\_\allowbreak{}of\_\allowbreak{}truth/\allowbreak{}tsp\_\allowbreak{}generalisation/\allowbreak{} \\
+PCA-CM-T capacity-matched PCA on test & information & \evlabel{test} (rows previously exposed) & shared/\allowbreak{}pca\_\allowbreak{}capacity\_\allowbreak{}matched\_\allowbreak{}test\_\allowbreak{}protocol/\allowbreak{} \\
+XB cross-model splicing, 1{,}024 tokens & behaviour & \evlabel{validation} (GPT-2 arm not used) & cross\_\allowbreak{}model/\allowbreak{}xb\_\allowbreak{}matched\_\allowbreak{}splicing/\allowbreak{} \\
+XB amendment A4, 128 tokens & behaviour & \evlabel{validation} (sensitivity, descriptive) & cross\_\allowbreak{}model/\allowbreak{}xb\_\allowbreak{}matched\_\allowbreak{}splicing/\allowbreak{}a4\_\allowbreak{}ctx128/\allowbreak{} \\
+XT-G truth and persona preservation, both models & information & \evlabel{validation} & cross\_\allowbreak{}model/\allowbreak{}xtg\_\allowbreak{}truth\_\allowbreak{}preservation/\allowbreak{} \\
+E1 task-L0-matched TopK & information, causal (caveat) & \evlabel{validation} & shared/\allowbreak{}e1\_\allowbreak{}task\_\allowbreak{}l0\_\allowbreak{}matched\_\allowbreak{}topk/\allowbreak{} \\
+SIL mediated SAE-in-the-loop & causal & \evlabel{validation}; \evlabel{inconclusive} & repe/\allowbreak{}sae\_\allowbreak{}in\_\allowbreak{}the\_\allowbreak{}loop\_\allowbreak{}mediation/\allowbreak{} \\
+X0 token exposure within scaled runs & reconstruction, behaviour & \evlabel{validation} (descriptive) & openwebtext/\allowbreak{}r2\_\allowbreak{}scaled\_\allowbreak{}saes/\allowbreak{}scaling/\allowbreak{} \\
+R3 Gemma Scope width $\times$ L0, 36 SAEs & reconstruction, behaviour & \evlabel{validation} & gemma2\_\allowbreak{}pile/\allowbreak{}r3\_\allowbreak{}gemma\_\allowbreak{}scope\_\allowbreak{}ladder/\allowbreak{} \\
+\midrule
+XF fresh-city test (caveat to TSP only; run after the planned scope) & information & \evlabel{test} (fresh rows) & cross\_\allowbreak{}model/\allowbreak{}xf\_\allowbreak{}fresh\_\allowbreak{}cities\_\allowbreak{}test/\allowbreak{} \\
+\end{longtable}
+}

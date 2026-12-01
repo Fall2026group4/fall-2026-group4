@@ -1,62 +1,95 @@
 \section{Introduction}\label{sec:intro}
 
-Sparse autoencoders decompose a model's dense activations into a larger set of sparsely active latents, many of which
-appear human-interpretable \citep{bricken2023monosemanticity,cunningham2023sparse}. They have become a standard tool of
+A sparse autoencoder (SAE) rewrites a language model's dense internal activation as a sparse combination of learned
+directions, many of which appear to correspond to human-interpretable concepts
+\citep{bricken2023monosemanticity,cunningham2023sparse}. The approach descends from sparse coding
+\citep{olshausen1996emergence} and is motivated by the observation that a network can encode more features than its
+activation space has dimensions, by superposing them \citep{elhage2022toy}. SAEs have become a standard instrument of
 mechanistic interpretability, with architectures that trade reconstruction against sparsity in different ways
-\citep{gao2024scaling,rajamanoharan2024jumping} and public suites for GPT-2 Small \citep{bloom2024gpt2} and Gemma 2
-\citep{gemmascope2024}. Claims made through an SAE, for example that a model represents truth with certain latents,
-rest on an assumption that is rarely tested directly: that the SAE is a \emph{faithful} replacement for the activation
-it reconstructs.
+\citep{gao2024scaling,rajamanoharan2024jumping,bussmann2024batchtopk}, public suites for GPT-2 Small
+\citep{bloom2024gpt2} and Gemma 2 \citep{gemmascope2024}, and applications that range from labelling features
+\citep{paulo2024automatic} to building causal circuits out of SAE latents \citep{marks2025sparse}.
 
-SAEs are usually trained and compared on reconstruction error and sparsity. These quantities average closeness over
-all directions and inputs, so they are dominated by high-variance directions shared by most inputs, whereas the
-differences a task depends on can lie in small, low-variance directions. An SAE can therefore reconstruct activations
-well on average while discarding or distorting what the model actually uses.
+Every such application relies on an assumption that is seldom tested directly: that the SAE is a \emph{faithful}
+substitute for the activation it reconstructs. If a claim about what a model represents is made through SAE latents,
+the claim is only as good as the agreement between the SAE and the model. SAEs, however, are trained and usually
+compared on two quantities, reconstruction error and sparsity. Both average over all directions of the activation space
+and over all inputs. They are therefore dominated by high-variance directions that most inputs share, whereas the
+distinctions a model relies on for a particular task, such as the difference between a true and a false statement or
+between an honest and a dishonest instruction, can lie in small, low-variance directions. An SAE can reconstruct
+activations well on average while discarding or distorting exactly those distinctions. Recent benchmarks support this
+concern from the outside: reconstruction and sparsity proxies do not reliably predict downstream usefulness
+\citep{karvonen2025saebench}, simple baselines can match SAE features for detection and steering
+\citep{wu2025axbench,kantamneni2025useful}, and SAEs are not always distinguishable from random baselines
+\citep{korznikov2026random}. What is missing is a controlled account of \emph{which kinds} of faithfulness
+reconstruction quality does and does not guarantee.
 
-We ask \emph{to what extent SAEs preserve the information and behaviour of language models beyond reconstructing
-activations well}, and answer it by measuring four levels of faithfulness separately (Figure~\ref{fig:framework}):
-\emph{reconstruction} (is the reconstruction close to the activation?), \emph{information} (can task labels still be
-recovered from it?), \emph{behaviour} (does the model behave the same when it is spliced in?) and \emph{causal
-preservation} (does it carry a specific effect the model is known to use?). None of these levels implies the others,
-and each result in this paper is attributed to exactly one of them.
+\paragraph{Problem statement} We ask whether accurately reconstructing a language model's internal activations
+necessarily preserves the information, behaviour and causal mechanisms that the model uses. To make the question
+answerable we separate faithfulness into four properties, each with its own measurement and controls
+(Fig.~\ref{fig:framework}): \emph{reconstruction} (is the reconstruction close to the activation?), \emph{information
+preservation} (can task labels still be recovered from it, and by which reader?), \emph{behavioural preservation} (does
+the model behave the same when the reconstruction is spliced into its forward pass?) and \emph{causal preservation}
+(does the reconstruction carry an effect that the model is known to use?). None of these properties implies the
+others, and every result in this paper is attributed to exactly one of them.
 
-We study GPT-2 Small \citep{radford2019gpt2}, where we can train our own SAEs at every layer with several seeds,
-locate causal effects and run pre-registered improvement experiments, and Gemma-2-2B \citep{gemmateam2024gemma2}, where
-public Gemma Scope SAEs let us test whether the behavioural finding holds for a different model and an independently
-trained SAE family. Because the two settings differ in model, SAE family, width, sparsity, hook point, data and context
-length, Gemma is used to test the direction of an effect, not to rank the models.
+\paragraph{Research questions} The study addresses four questions. \textbf{RQ1}: Within and across layers, does
+reconstruction error predict behavioural damage and information loss? \textbf{RQ2}: How much task information survives
+reconstruction, and how much does the answer depend on the reader and on the reference against which the SAE is
+compared? \textbf{RQ3}: How much of a causal effect that the model is known to use is carried by the reconstruction,
+and does this vary across intervention sites? \textbf{RQ4}: Do better-trained SAEs, with more data, greater width or
+behaviour- and truth-targeted objectives, improve all four properties or only some of them?
 
-The study is an evaluation rather than a new SAE method, and it yields four findings:
+\paragraph{Objectives and design} We study GPT-2 Small \citep{radford2019gpt2}, where we can train our own SAEs at
+every layer with several seeds, locate causal effects in the original model and run pre-registered improvement
+experiments, and Gemma-2-2B \citep{gemmateam2024gemma2}, where public Gemma Scope SAEs let us test whether the
+behavioural and information findings hold for a larger model and an independently trained SAE family. Because the two
+settings differ in model, SAE family, width, sparsity, hook point, data and context length, Gemma is used to test the
+direction of an effect, not to rank the models. Every comparison is paired with a control that separates SAE-specific
+loss from generic perturbation: norm-matched isotropic noise, norm-matched random errors, principal component analysis
+(PCA) under three matching constraints, matched random latent sets and frozen-random-decoder SAEs. Comparisons were
+pre-registered, and the strongest claims were confirmed once on held-out data.
+
+\paragraph{Contributions} The paper makes four contributions, which correspond to its four findings.
 \begin{enumerate}
-  \item Reconstruction quality is useful but does not by itself establish information faithfulness: within a layer,
-        reconstruction error predicts behavioural damage but does not robustly predict truth-information loss
-        (Sections~\ref{sec:recon}--\ref{sec:behaviour}).
-  \item Conclusions about information depend on the measurement: frozen readers exaggerate the loss, re-trained readers
-        show a smaller but real loss, and SAE-versus-PCA verdicts depend on the comparison constraint
-        (Section~\ref{sec:info}).
-  \item SAE reconstructions preserve a located causal effect well at an early site but substantially less at later
-        sites (Section~\ref{sec:causal}).
-  \item Better training improves reconstruction and behavioural faithfulness on held-out data but yields no confirmed
-        gain in truth information, and behaviour-targeted training is a trade-off (Section~\ref{sec:improve}).
+\item It shows that reconstruction error is a robust within-layer predictor of behavioural damage but not of
+truth-information loss, and that SAE errors are more harmful to next-token prediction than random errors of the same
+norm in most GPT-2 Small SAEs and in every one of 36 Gemma Scope SAEs tested in Gemma-2-2B (Section~\ref{sec:f1}).
+\item It shows that information-preservation estimates depend on reader adaptation and on the capacity constraint of the
+baseline: frozen probes exaggerate the loss, re-fitted probes reveal a smaller but real loss, and whether an SAE
+preserves more than PCA depends on whether reconstruction error or the number of active dimensions is equalised
+(Section~\ref{sec:f2}).
+\item It decomposes a located persona-instruction effect into reconstructed, error and interaction parts and shows that
+the reconstruction preserves most of the effect at an early site but substantially less at later sites
+(Section~\ref{sec:f3}).
+\item It shows that data and width scaling improve reconstruction and behaviour on held-out data without a detectable
+improvement in truth information, and that targeted objectives improve what they optimise and little else
+(Section~\ref{sec:f4}).
 \end{enumerate}
-The behavioural finding is supported in Gemma-2-2B and the main GPT-2 conclusions hold for a public SAE family
-(Section~\ref{sec:general}).
 
 \begin{figure}[t]
 \centering
-\small
-\setlength{\fboxsep}{6pt}
-\begin{tabular}{@{}c@{\hspace{0.3em}}c@{\hspace{0.3em}}c@{\hspace{0.3em}}c@{\hspace{0.3em}}c@{\hspace{0.3em}}c@{\hspace{0.3em}}c@{}}
-\fbox{\parbox[c][6.8em][c]{0.19\linewidth}{\centering{\footnotesize Level 1}\\\textbf{Reconstruction}\\[0.3em]Is $\hat{x}$ close to $x$?\\[0.2em]\footnotesize EV, NMSE, L0}}
-& $\rightarrow$ &
-\fbox{\parbox[c][6.8em][c]{0.19\linewidth}{\centering{\footnotesize Level 2}\\\textbf{Information}\\[0.3em]Can task labels be read from $\hat{x}$?\\[0.2em]\footnotesize frozen and re-trained readers}}
-& $\rightarrow$ &
-\fbox{\parbox[c][6.8em][c]{0.19\linewidth}{\centering{\footnotesize Level 3}\\\textbf{Behaviour}\\[0.3em]Does the model behave the same with $\hat{x}$ spliced in?\\[0.2em]\footnotesize $\Delta$CE, KL}}
-& $\rightarrow$ &
-\fbox{\parbox[c][6.8em][c]{0.19\linewidth}{\centering{\footnotesize Level 4}\\\textbf{Causal}\\[0.3em]Does $\hat{x}$ carry an effect the model uses?\\[0.2em]\footnotesize activation patching}}
-\end{tabular}
-\caption{The four levels of faithfulness evaluated in this study. Each level has its own metrics, controls and
-evidence label. GPT-2 Small is evaluated at all four levels; Gemma-2-2B at the reconstruction and behavioural levels
-only.}
+\includegraphics[width=\textwidth]{fig_framework.pdf}
+\caption{Evaluation framework. Input tokens pass through a frozen language model to the activation $\mathbf{x}$ at
+layer~$\ell$. The SAE encodes $\mathbf{x}$ into sparse latents $\mathbf{z}$ and decodes a reconstruction
+$\hat{\mathbf{x}}$; ReLU, TopK and JumpReLU SAEs differ only in the sparsity function $f$ and the training penalty
+(Section~\ref{sec:bg-sae}). In the
+original pathway $\mathbf{x}$ continues through the frozen layers $\ell,\dots,L$ to the output $p$; in the
+reconstructed pathway $\hat{\mathbf{x}}$ is spliced in at layer~$\ell$ and produces $\hat{p}$. The two pathways are
+compared on four properties, each with its own metric. Bold symbols denote vectors; the symbols are defined
+in Section~\ref{sec:background}. GPT-2 Small uses in-house SAEs at the input of each block, Gemma-2-2B public Gemma
+Scope JumpReLU SAEs at the output of each layer; the beginning-of-sequence position is never replaced.}
 \label{fig:framework}
 \end{figure}
+
+The study is an evaluation rather than a new SAE architecture. Its novelty lies in three elements that, taken
+together, change how SAE quality should be assessed. The first is the four-property protocol itself: reconstruction,
+information, behaviour and causal preservation are measured on the same SAEs, each against a matched control and with
+an explicit evidence label, so that a gain at one property can be checked at the other three rather than assumed. The
+second is the evidence that SAE reconstruction errors are structured rather than noise-like: in most GPT-2 SAEs and in
+every Gemma SAE tested they damage next-token prediction more than random errors of equal norm, a gap that survives
+large reductions of the error, and they are concentrated along the directions that carry the task label. A
+reconstruction metric cannot reveal either property, because it measures only the size of the error. The third is the
+evidence that information preservation is reader-dependent: frozen and re-fitted readers, and PCA references matched on
+error or on active dimensions, lead to different verdicts about the same SAE. We recommend the protocol, with its
+controls, for future SAE evaluations (Section~\ref{sec:discussion}).

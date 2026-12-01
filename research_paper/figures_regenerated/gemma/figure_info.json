@@ -1,0 +1,22 @@
+{
+  "script": "scripts/gemma/04_pile_gemma_scope_figures.py",
+  "inputs_sha256_lf_normalised": {
+    "results/gemma2_pile/gemma_scope_splicing/summary_by_layer.csv": "72a48baedef3eef8974deef2e3774877bd2d744b8be46216334f01f189c32fb1",
+    "results/gemma2_pile/gemma_scope_splicing/summary_by_layer_source.csv": "07085e961afee720984170f5dbb2374cdcbcdc2f53e9f3743aacd49de25b8c36",
+    "results/gemma2_pile/gemma_scope_splicing/h_g1.csv": "96af8acbdb240cf0619ec26b9e6d4227d94460e5fb3c5446743deeaf15491b1c",
+    "results/gemma2_pile/gemma_scope_splicing/controls.csv": "a1ee86051f4d1c735939ca65d7c27abf6fd1526a7544a87e16cb982600b13d65",
+    "results/gemma2_pile/gemma_scope_splicing/gates.json": "06bc9bd85f87f14ad6dfab017e0d7e382261040a8423e8cca361b67c48c0e466",
+    "results/gemma2_pile/gemma_scope_splicing/per_doc_metrics.csv": "e39d28265431d14642ce0b31ef16ee70e193e38b2071cc8ab31bb5fb247bd704"
+  },
+  "inputs_verified_against": "results/gemma2_pile/gemma_scope_splicing/run_info.json output_sha256",
+  "run_code_commit": "13eaecabcf09ae4ee23f3fd169aa46d792261ca2",
+  "matplotlib": "3.11.2",
+  "numpy": "2.5.4",
+  "pandas": "3.1.0",
+  "figures_sha256": {
+    "fig1_reconstruction_by_layer.pdf": "0855176cd57aa5d3868386915725ced411e3f3e6daee3e3364f7bf5ede0ee25c",
+    "fig2_splicing_by_layer.pdf": "58cdda83bfa1bcbabc2e8d504d6c8ae8655542b7fdb849a61fcbf3af5113e2d3",
+    "fig3_h_g1_paired_difference.pdf": "959bbd024f0410c28d999235cc0b9339971a25b5455be478684c94a04f6fa451",
+    "fig4_source_variation.pdf": "05d7f425a7c309f48bbc4cc2829cf500b7f5e7c1d0d56a03b5c68f27f803ac85"
+  }
+}

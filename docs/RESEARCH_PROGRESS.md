@@ -1804,3 +1804,75 @@ D numbers are deliberately not assigned here.
   deterministic, hash-checked rebuild, D57); `append_experiment` had erased `n/a` cells in two historical manifest rows (fixed, restored).
 * **Not changed:** no experiment run; no result, frozen script or criterion edited; no branch created; nothing pushed.
 
+
+## 67. Manuscript recovery and figure reproducibility (2026-11-28). Status: COMPLETED (documentation and code; no experiment run)
+The 45-page manuscript compiled on 2026-11-28 had no committed source. It was rebuilt on `paper/manuscript-recovery`
+from its recovered PDF (identical 26,318-word text, equations, 13 exact vector figures, all tables, 43 references;
+clean build without undefined references; tests 296 passed). The figure script named in Appendix J was lost and has
+been recreated as `scripts/shared/build_final_paper_figures.py`: it rebuilds all 13 figures from committed results;
+seven are pixel-identical to the originals, the four re-implemented ones (Figs. 1, 2, 6, 8) show the same data with a
+redrawn layout. Evidence label: not applicable (no new result). Details: `research_paper/RECOVERY_LEDGER.md`.
+Next: Neural Networks restructuring of the manuscript (approved 2026-11-28).
+
+## 68. Neural Networks restructuring (2026-11-28). Status: IN PROGRESS (stopped at the user's request)
+Done and pushed on `paper/manuscript-recovery`: the recovered manuscript, recreated figure script, formatting fixes
+("Appendix Appendix", bibliography capitalisation), `docs/REVIEW10_AUDIT.md`, `research_paper/AUTHOR_CHECKLIST.md`,
+`research_paper/HIGHLIGHTS_DRAFT.md`. Unfinished: `build_final_paper_figures.py --set journal` (simplified Fig. 1,
+2 x 2 Figs. 6 and 8, larger Fig. 2 type, "re-fitted" in figure legends, no embedded Gemma titles) is written and ran
+once in a scratch folder (exit 0) but its output has **not been visually checked or committed**; the manuscript text
+has not been restructured yet. Next steps: (1) run `python scripts/shared/build_final_paper_figures.py --set journal`
+and check every figure; (2) point `main.tex` at `research_paper/Latex_Fig_journal/`; (3) move Tables 3, 4, 6, 7 to the
+appendices; (4) use "re-fitted" throughout the prose; (5) rebuild, re-run the word/number checks against the recovered
+PDF (commit `017763f`), clean build and tests; (6) quality audit and remaining-submission checklist. Pending author
+decisions: title, highlights, declarations (see `research_paper/AUTHOR_CHECKLIST.md`). Abstract (248 words) and
+highlight limits are unverified against the current Elsevier guide (HTTP 403).
+
+## 69. Neural Networks restructuring, continued (2026-11-29). Status: IN PROGRESS (awaiting the user's review; not committed)
+Continues §68 on `paper/manuscript-recovery`. No experiment was run and no result changed. Evidence label: not
+applicable (no new result).
+* Journal figures generated (`research_paper/Latex_Fig_journal/`, see its README) and checked one by one. Fixed: Fig. 2
+  overflowed at the 1.2 type scale and is not redrawn (the recovered original is used); the Gemma figures printed at
+  3-4 pt and are redrawn for print (see the final-pass note below); the Fig. 5 legend covered two curves; the
+  Fig. 1 "Input tokens" label overflowed its box. Data, axes and marks unchanged.
+* `main.tex` points at the journal set. Tables 3 (reconstruction), 4 (Gemma H-G1), 6 (scaling test) and 7 (RepE-LM
+  test) moved to Appendices E, H and F. Section 5 tightened to the four findings: cross-model splicing details,
+  Method A, feature-patch, SAE-in-the-loop, architecture-at-matched-L0, cross-model information, truth-subspace and
+  Gemma width/sparsity details moved verbatim to Appendices C, D, F and H. "re-trained" -> "re-fitted" for the reader
+  (manuscript and generated tables).
+* Build: clean `latexmk` in an empty directory, exit 0, 46 pages, 0 errors, 0 undefined references or citations,
+  0 missing files, 0 overfull boxes, 43 references. Main article (body, declarations, references) pp. 1-26 (was 1-27),
+  appendices pp. 27-46. Every number in the f9fd2bc LaTeX source is still in the source.
+* Tests (`pytest src/tests`, Python 3.13 with the pinned TransformerLens 3.9.0): 292 passed, 3 skipped, 3 failed in
+  `test_compressed_outputs_preflight.py`, all Windows path-separator failures (two also fail on an untouched f9fd2bc
+  export); unrelated to the manuscript.
+* Next: user review of the PDF; then commit. Open: author items in
+  `research_paper/AUTHOR_CHECKLIST.md`; Elsevier limits (abstract length) unverified.
+* Final publication pass (2026-11-29): the two Gemma figures (Figs. 4, H.12) redrawn for print at text width with no
+  text below 7 pt, from the same hash-checked inputs (every printed value label identical to the recovered figures).
+  Appendix copies of moved text trimmed so no sentence appears twice. Clean build: 47 pages (main article pp. 1-26,
+  appendices pp. 27-47), 0 errors, 0 undefined references or citations, 0 missing files, 0 overfull boxes, 43 of 43
+  references. No number in the f9fd2bc source is missing.
+
+## 70. Manuscript publication-quality cleanup (2026-11-29). Status: DONE locally, awaiting the user's review (not committed)
+Follow-up to commit `189e981` on `paper/manuscript-recovery`; layout and wording only, no experiment run and no number
+changed. Evidence label: not applicable.
+* Figures (journal set): Fig. 2 schematic redrawn at text width (labels inside their boxes); Figs. 3, 5 and 7 redrawn at
+  text width with (a)/(b) labels, Fig. 5 legend moved below the panels, Fig. 7 now one figure. Plotted arrays identical to
+  the original figure functions (lines, heatmap, bar heights, error bars compared programmatically).
+* Text: "Behavioural" in the title and "tokenised" (British spelling throughout); generative-AI declaration no longer
+  claims commit metadata names the tool as a co-author (still an author-confirmation placeholder).
+* Tables: Tables 1 and 2 ragged-right wrapped columns; Table J.32 a full-size longtable; Tables F.17-F.18 on a landscape
+  page; appendix column gap 4 pt. Smallest table text now about 6.4 pt (was about 3-5 pt).
+* Bibliography: ragged right, URL breaks at / . - _ only, no space before a full stop after arXiv identifiers.
+* Appendix floats: relaxed float rules and a float barrier before each appendix; every appendix's tables and figures now
+  appear before the next appendix starts.
+* Build: 49 pages (main article pp. 1-26, appendices pp. 27-49), 0 errors, 0 undefined references or citations, 0 missing
+  figures, 0 overfull boxes, 43 of 43 references. Numbers: none removed from the source or the PDF text.
+
+## 71. Manuscript author information and declarations (2026-11-30). Status: DONE (instructor review copy)
+No experiment run, no scientific content changed. Author e-mails and corresponding author (Aditi Shukla) added; the
+declarations (provisional CRediT, competing interests, funding, data and checkpoint availability, acknowledgements,
+generative-AI use) filled from the information the authors supplied; no red placeholder remains. Outstanding approvals
+and submission steps are in `research_paper/AUTHOR_CHECKLIST.md`. Build: 49 pages (main article 26), 0 errors,
+0 undefined references or citations, 0 missing figures, 0 overfull boxes, 43/43 references; body text unchanged apart
+from the corresponding-author footnote and the declarations.

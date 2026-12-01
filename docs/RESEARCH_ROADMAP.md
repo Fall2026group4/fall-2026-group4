@@ -484,3 +484,21 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
 * DONE (user decision, D57): XF data stored as GeoNames ids with a deterministic, hash-checked rebuild (Option B).
 * NOT IN THE NARRATIVE: TI-2 and TI-4 (provenance-limited, D57).
 
+
+## 2026-11-28 (manuscript)
+* DONE: 45-page manuscript recovered and verified; figure script recreated; formatting fixes; Review #10 audit.
+* IN PROGRESS: Neural Networks restructuring (journal figure set written, unchecked; text not restructured). Next
+  steps in `docs/RESEARCH_PROGRESS.md` §68.
+* PENDING (authors): title, highlights, declarations, checkpoint archive (`research_paper/AUTHOR_CHECKLIST.md`);
+  Review #10 team actions (`docs/REVIEW10_AUDIT.md`); remove the old 39-page section files after PR #61 is merged or closed.
+
+## 2026-11-29 (manuscript)
+* DONE (uncommitted, awaiting review): journal figure set checked and fixed; `main.tex` on the journal set; Tables 3, 4,
+  6, 7 in the appendices; Section 5 tightened; "re-fitted" throughout; clean build (46 pages; main article 26). See
+  `docs/RESEARCH_PROGRESS.md` §69.
+* OPEN: verify Neural Networks abstract and highlight limits (Gemma figure redraw done in the final pass below).
+* PENDING (authors): unchanged from 2026-11-28.
+* DONE (2026-11-29, final pass, uncommitted): Gemma figures redrawn for print (7 pt); duplication check. Remaining open:
+  Neural Networks abstract and highlight limits; author items; merge of `origin/main` (changelog conflict) and PR #61.
+* DONE (2026-11-29, publication cleanup, uncommitted): Figs. 2, 3, 5, 7 redrawn; spelling; Tables 1, 2, J.32; landscape
+  F.17-F.18; bibliography formatting; appendix float placement; AI-declaration wording (`docs/RESEARCH_PROGRESS.md` §70).

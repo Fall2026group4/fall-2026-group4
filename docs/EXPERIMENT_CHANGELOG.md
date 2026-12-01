@@ -778,3 +778,62 @@ No result changed. The history scan found no other rewritten row (only `9446e56`
 | `research_paper/Latex/sections/09_discussion.tex` | Causal-evidence limitation: "pre-registered but not run" → ran on validation, specificity inconclusive | same reason (`results/repe/sae_in_the_loop_mediation/README.md`) |
 | `research_paper/Latex/sections/09_discussion.tex` | Evidence-status limitation: names the PCA-CM test confirmation as a test result; the rest stay validation | `results/shared/pca_capacity_matched_test_protocol/README.md` |
 | `research_paper/Latex/sections/09_discussion.tex` | Sparsity-matching limitation: the task-matched TopK experiment (E1) "drafted but not run" → ran at validation level; 1 of 4 architecture differences persists after BH, not robust | `results/shared/e1_task_l0_matched_topk/README.md` |
+
+## 2026-11-28: manuscript recovery and figure script recreated (user request; no experiment run)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/{main.tex, references.bib, sections/00–10_*.tex, tables/t_overview.tex, t_finalphase.tex, t_evidence_j32.tex}`, `research_paper/Latex/main.pdf` | added / rewritten | the 45-page manuscript (source lost) rebuilt word for word from its recovered PDF on `elsarticle`; see `research_paper/RECOVERY_LEDGER.md` |
+| `research_paper/recovery_reference/` | added | recovered original PDF and checksum list, kept unchanged as reference |
+| `research_paper/Latex_Fig/fig_{framework,methods,crossmodel,scaling}.pdf`, 7 replaced figures, Gemma `figures_vector/` | added / replaced | exact vector figures extracted from the recovered PDF |
+| `research_paper/HIGHLIGHTS_DRAFT.md` | added | new highlights draft for author approval |
+| `scripts/shared/build_final_paper_figures.py`, `research_paper/figures_regenerated/` | added | the script named in Appendix J was lost; recreated so every figure is rebuilt from committed results (refuses to overwrite) |
+| old 39-page `sections/03_reconstruction.tex` … `12_appendix.tex`, `tables/t_evidence.tex` | kept, no longer compiled | to be removed after PR #61 is merged or closed (user decision) |
+
+## 2026-11-28: Review #10 audit and author checklist (no experiment run)
+| File | Change | Reason |
+|---|---|---|
+| `docs/REVIEW10_AUDIT.md` | added | status of every remaining Review #10 requirement, with evidence from `origin/main` |
+| `research_paper/AUTHOR_CHECKLIST.md` | added | information the authors must supply (declarations, archive location, highlights, title, journal limits) |
+
+## 2026-11-28: journal figure set (work in progress; no experiment run)
+| File | Change | Reason |
+|---|---|---|
+| `scripts/shared/build_final_paper_figures.py` | added `--set journal` (legible paper layouts; default output `research_paper/Latex_Fig_journal/`) | Neural Networks restructuring; output not yet checked or committed (§68) |
+| `docs/RESEARCH_PROGRESS.md` §68, `docs/RESEARCH_ROADMAP.md`, `research_paper/RECOVERY_LEDGER.md` | status recorded | work stopped at the user's request |
+
+## 2026-11-29: Neural Networks restructuring, journal figures and Results (no experiment run; not yet committed)
+| File | Change | Reason |
+|---|---|---|
+| `scripts/shared/build_final_paper_figures.py` | journal set: Fig. 2 no longer redrawn (recovered original used); Gemma figures re-laid out with wrapped titles and tick labels; Fig. 5 legend pinned upper left; Fig. 1 "Input tokens" label on two lines | legibility check of the journal set (overlapping labels; 3-4 pt Gemma type) |
+| `scripts/shared/build_paper_artifacts.py` | table strings: "re-trained" -> "re-fitted" for the reader (figure labels unchanged so the recovered set stays identical) | one term for one reader |
+| `research_paper/Latex_Fig_journal/` | added: 11 journal figures + 4 Gemma figures, `README.md` | journal figure set |
+| `research_paper/Latex/main.tex` | `\graphicspath` -> `Latex_Fig_journal/` (and `gemma/`) | journal figure set |
+| `research_paper/Latex/sections/04_methodology.tex` | Fig. 2 by explicit path to the recovered `Latex_Fig/fig_methods.pdf` | see above |
+| `research_paper/Latex/sections/05_results.tex` | Tables 3, 4, 6, 7 moved to the appendices; supporting detail condensed (full text moved to the appendices); Figs. 6-8 may use float pages | ~25-page journal length |
+| `research_paper/Latex/sections/10_appendix.tex` | receives the four tables and the moved text verbatim; Fig. 4 / H.12 captions carry the former figure footers; provenance sentence updated | no number removed from the paper |
+| `research_paper/Latex/sections/00_abstract.tex`, `01_introduction.tex`, `02_related_work.tex`, `tables/t_e2.tex`, `t_impl_readers.tex`, `t_m2.tex`, `t_rlm_finetune.tex`, `t_rlm_layers.tex` | "re-trained" -> "re-fitted" (reader only); Fig. 1 caption matches the simplified figure | terminology |
+| `research_paper/Latex/main.pdf` | rebuilt (46 pages) | |
+| `docs/RESEARCH_PROGRESS.md` §69, `docs/RESEARCH_ROADMAP.md`, `research_paper/RECOVERY_LEDGER.md` | status recorded | |
+| `scripts/shared/build_final_paper_figures.py` (final pass) | journal set: Figs. 4 and H.12 redrawn for print at text width (no text below 7 pt) from the same verified Gemma inputs; the earlier re-layout workaround removed; only the two manuscript Gemma figures are written | publication-quality pass |
+| `research_paper/Latex/sections/05_results.tex`, `10_appendix.tex` (final pass) | Fig. 4 and H.12 captions name panels (a)-(d); appendix copies of moved text trimmed to the details the main text does not carry (no sentence repeated) | duplication check |
+
+## 2026-11-29: manuscript publication-quality cleanup (layout only; no experiment run, no number changed)
+| File | Change | Reason |
+|---|---|---|
+| `scripts/shared/build_final_paper_figures.py` | journal set: Fig. 2 schematic redrawn at text width; Figs. 3 and 5 redrawn at text width with (a)/(b) labels (Fig. 5 legend below the panels); Fig. 7 (former M3 and M4) redrawn as one figure `fig_causal`; same data as the original figure functions (checked programmatically) | legibility (>= ~7 pt), label overflow, legend covering curves |
+| `research_paper/Latex_Fig_journal/` | regenerated (`fig_causal` replaces `fig_m3_sites`/`fig_m4_preservation`), README updated | as above |
+| `research_paper/Latex/main.tex` | title "Behavioural"; `array`, `rotating`, `longtable`, `placeins`; ragged-right bibliography with URL breaks at / . - _ ; `\bibinfo` drops the stray space before a full stop; appendix-only float rules, 4 pt column gap, `\sidewaysinput` | spelling; bibliography formatting; appendix floats and wide tables |
+| `research_paper/Latex/sections/04_methodology.tex`, `05_results.tex` | Fig. 2 from the journal set (placement `[tbp]`); Fig. 7 as one figure | figures |
+| `research_paper/Latex/sections/09_declarations.tex` | generative-AI declaration no longer claims that commit metadata names the tool as a co-author (author-confirmation placeholder kept); CRediT note now reads "Repository commit history records changes to project files and does not determine authorship." | accuracy |
+| `research_paper/Latex/sections/10_appendix.tex` | "tokenised"; Tables F.17-F.18 on one landscape page; `\FloatBarrier` before each appendix; Fig. H.12 source moved up within Appendix H; provenance sentence (Fig. 2 now script-drawn) | floats near their appendix; readability |
+| `research_paper/Latex/tables/t_overview.tex`, `t_finalphase.tex` | ragged-right wrapped columns (Table 1 rows realigned; Table 2 without justification gaps) | layout |
+| `research_paper/Latex/tables/t_evidence_j32.tex` | longtable with wrapped columns at full size (was shrunk to ~44 %) ; cell text unchanged | readability |
+| `research_paper/Latex/main.pdf` | rebuilt (49 pages; main article 26) | |
+
+## 2026-11-30: manuscript author information and declarations for the instructor review (no experiment run)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/main.tex` | author e-mails (`\ead`) for all three authors; corresponding author Aditi Shukla; red placeholder removed | author information supplied by the authors |
+| `research_paper/Latex/sections/09_declarations.tex` | provisional repository-audited CRediT roles; competing interests; funding; checkpoint availability stated as not publicly archived (requests to the corresponding author); Acknowledgements added (capstone instructor); generative-AI declaration (extent of use differed between authors; tools are not authors); all red placeholders removed | finalisation for the 2026-12-01 instructor review |
+| `research_paper/AUTHOR_CHECKLIST.md` | rewritten: items filled on 2026-11-30 and still subject to author approval; outstanding submission requirements (checkpoint archive, highlights, title, journal limits, cover letter) | approvals tracked outside the paper |
+| `research_paper/Latex/main.pdf` | rebuilt (49 pages; main article 26) | |
