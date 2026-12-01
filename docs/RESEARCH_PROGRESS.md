@@ -1868,3 +1868,11 @@ changed. Evidence label: not applicable.
   appear before the next appendix starts.
 * Build: 49 pages (main article pp. 1-26, appendices pp. 27-49), 0 errors, 0 undefined references or citations, 0 missing
   figures, 0 overfull boxes, 43 of 43 references. Numbers: none removed from the source or the PDF text.
+
+## 71. Manuscript author information and declarations (2026-11-30). Status: DONE (instructor review copy)
+No experiment run, no scientific content changed. Author e-mails and corresponding author (Aditi Shukla) added; the
+declarations (provisional CRediT, competing interests, funding, data and checkpoint availability, acknowledgements,
+generative-AI use) filled from the information the authors supplied; no red placeholder remains. Outstanding approvals
+and submission steps are in `research_paper/AUTHOR_CHECKLIST.md`. Build: 49 pages (main article 26), 0 errors,
+0 undefined references or citations, 0 missing figures, 0 overfull boxes, 43/43 references; body text unchanged apart
+from the corresponding-author footnote and the declarations.

@@ -829,3 +829,11 @@ No result changed. The history scan found no other rewritten row (only `9446e56`
 | `research_paper/Latex/tables/t_overview.tex`, `t_finalphase.tex` | ragged-right wrapped columns (Table 1 rows realigned; Table 2 without justification gaps) | layout |
 | `research_paper/Latex/tables/t_evidence_j32.tex` | longtable with wrapped columns at full size (was shrunk to ~44 %) ; cell text unchanged | readability |
 | `research_paper/Latex/main.pdf` | rebuilt (49 pages; main article 26) | |
+
+## 2026-11-30: manuscript author information and declarations for the instructor review (no experiment run)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/main.tex` | author e-mails (`\ead`) for all three authors; corresponding author Aditi Shukla; red placeholder removed | author information supplied by the authors |
+| `research_paper/Latex/sections/09_declarations.tex` | provisional repository-audited CRediT roles; competing interests; funding; checkpoint availability stated as not publicly archived (requests to the corresponding author); Acknowledgements added (capstone instructor); generative-AI declaration (extent of use differed between authors; tools are not authors); all red placeholders removed | finalisation for the 2026-12-01 instructor review |
+| `research_paper/AUTHOR_CHECKLIST.md` | rewritten: items filled on 2026-11-30 and still subject to author approval; outstanding submission requirements (checkpoint archive, highlights, title, journal limits, cover letter) | approvals tracked outside the paper |
+| `research_paper/Latex/main.pdf` | rebuilt (49 pages; main article 26) | |
