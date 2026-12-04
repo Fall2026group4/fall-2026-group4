@@ -1,0 +1,77 @@
+\section{Behavioural Splicing and the Within-Layer Question}\label{sec:behaviour}
+
+\subsection{Splicing damage grows with depth}
+
+Splicing the reconstruction into GPT-2 at every non-BOS position (Phase~0; \evlabel{validation}, not pre-registered)
+raises next-token cross-entropy by 0.009--0.026 nats at layer 1 and by 0.213--0.358 nats at layer 11
+(Figure~\ref{fig:recon}b, Appendix Table~\ref{tab:splice}), while loss recovered relative to mean ablation stays at or
+above 0.93. An identity splice and two unmodified passes change nothing, which validates the hook. The model's
+preference for true over false GoT \texttt{cities} statements (0.82 originally) is unchanged within $\pm0.025$ through
+layer 8 and drops by 0.04--0.09 at layers 9--11.
+
+\subsection{SAE error versus isotropic random error}\label{sec:structured}
+
+Replacing the SAE error by a norm-matched isotropic random error (Eq.~\ref{eq:random}) gives a smaller cross-entropy
+increase in most runs: the damage ratio $\rho$ is 0.76--2.89 per run (median 1.64; 107 matched runs), and the seven runs
+below 1 are all at layers 1--3. The same holds for the data-scaled SAEs on held-out data: the TopK splice damage is still
+1.20 and 1.48 times that of norm-matched random error at layers 8 and 11 (\evlabel{test}, Table~\ref{tab:m5}). Scaling
+lowered the ratio at layers 8 and 11 in all three old-to-scaled comparisons on test and left it without clear change at
+layer 1, where the scaled BatchTopK ratio is 1.02 (\url{results/shared/m5_confirmatory_test/comparisons.csv}). In Gemma-2-2B every Gemma Scope SAE tested at 1{,}024 tokens shows the same direction
+(Section~\ref{sec:gemma}).
+
+\paragraph{What this does and does not show.} The reference is isotropic: it matches the norm of each token's error but
+not its direction or covariance. Activations and SAE errors are strongly anisotropic, and an isotropic perturbation
+spreads its energy across many directions to which the model is insensitive. A ratio above one therefore establishes
+only that the SAE error is not behaviourally equivalent to isotropic noise of the same size. It does not establish that
+the SAE error is more harmful than a random error with the error's own covariance or with the activation covariance,
+and it does not identify which directions are responsible. Two information-level references that address this were
+computed (a row-shuffled copy of the SAE's own errors and an error-covariance Gaussian; Section~\ref{sec:info-noise}),
+but no behavioural splice with a shuffled-error or covariance-matched control was run. Statements that the SAE error is
+``structured'' or ``aligned with the directions the model uses'' are therefore interpretations consistent with the
+isotropic comparison and with the input-predictability of SAE errors reported by \citet{engels2024darkmatter}; they are
+not established by this experiment. A behavioural covariance-matched control is proposed future work
+(Section~\ref{sec:future}).
+
+\subsection{Within a layer: what reconstruction error predicts}\label{sec:m0}
+
+Pooling SAEs across layers mixes the depth trend with differences between SAEs. On the valid tasks, for example, the
+pooled Spearman correlation between reconstruction error measured on truth statements and the frozen truth gap is 0.56
+across 72 SAEs at layers 4--11, but its mean within a layer is 0.27 (range $-0.23$ to 0.82); between OWT explained
+variance and splice $\Delta$CE the pooled correlation of $-0.97$ falls to a within-layer mean of $-0.79$
+(\url{results/shared/m0_within_layer_reanalysis/pooled_vs_within_corrections.csv}). The journal manuscript illustrated
+this pooling artefact with a correlation of 0.89 that falls to 0.05 within layer; that example comes from the
+length-confounded persona prompts and is historical, so it is not used here as evidence (Section~\ref{sec:prov-historical}).
+
+The pre-registered within-layer reanalysis (M0; \evlabel{validation}) regressed each outcome on reconstruction error with
+layer and architecture fixed effects and log L0, and tested it with a Freedman--Lane permutation within layer
+(Appendix Table~\ref{tab:m0}):
+\begin{itemize}
+  \item \textbf{Behaviour.} Lower OWT NMSE goes with less splice damage ($\beta=0.165$ per unit log NMSE, Holm-corrected
+        $p=0.0008$; per-layer Spearman $\rho$ 0.80--0.97 from layer 3 and 0.38--0.52 at layers 0--2), and the
+        association remains without architecture fixed effects ($\beta=0.20$, $p=0.0002$).
+  \item \textbf{Truth information.} For the frozen truth gap the formal test passes ($\beta=0.268$, Holm $p=0.044$), but
+        without architecture fixed effects the association disappears ($\beta=-0.005$, $p=0.89$), and the per-layer
+        Spearman $\rho$ is $-0.08$ to 0.40. Reconstruction error measured on the truth statements themselves does not
+        predict either outcome.
+\end{itemize}
+
+\paragraph{Why independence cannot be established.} At each layer the regression sees nine SAEs: three architectures with
+three seeds each. Architecture explains 99.8\,\% of the within-layer variation in log OWT NMSE; seeds of one architecture
+differ in NMSE by about 0.2\,\% of that variation. Reconstruction error and architecture are therefore almost perfectly
+confounded within a layer. With architecture fixed effects, $\beta$ is estimated from that sliver of seed variation;
+without them, any association between NMSE and an outcome is indistinguishable from an association between
+architecture and the outcome. Neither model can establish that reconstruction error predicts an outcome
+\emph{independently of architecture}, and neither can establish that it fails to. The correct reading is descriptive:
+within a layer, the architectures that reconstruct better also damage the model less, consistently across layers 3--11;
+the architecture that reconstructs better does not consistently lose less truth information. Whether this reflects
+reconstruction error itself or other properties of the architectures (for example, their different task-level sparsity,
+Section~\ref{sec:e1}) is not identifiable from these SAEs. The base SAEs also sit at one operating point per
+architecture (width 3{,}072, L0 128, under-trained), so the reanalysis says nothing about other operating points.
+
+\subsection{What this section establishes}
+
+Reconstruction and behaviour degrade together with depth, and within a layer the better-reconstructing architectures
+damage the model less. SAE errors damage the model more than isotropic errors of the same norm in most runs; whether
+they are more damaging than covariance-matched errors was not tested. Whether reconstruction error predicts
+truth-information loss within a layer is not identifiable. These are behavioural results; the information property is
+measured directly in the next section.

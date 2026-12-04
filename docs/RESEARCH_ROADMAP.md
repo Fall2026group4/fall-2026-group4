@@ -206,8 +206,8 @@ Activation splicing (Phase 0) is behavioural faithfulness, not steering. Keep it
 
 | ID | Deliverable | Current state |
 |---|---|---|
-| F1 | **Final report** (`reports/Latex_report/main.tex`) | Literature review exists. Introduction, Methods, Experiments/Results, Discussion and Conclusion are still `TODO`. A 7-page version with Methods/Results exists only on `origin/dhruv` (`f74d79a`) [BRANCH-ONLY] |
-| F2 | Methods and results drawn from `docs/RESEARCH_PROGRESS.md` and `docs/EXPERIMENT_RESULTS_SUMMARY.md`; figures from `results/*/figures/` (vector formats) | Not started |
+| F1 | **Final report** (`reports/Latex_report/main.tex`; due 2026-12-05) | **DRAFT COMPLETE — committed as efd131a, pushed to report/final-capstone-report, and submitted for independent team review in PR #65. Awaiting peer review, CI validation and merge into main.** Comprehensive record (103 pages after the presentation cleanup) built from the `66af595` manuscript LaTeX, the `ff83215` manuscript and committed results; claims ledger 334/334 pass; 44/44 citations verified online. Open: team confirmation of contribution statements; instructor confirmation of the R4 layer-8 percentage (17.4 % / 17.0 % committed vs 17.7 % suggested). See `docs/RESEARCH_PROGRESS.md` §72 |
+| F2 | Methods and results drawn from `docs/RESEARCH_PROGRESS.md` and `docs/EXPERIMENT_RESULTS_SUMMARY.md`; figures from `results/*/figures/` (vector formats) | DONE within F1 (vector figures copied or generated from committed results) |
 | F3 | Journal submission | Not started |
 | F4 | Final presentation slides (`presentation/`), poster, recorded video, 1-minute project video | Not started. The 2026-10-20 preliminary slides are not in this branch |
 | F5 | Tableau dashboard (proposal "Planned Tableau Visualization") | Not started; optional scope |
@@ -502,3 +502,17 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
   Neural Networks abstract and highlight limits; author items; merge of `origin/main` (changelog conflict) and PR #61.
 * DONE (2026-11-29, publication cleanup, uncommitted): Figs. 2, 3, 5, 7 redrawn; spelling; Tables 1, 2, J.32; landscape
   F.17-F.18; bibliography formatting; appendix float placement; AI-declaration wording (`docs/RESEARCH_PROGRESS.md` §70).
+
+## 2026-12-01 (final report)
+* DRAFT COMPLETE — committed as efd131a, pushed to report/final-capstone-report, and submitted for independent team
+  review in PR #65. Awaiting peer review, CI validation and merge into main. F1 final capstone report in
+  `reports/Latex_report/` (103 pages after the presentation cleanup; every experiment with its evidence label; claims
+  ledger and citation checks). See `docs/RESEARCH_PROGRESS.md` §72.
+* NEXT: independent team review of PR #65; CI validation; team confirmation of the individual contribution statements;
+  instructor confirmation of the R4 layer-8 figure (committed 17.4 % / 17.0 % vs suggested 17.7 %); merge into `main`
+  after approval; submission by 2026-12-05.
+* OPEN (journal manuscript, not touched by the report task): carry the report's corrections into `research_paper/`
+  if the authors agree (R5 caption, bootstrap floor, pooling example, necessity wording, label-alignment wording,
+  error-term AUROC range, S5 ranges, learning-rate schedule).
+* PROPOSED (not run): behavioural covariance-matched and shuffled-error controls; re-fit-under-noise reference;
+  higher-resolution bootstrap re-analysis of XB/A4 (post hoc); depth x position design; public checkpoint archive.

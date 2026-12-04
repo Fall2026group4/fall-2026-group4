@@ -1,0 +1,46 @@
+\section*{How to Read This Report}
+\addcontentsline{toc}{section}{How to Read This Report}
+
+\paragraph{Scope.} This is the complete record of the project. The journal manuscript reports four findings at their
+strongest evidential level; this report contains those findings and the full history behind them: exploratory work,
+corrected and superseded analyses, failed and inconclusive improvement attempts, cross-model extensions, and
+investigations that survive only as provenance. Every result is attributed to one of the four properties of
+Section~\ref{sec:levels} and carries one evidence label.
+
+\paragraph{Evidence labels.} The labels distinguish how a result was obtained, not how interesting it is.
+\begin{description}[leftmargin=1.2em,style=unboxed,itemsep=1pt]
+  \item[\evlabel{Confirmed test} (fresh rows).] A comparison fixed in a written pre-registration, first observed on
+        validation data, then evaluated once on held-out rows never read before: the RepE-LM held-out test (H1-TEST),
+        the fresh-cities test (XF), the Gemma rows of the steering-parity test (XC-3).
+  \item[\evlabel{Test} (rows previously exposed).] A single pre-registered held-out evaluation whose rows had been scored
+        earlier for a different quantity, so they could not select the compared methods but are not pristine: the
+        confirmatory OWT and truth pass (M5), capacity-matched PCA on test (PCA-CM-T), the GoT causal truth-direction
+        tests (C4, XC-2), the GPT-2 rows of XC-3.
+  \item[\evlabel{Validation}.] A pre-registered analysis on validation data, which were also used to compare and select
+        methods, so effect sizes may be optimistic. Pre-registration fixes the hypothesis, rule and script hash before the
+        run; it does not make a validation result a held-out result.
+  \item[\evlabel{Exploratory}.] Not pre-registered, diagnostic, or post hoc.
+  \item[\evlabel{Inconclusive}.] The pre-registered rule could not decide, typically because a control also passed or an
+        interval straddles the threshold.
+  \item[\evlabel{Provenance-only}.] Kept to document what was done; not evidence for any current claim: superseded
+        historical results (length-confounded persona prompts, early steering without an SAE in the forward pass),
+        invalid results (the circular truth-aware objective, an architecture summary over unmatched runs),
+        provenance-limited results whose checkpoints were lost (TI-2, TI-4), withdrawn and partial runs, and unmerged
+        branch-only work.
+\end{description}
+A non-significant result is reported as absence of evidence at the stated minimum detectable effect, never as evidence
+of equivalence. Pre-registered outcome classes such as ``preliminary improvement'', ``not creditable'' or ``regression''
+describe a comparison and do not change its evidence label.
+
+\paragraph{Readers and terminology.} A \emph{frozen} reader (probe) is fitted once on original activations and applied
+unchanged to reconstructions; a \emph{re-fitted} reader (``re-trained'' in older project documents) is fitted on
+reconstructions of the same training rows. ``Base'' or ``old'' SAEs are the 108 in-house SAEs of Section~\ref{sec:recon};
+``scaled'' or ``R2'' SAEs are those of Section~\ref{sec:scaling}. Experiment identifiers (M0--M6, R1--R5, E1--E3, XB,
+XT-G, XC-1--3, XF, TI-1--4, SIL, C4 and others) name result folders in the repository; Appendix~\ref{app:glossary}
+lists them all.
+
+\paragraph{Numbers and sources.} Every number comes from result files committed to the repository; no experiment was
+re-run for this report. Copied tables reproduce the journal manuscript's generated tables (content unchanged except one
+corrected caption range); generated tables and figures were built from committed results by
+\url{scripts/build_report_artifacts.py}. Prose numbers are listed in \url{verification/claims_ledger.csv} and checked by
+\url{scripts/check_report_numbers.py} (paths relative to \url{reports/Latex_report/}).

@@ -837,3 +837,19 @@ No result changed. The history scan found no other rewritten row (only `9446e56`
 | `research_paper/Latex/sections/09_declarations.tex` | provisional repository-audited CRediT roles; competing interests; funding; checkpoint availability stated as not publicly archived (requests to the corresponding author); Acknowledgements added (capstone instructor); generative-AI declaration (extent of use differed between authors; tools are not authors); all red placeholders removed | finalisation for the 2026-12-01 instructor review |
 | `research_paper/AUTHOR_CHECKLIST.md` | rewritten: items filled on 2026-11-30 and still subject to author approval; outstanding submission requirements (checkpoint archive, highlights, title, journal limits, cover letter) | approvals tracked outside the paper |
 | `research_paper/Latex/main.pdf` | rebuilt (49 pages; main article 26) | |
+
+## 2026-12-01: final capstone report (documentation only; no experiment run, no result or manuscript file changed)
+| File | Change | Reason |
+|---|---|---|
+| `reports/Latex_report/main.tex`, `sections/*.tex` | interim 5-page report replaced by the comprehensive final report (history preserved in Git) | deliverable F1; Instructor Review #11 and the 2026-12-01 review |
+| `reports/Latex_report/mybib.bib` | replaced by the 44-entry manuscript bibliography (superset of the old 22 entries); PMLR pages added to `paulo2024automatic` | verified citations |
+| `reports/Latex_report/tables/ms/*.tex` | 30 manuscript tables copied with a provenance header; `t_r5.tex` caption range corrected to 0.93--0.97 | reuse of verified tables; D.4/D.5 reconciliation |
+| `reports/Latex_report/tables/gen/*.tex`, `fig/gen/*.pdf`, `fig/gen/MANIFEST.csv` | generated from committed results by `scripts/build_report_artifacts.py` and `scripts/build_architecture_pdf.py` | experiments without manuscript figures or tables (XB context, XT-G, XC-1/2/3, M4-G, XF, C4, SIL, E1, TI-1/2/4, R3, dead latents, Gemma steering, Pile EDA, architecture) |
+| `reports/Latex_report/fig/ms/*.pdf` | 16 vector figures copied from `research_paper/` and `results/` | reuse |
+| `reports/Latex_report/scripts/{check_report_numbers,number_coverage,verify_citations}.py`, `verification/*` | claims ledger (334 rows) and checker; number coverage; citation checks | numerical and bibliographic verification |
+| `reports/Latex_report/README.md`, `fig/README.md`, `tables/ms/README.md` | build, layout and provenance | reproducibility |
+| `docs/RESEARCH_PROGRESS.md` §72, `docs/RESEARCH_ROADMAP.md` (F1, F2, 2026-12-01), this file | status recorded | documentation rule |
+| `reports/Latex_report/sections/*.tex`, `tables/ms/*.tex`, `scripts/build_report_artifacts.py`, `tables/gen/*.tex` | short optional captions for the lists of figures and tables (body captions unchanged) | presentation review |
+| `reports/Latex_report/tables/ms/t_rlm_finetune_split.tex` (new), `sections/A_appendix.tex` | 9-column RLM-RP table split into two tables with identical rows; IMP-L L0 table alone on a landscape page; Gemma appendix figure placement | readability; no value removed |
+| `reports/Latex_report/main.tex`, `sections/00_titlepage.tex`, `00_abstract.tex`, `00_reading_guide.tex`, `16_evidence.tex` | TOC number widths and caption line breaking; "Submission deadline"; pre-registration scope in the abstract; compact reading guide; Section 16 held-out evidence listed in full, XF and XC-3 rows added | presentation and scientific-wording review |
+

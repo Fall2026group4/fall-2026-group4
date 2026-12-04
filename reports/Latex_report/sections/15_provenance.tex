@@ -1,0 +1,174 @@
+\section{Inconclusive, Negative and Provenance-Only Investigations}\label{sec:provenance}
+
+The journal manuscript keeps only the strongest findings. This section records everything else: experiments that were
+inconclusive by their own rules, that failed, that were superseded or invalidated by a later correction, whose evidence
+was lost, or that were never merged. They are kept in the repository with their status labels
+(\url{docs/results_registry.md}) and are not evidence for any current claim except where stated.
+Table~\ref{tab:provenance} lists them with the reason for their status.
+
+\subsection{Early exploratory work (September--October)}\label{sec:prov-early}
+
+\begin{itemize}
+  \item \textbf{Phase 1, Feature 974} (\evlabel{exploratory}; Section~\ref{sec:evolution}): selectivity of one public-SAE
+        feature for ``Paris'' on ten sentences; not causal evidence.
+  \item \textbf{Legacy GoT pipeline at layer 10} (Simbarashe Simbanegavi; 3 October): last-token activations at layer 10,
+        a city-grouped 70/30 split and the public layer-10 SAE. The original logistic probe reached accuracy 0.769 and
+        AUROC 0.853; a probe re-fitted on SAE reconstructions reached 0.851. This was later recognised as a measure of
+        decodability, not faithfulness; the frozen original probe on the same reconstructions gives 0.639 (4 November).
+  \item \textbf{OWT $\times$ public SAEs} (Dhruv Rai; 4--25 October, branch \texttt{dhruv}): per-layer zero-ablation,
+        fidelity (fraction of variance unexplained, L0, cosine, loss recovered 96.3--99.9\,\% for the public ReLU SAEs and
+        96.7--99.5\,\% for a public TopK family), feature statistics, steering cost and a WikiText check, plus the first
+        continuous-integration workflow and the 200-random-control option. Branch-only; not merged.
+  \item \textbf{GoT and RepE stages 1--6} (Aditi Shukla; 13--16 October): EDA, probes, transfer and negation, SAE
+        encoding and fidelity, probes after the SAE with null controls, and steering against 20 random directions and 20
+        frequency-matched random features. Superseded by the in-house pipelines.
+  \item \textbf{First Gemma baseline} (27 October): superseded (city leakage, no controls, a crashed run;
+        Section~\ref{sec:gemma-steer}).
+\end{itemize}
+
+\subsection{Historical results: the length-confounded persona prompts}\label{sec:prov-historical}
+
+The original RepE persona prompts let length alone predict the label (AUROC 0.80; Section~\ref{sec:data}). Every result
+obtained with them became historical on 8 November (decision D23):
+\begin{itemize}
+  \item the all-layer RepE frozen-probe evaluation and the RepE representation-preservation results, including the pooled
+        correlation $\rho\approx0.86$ between splice KL and the honesty gap and the 0.89 pooled correlation between
+        reconstruction quality and persona preservation that falls to 0.05 within layer;
+  \item the early RepE steering scripts, which reported effect correlations of 0.93--0.99 between raw and SAE-derived
+        directions but had no SAE in the forward pass;
+  \item \textbf{the pre-registered causal test with 200 controls (6c)} at layer 6: the activation-patch positive control
+        recovered 0.234 [0.151, 0.317] of the honest-persona output shift, the raw honesty direction 0.0048 [0.0003, 0.0096]
+        ($p=0.010$ against 200 random directions, 28 uncorrected comparisons), and no SAE-derived direction or feature was
+        distinguishable from controls (Figure~\ref{fig:hist6c});
+  \item \textbf{R1, honesty-preservation fine-tuning} (layer 6, 27 runs): a paired-contrast objective was \evlabel{inconclusive}
+        for ReLU (its RepE-prompt L0 guard failed) and not supported for TopK and JumpReLU; direction-level metrics improved
+        but measure the training objective;
+  \item \textbf{R2-clamp, SAE-in-the-loop clamping of honesty features} (layer 6): clamping the selected features of a
+        dishonest prompt towards the honest mean moved the output \emph{away} from the honest distribution ($E=-0.103$ to
+        $-0.115$ at the default strength, below random-feature and matched-norm controls) and damaged OWT prediction; not
+        supported for any architecture or $k$. The clamped feature was later found to track prompt length.
+\end{itemize}
+These experiments are reported because they shaped the final design: the length confound led to RepE-LM, and the
+finding that the early steering never passed through the SAE led to the patching decomposition and the mediation test.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.7\linewidth]{hist6c_causal_vs_200_controls}
+\caption[Historical pre-registered causal test at GPT-2 layer 6 with 200 Gaussian controls]{Historical pre-registered causal test at GPT-2 layer 6 with 200 Gaussian controls (6c; \evlabel{provenance-only},
+length-confounded prompts; copied from \url{results/repe/steering/causal_random_controls/figures/vector/}). Kept to
+document the test that preceded the RepE-LM programme; not evidence for any current claim.}
+\label{fig:hist6c}
+\end{figure}
+
+\subsection{Invalid and superseded results}\label{sec:prov-invalid}
+
+\begin{itemize}
+  \item \textbf{Truth-aware fine-tuning judged by its own teacher} (\emph{invalid}, circular): the logistic-probe numbers of
+        the truth-aware layer-6 SAEs measure only that the objective was attained (Section~\ref{sec:truthaware}). The audit
+        is \url{docs/2026-11-07_truth_aware_finetuning_audit.md}.
+  \item \textbf{An architecture summary over unmatched runs} (\emph{invalid}): averaged runs that failed the sparsity
+        match and raw MSE across layers whose scales differ by about three orders of magnitude; replaced by the matched
+        tables.
+  \item \textbf{Superseded}: the mixed-procedure layer 2/6/10 reconstruction results (valid within a layer only), the
+        warm-started convergence runs, the 1{,}000-step sparsity sweep (valid only as a measure of convergence speed),
+        the legacy re-fitted layer-10 GoT result, and the GoT numerical sets as a truth measure (surface shortcut).
+\end{itemize}
+
+\subsection{Inconclusive and negative pre-registered results}
+
+\begin{itemize}
+  \item \textbf{KL-weight ablation} (layer-6 TopK): \evlabel{inconclusive}; no truth trade-off to improve.
+  \item \textbf{Method A at layer 6} and the \textbf{corrected truth-aware pilot}: pre-registered criteria not met.
+  \item \textbf{TSP pilot}: not supported (3 seeds; intervals wide).
+  \item \textbf{SIL mediation}: \evlabel{inconclusive}; the random-decoder control also passes
+        (Section~\ref{sec:sil}).
+  \item \textbf{XC-3 H3, steering retention}: \evlabel{inconclusive} in all five testable cells.
+  \item \textbf{H1-TEST HT1 and HT3}: not confirmed as hypotheses; the BatchTopK causal cell ($p_{\text{Holm}}=0.058$) is
+        not evidence of no gain.
+  \item \textbf{E1 headline}: not robust (1 of 4 differences persists).
+  \item \textbf{C4}: GPT-2 truth directions not distinguishable from matched random controls; a null result within the
+        test's sensitivity, not evidence of no causal role.
+  \item \textbf{TSP on fresh cities (XF)}: fails to replicate (0 of 4).
+\end{itemize}
+
+\subsection{Provenance-limited, withdrawn and partial runs}\label{sec:prov-limited}
+
+The instance used for the final-week experiments became unavailable on 22 November. Its root volume was recovered
+read-only and all 897 registered checkpoints matched their SHA-256 hashes, but checkpoints written to instance storage
+were lost (\url{docs/2026-11-23_recovery_and_final_day.md}; decision D57).
+\begin{itemize}
+  \item \textbf{TI-2, multi-family truth-subspace penalty} (\emph{provenance-limited}; 32 checkpoints lost): on the
+        primary \texttt{companies} contrast the penalty showed no detectable transfer ($+0.0020$ [$-0.0096$, $+0.0137$],
+        minimum detectable effect about 0.03, so not evidence of no effect); it reproduced the in-distribution gain on
+        cities ($-0.025$). Its numbers come only from saved evaluation outputs and cannot be re-evaluated; the reproduction
+        gate passed after a declared amendment, and an analysis deviation is declared.
+  \item \textbf{TI-4, truth-subspace penalty $\times$ output KL} (\emph{provenance-limited}; 18 checkpoints lost): on
+        cross-fitted cities the penalty lowered the re-fitted gap with or without KL and KL lowered splice damage, so the
+        two ``combine'', but their interaction was \evlabel{inconclusive}, and the experiment used only the cross-fitted
+        population on which TSP did not replicate.
+  \item \textbf{TI-3, minimal-pair preservation}: \emph{withdrawn}; pre-registered but produced no result.
+  \item \textbf{Ladder batch 2} (XB at Gemma layer 12 for 16 further Gemma Scope SAEs): \emph{partial}; per-document
+        outputs only, analysis not run, not citable.
+  \item \textbf{XB GPT-2 arm at 1{,}024 tokens}: not interpretable as an SAE comparison (Section~\ref{sec:xb}).
+\end{itemize}
+Table~\ref{tab:tspfam} gives the TI-2 and TI-4 estimates with their status.
+
+\input{tables/gen/t_tsp_family}
+
+\subsection{Branch-only work excluded from the final scope}\label{sec:prov-branch}
+
+\begin{itemize}
+  \item \textbf{Method A at layers 5, 6 and 9} (Simbarashe Simbanegavi; branch \url{simba-method-a-multilayer}, commit
+        \texttt{7f2557b}; \evlabel{exploratory}/\evlabel{validation}, unmerged): the success criterion was met in one of nine
+        cells, and the layer-9 pipeline disagreed with the merged IMP-L pipeline; the discrepancy was not resolved before
+        the technical freeze, so the extension is excluded (decision D45). IMP-L and the layer-6 Method A results are used
+        instead.
+  \item \textbf{Other team branches} (GoT steering with random controls, feature interpretation across frequency buckets,
+        top-$k$ feature recovery, a Gemma and Pile EDA branch, an October progress report and a 7-page report draft on
+        \texttt{dhruv}): documented in the project journal and not merged.
+\end{itemize}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}%
+>{\raggedright\arraybackslash}p{0.46\textwidth}}
+\caption[Investigations that are not evidence for the main findings]{Investigations that are not evidence for the main findings, with their status and the reason they are excluded
+from the journal manuscript. Folder paths are relative to \url{results/}.}\label{tab:provenance}\\
+\toprule
+Investigation & Status & Reason \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\emph{Table~\ref{tab:provenance} continued}}\\
+\toprule
+Investigation & Status & Reason \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Phase 1, Feature 974 & exploratory & Ten hand-written sentences; selectivity, not causality \\
+Legacy GoT layer 10, re-fitted probe & superseded & Measures decodability; frozen probe gives 0.639 \\
+Team-branch pipelines (Oct.) & branch-only & Public SAEs, no shared protocol; redone in-house \\
+First Gemma steering baseline & superseded & City leakage, no controls, crashed run \\
+Gemma layer-11 steering sweep & historical & No SAE; generic response bias; 20 controls \\
+All-layer RepE frozen probes; RepE preservation & historical (D23) & Length-confounded prompts \\
+Early RepE steering (scripts 10--12) & superseded & No SAE in the forward pass \\
+6c causal test, 200 controls & historical (D23) & Old prompts; tiny raw effect; uncorrected comparisons \\
+R1 honesty fine-tuning & historical; inconclusive/not supported & Length-confounded task; L0 guard failed \\
+R2 SAE-in-the-loop clamp & historical; not supported & Length-confounded task; clamped feature tracks length \\
+Truth-aware fine-tuning (logistic) & invalid (circular) & Evaluation probe was the training teacher \\
+Architecture summary over unmatched runs & invalid & Unmatched runs; raw MSE averaged across layers \\
+Warm-start convergence; layers 2/6/10 mixed & superseded & Mixed optimiser procedures \\
+1{,}000-step sparsity sweep & valid for convergence only & Not converged; most cells unmatched \\
+GoT numerical sets & diagnostic only & Second number alone gives AUROC 0.84 \\
+Corrected truth-aware pilot; Method A layer 6 & validation; criteria not met & Pre-registered criteria failed \\
+E2E-inspired B/C (ReLU, JumpReLU) & not creditable & L0 guard failed \\
+KL-weight ablation & inconclusive & No truth trade-off to improve \\
+TSP pilot & not supported & Three seeds; wide intervals \\
+SIL mediation & inconclusive & Random-decoder control also passes \\
+XC-3 H3 retention & inconclusive & Retention intervals wide \\
+E1 headline & not robust & 1 of 4 differences persists \\
+TI-2 multi-family TSP & provenance-limited & Checkpoints lost; cannot be re-evaluated \\
+TI-4 TSP $\times$ KL & provenance-limited & Checkpoints lost; non-replicating population \\
+TI-3 minimal pairs & withdrawn & No result \\
+Ladder batch 2 & partial & Analysis not run \\
+XB GPT-2 arm, 1{,}024 tokens & not interpretable & 128-token SAEs out of distribution \\
+Method A layers 5/6/9 (branch) & excluded (D45) & Unresolved pipeline disagreement; unmerged \\
+\end{longtable}

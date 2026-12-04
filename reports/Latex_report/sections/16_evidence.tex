@@ -1,0 +1,194 @@
+\section{Integrated Findings and Evidence Classification}\label{sec:evidence-summary}
+
+Table~\ref{tab:principal} maps each principal finding to the evidence that supports it, the strongest evidence label
+it reaches, and the qualification that must accompany it. Table~\ref{tab:evidence-all} lists every experiment with its
+property, evidence label, whether it appears in the journal manuscript, and its result folder. The distinction between
+journal findings and provenance-only experiments follows the instructor's guidance: the journal keeps the strongest
+findings; this report keeps all of them.
+
+{\scriptsize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.3\textwidth}}
+\caption[Principal findings, their evidence and their strongest evidence label]{Principal findings, their evidence and their strongest evidence label. ``Fresh'' and ``previously exposed''
+refer to held-out rows (Section~\ref{sec:evidence}).}
+\label{tab:principal}\\
+\toprule
+Finding & Evidence & Strongest label & Required qualification \\
+\midrule
+\endfirsthead
+\toprule
+Finding & Evidence & Strongest label & Required qualification \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Reconstruction degrades with depth; architecture ranking is layer-dependent & 108 base SAEs, OWT test & \evlabel{test} &
+Sparsity matched on OWT only; base SAEs under-trained (101{,}600 tokens) \\
+\addlinespace
+Splice damage grows with depth and tracks reconstruction across depth & Phase 0 & \evlabel{validation} & Not
+pre-registered \\
+\addlinespace
+Within a layer, better-reconstructing architectures damage the model less & M0 & \evlabel{validation} & Architecture explains
+99.8\,\% of within-layer NMSE variance; independence not identifiable \\
+\addlinespace
+Reconstruction error does not consistently predict truth-information loss within a layer & M0 & \evlabel{validation} & Not
+identifiable either way; one operating point per architecture \\
+\addlinespace
+SAE error more harmful than isotropic random error of equal norm & Phase 0, M5, M6, R3, XB & \evlabel{validation};
+ratio also measured on \evlabel{test} rows for the scaled SAEs (M5, descriptive) & Isotropic reference only; no
+covariance-matched behavioural control; Gemma result depends on context length \\
+\addlinespace
+Information loss depends on the reader & M2, S5, RLM-RP, E2, XT-G & \evlabel{validation} & No re-fit-under-noise
+reference; ``aligned'' means input-specific \\
+\addlinespace
+Persona-instruction information is lost, but not specifically & RLM-RP, S2, XT-G & \evlabel{validation} & Neutral one-word
+control loses as much or more \\
+\addlinespace
+No trained SAE worse than PCA at $k=128$; SAE advantage in some cells & PCA-CM (validation), PCA-CM-T & \evlabel{test}
+(previously exposed) & PCA worse-or-equal claims hold only at equal error; ``not worse'' is not equivalence \\
+\addlinespace
+Reconstruction carries 93--97\,\% of a persona effect early and 62--68\,\% late & M3, M4, M4-G & \evlabel{validation} &
+Effect 0.02--0.04 nats; depth and position confounded; one effect \\
+\addlinespace
+Scaled SAEs: NMSE $-31$ to $-74$\,\%, $\Delta$CE $-35$ to $-79$\,\% (C1--C3) & R2, M5 & \evlabel{test} (previously
+exposed) & Data ($\sim$1{,}000$\times$), width and recipe changed together \\
+\addlinespace
+No detectable truth-information gain from scaling & M5, R2 & \evlabel{test} (previously exposed) & Absence of evidence;
+MDE 0.05--0.09 AUROC \\
+\addlinespace
+Scaled SAEs reproduce the persona pair direction better & H1-TEST HT2 & \evlabel{confirmed test} (fresh) & Robust to
+statement sampling \\
+\addlinespace
+Layer-8 causal and re-fit gains (TopK) & H1-TEST HT1/HT3 TopK cells & \evlabel{confirmed test} (fresh), fragile & Fail
+with statement sampling; hypotheses not confirmed \\
+\addlinespace
+Behaviour-targeted fine-tune: $\Delta$CE $-17.4$\,\% / $-16.3$\,\% vs control & R4, M5 & \evlabel{test} (previously
+exposed) & Causal preservation regresses at layer 11 (validation) \\
+\addlinespace
+Truth-subspace penalty helps in distribution & TSP-R, TI-1 & \evlabel{validation} & Does not replicate on fresh cities
+(XF, 0/4) \\
+\addlinespace
+Truth-subspace penalty does not replicate on fresh cities & XF (P2) & \evlabel{confirmed test} (fresh) & 0/4 supported;
+three cells no meaningful effect, one inconclusive \\
+\addlinespace
+Public SAEs lose truth information on fresh cities below ceiling & XF (P1) & \evlabel{confirmed test} (fresh) & GPT-2
+layers 3, 6, 9 and Gemma layer 5; Gemma layers 12 and 19 at ceiling \\
+\addlinespace
+Gemma Scope SAE error more harmful than isotropic random & M6, R3, XB & \evlabel{validation} & 1{,}024 tokens; one
+layer reverses at 128 tokens \\
+\addlinespace
+Gemma information loss (persona) & XT-G & \evlabel{validation} & Persona-only; truth at ceiling at 20 of 26 layers \\
+\addlinespace
+Gemma mass-mean truth direction is causal; GPT-2 not distinguishable from random & XC-2, C4 & \evlabel{test} (previously
+exposed) & Cross-model contrast descriptive; GPT-2 null within sensitivity \\
+\addlinespace
+Raw persona directions and their SAE reconstructions steer the model & XC-3 (H1, H2) & \evlabel{test} (GPT-2 rows
+previously exposed; Gemma rows fresh) & Met in 5 of 6 cells (not Gemma layer 5); retention through the SAE (H3)
+\evlabel{inconclusive} \\
+\addlinespace
+SAE-specific mediation & SIL & \evlabel{inconclusive} & Random-decoder control also passes \\
+\end{longtable}
+}
+
+\paragraph{Reading the evidence as a whole.} The held-out evidence of the project consists of the following, each with
+the label shown in Table~\ref{tab:principal}:
+\begin{itemize}
+  \item the base reconstruction table (\evlabel{test}, OWT test split, evaluated before the pre-registration discipline);
+  \item the M5 pass (\evlabel{test}, previously exposed rows): the reconstruction and behaviour gains of the scaled SAEs,
+        the behaviour gain of the KL fine-tune, and no detectable truth-information gain;
+  \item H1-TEST (\evlabel{confirmed test}, fresh rows): the improved persona pair direction (robust) and the two TopK
+        layer-8 cells (fragile; the hypotheses are not confirmed);
+  \item PCA-CM-T (\evlabel{test}, previously exposed rows): no trained SAE worse than PCA at $k=128$, with an advantage
+        in the listed cells only;
+  \item XF (\evlabel{confirmed test}, fresh rows): information loss of public SAEs below ceiling, and the failure of the
+        truth-subspace penalty to replicate;
+  \item C4 and XC-2 (\evlabel{test}, previously exposed rows): GPT-2 truth directions not distinguishable from random,
+        and a causal effect of the mass-mean truth direction in Gemma;
+  \item XC-3 (\evlabel{test}; GPT-2 rows previously exposed, Gemma rows fresh): steering by raw directions and their
+        reconstructions, with retention inconclusive.
+\end{itemize}
+All remaining results are validation findings, exploratory analyses, inconclusive results or provenance records
+(Table~\ref{tab:evidence-all}), and several of the validation findings carry qualifications that change their meaning: the within-layer results are not identifiable
+from architecture, the structured-error result is relative to an isotropic reference, the causal-preservation contrast
+confounds depth and position, and the Gemma behavioural result is conditional on context length. The negative results
+are equally informative: no method produced a detectable, replicated gain in truth information, and mediation through
+SAE latents was not established.
+
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.235\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}%
+>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.035\textwidth}%
+>{\raggedright\arraybackslash\scriptsize}p{0.27\textwidth}}
+\caption[Every experiment with its property, evidence label and result folder]{Every experiment of the project with its property, evidence label, presence in the journal manuscript (J: main
+text or appendix; --: report only) and result folder (relative to \texttt{results/}). Status labels follow
+\url{docs/results_registry.md} and decision D57.}\label{tab:evidence-all}\\
+\toprule
+Experiment & Property & Evidence label & J & \normalfont Result folder \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\emph{Table~\ref{tab:evidence-all} continued}}\\
+\toprule
+Experiment & Property & Evidence label & J & \normalfont Result folder \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{5}{l}{\emph{GPT-2: baseline and measurement programme}}\\
+OWT reconstruction, 108 SAEs & reconstruction & \evlabel{test} & J & \url{openwebtext/reconstruction_evaluation/uninterrupted_protocol/} \\
+P1 sparsity-control pilot & reconstruction & \evlabel{validation} & -- & \url{openwebtext/p1_sparsity_control_pilot/} \\
+Dead-latent audit & diagnostic & \evlabel{validation} (descr.) & J & \url{shared/dead_latent_audit/} \\
+Rebuild reproducibility check & reconstruction & metric-equivalent & -- & \url{openwebtext/rebuild_reproducibility_check/} \\
+Phase-0 splicing & behaviour & \evlabel{validation} & J & \url{shared/spliced_evaluation/} \\
+M0 within-layer reanalysis & behaviour, information & \evlabel{validation} & J & \url{shared/m0_within_layer_reanalysis/} \\
+M1 RepE-LM gates & task validity & \evlabel{validation} (train gates) & J & \url{repe/repe_lm_gates/} \\
+M2 four-level information & information & \evlabel{validation} & J & \url{shared/m2_four_level_faithfulness/} \\
+RLM-RP persona preservation & information & \evlabel{validation} & J & \url{repe/repe_lm_representation_preservation/} \\
+PCA-CM & information & \evlabel{validation} & J & \url{shared/pca_capacity_matched/} \\
+PCA-CM-T & information & \evlabel{test} (prev.\ exposed) & J & \url{shared/pca_capacity_matched_test_protocol/} \\
+M3 causal site sweep & causal (model) & \evlabel{validation} & J & \url{repe/causal_site_sweep/} \\
+M4 causal decomposition & causal & \evlabel{validation} & J & \url{repe/sae_patch_decomposition/} \\
+R5 low-rank reference & causal & \evlabel{validation} (descr.) & J & \url{repe/r5_causal_subspace_skyline/} \\
+SIL mediation & causal & \evlabel{inconclusive} & J & \url{repe/sae_in_the_loop_mediation/} \\
+C4 GoT truth directions (GPT-2) & causal intervention & \evlabel{test} (prev.\ exposed) & -- & \url{geometry_of_truth/causal_truth_steering/} \\
+AUDIT-SENS S1--S6 & sensitivity & \evlabel{validation} & J & \url{shared/audit_sensitivity/} \\
+E1 task-L0-matched TopK & information, causal & \evlabel{validation} & J & \url{shared/e1_task_l0_matched_topk/} \\
+Power and MDE & design & descriptive & J & \url{shared/power_sensitivity/} \\
+E2 public res-jb & all & \evlabel{validation} (descr.) & J & \url{shared/e2_public_sae_reference/} \\
+\multicolumn{5}{l}{\emph{GPT-2: improvement attempts}}\\
+Truth-aware fine-tune (logistic) & information & invalid (circular) & -- & \url{geometry_of_truth/sae_finetuning/} \\
+Corrected truth-aware pilot & information & \evlabel{validation}; not met & J & \url{geometry_of_truth/truth_aware_pilot/} \\
+Method A, layer 6 & information & \evlabel{validation}; not met & J & \url{geometry_of_truth/method_a_layer6/} \\
+E2E-inspired B/C, layer 6 & behaviour & \evlabel{validation} & J & \url{geometry_of_truth/e2e_inspired_layer6/} \\
+KL-weight ablation & behaviour, information & \evlabel{inconclusive} & -- & \url{geometry_of_truth/kl_weight_ablation_layer6_topk/} \\
+IMP-L, layers 3/8/9 & all & \evlabel{validation} & J & \url{geometry_of_truth/multilayer_finetune/} \\
+E3 causal after fine-tuning & causal & \evlabel{validation} & J & \url{repe/e3_finetuned_causal_preservation/} \\
+R2 data-scaled SAEs & all & \evlabel{validation} & J & \url{openwebtext/r2_scaled_saes/} \\
+X0 token exposure & reconstruction, behaviour & \evlabel{validation} (descr.) & J & \url{openwebtext/r2_scaled_saes/scaling/} \\
+R4 KL fine-tune at fixed L0 & all & \evlabel{validation} & J & \url{openwebtext/r4_kl_finetune/} \\
+M5 confirmatory pass & reconstruction, behaviour, information & \evlabel{test} (prev.\ exposed) & J & \url{shared/m5_confirmatory_test/} \\
+H1-TEST RepE-LM & information, causal & \evlabel{confirmed test} (fresh) & J & \url{repe/repe_lm_test_evaluation/} \\
+TSP pilot and verification & information & \evlabel{validation}; not supported & J & \url{geometry_of_truth/truth_subspace_preservation/} \\
+TSP-R replication & information & \evlabel{validation} (confirmatory) & J & \url{geometry_of_truth/truth_subspace_preservation/replication/} \\
+TI-1 generalisation & information & \evlabel{validation} & J & \url{geometry_of_truth/tsp_generalisation/} \\
+TI-2 multi-family & information & provenance-limited & -- & \url{geometry_of_truth/tsp_multifamily/} \\
+TI-4 TSP $\times$ KL & information, behaviour & provenance-limited & -- & \url{geometry_of_truth/tsp_kl_factorial/} \\
+TI-3 minimal pairs & information & withdrawn & -- & \url{geometry_of_truth/minimal_pair_preservation/} \\
+\multicolumn{5}{l}{\emph{Gemma-2-2B and cross-model}}\\
+Gemma layer-11 steering & steering & historical & -- & \url{gemma/steering_sweep_layer11/} \\
+M6 Gemma Scope splicing & reconstruction, behaviour & \evlabel{validation} & J & \url{gemma2_pile/gemma_scope_splicing/} \\
+R3 width $\times$ L0 ladder & reconstruction, behaviour & \evlabel{validation} & J & \url{gemma2_pile/r3_gemma_scope_ladder/} \\
+XT-G0 Gemma task activations & task validity & \evlabel{validation} (gates) & -- & \url{gemma/xtg_task_baselines/} \\
+XB primary, 1{,}024 tokens & behaviour & \evlabel{validation} (Gemma only) & J & \url{cross_model/xb_matched_splicing/} \\
+XB A4, 128 tokens & behaviour & \evlabel{validation} (sensitivity) & J & \url{cross_model/xb_matched_splicing/a4_ctx128/} \\
+Ladder batch 2 & behaviour & partial & -- & \url{cross_model/xb_ladder_batch2/} \\
+XT-G / DX & information & \evlabel{validation} & J & \url{cross_model/xtg_truth_preservation/} \\
+XC-1 Gemma site sweep & causal (model) & \evlabel{validation} & -- & \url{cross_model/xc1_gemma_site_sweep/} \\
+M4-G Gemma decomposition & causal & \evlabel{validation} & -- & \url{cross_model/m4_gemma_patch_decomposition/} \\
+XC-2 Gemma GoT truth directions & causal intervention & \evlabel{test} (prev.\ exposed) & -- & \url{cross_model/xc2_gemma_got_causal/} \\
+XC-3 steering parity & steering & \evlabel{test}; H3 \evlabel{inconclusive} & -- & \url{cross_model/xc3_steering_parity/} \\
+XF fresh cities & information & \evlabel{confirmed test} (fresh) & J & \url{cross_model/xf_fresh_cities_test/} \\
+\multicolumn{5}{l}{\emph{Historical (length-confounded RepE prompts, D23)}}\\
+All-layer RepE frozen probes & information & historical & -- & \url{repe/all_layer_frozen_probe_evaluation/} \\
+6c causal test, 200 controls & causal & historical & -- & \url{repe/steering/causal_random_controls/} \\
+R1 honesty fine-tuning & information & historical & -- & \url{repe/r1_honesty_preservation_layer6/} \\
+R2 SAE-in-the-loop clamp & causal & historical & -- & \url{repe/r2_sae_in_the_loop_steering_layer6/} \\
+\end{longtable}
+}

@@ -1,0 +1,51 @@
+\section{Individual Team Contributions}\label{sec:contributions}
+
+\emph{Status: provisional, subject to confirmation by each team member.} The statements below are compiled from the
+team members' own written explanations (\url{reports/Progress_Report/2026-11-14_dhruv_retrospective.md},
+\url{reports/Progress_Report/2026-11-16_simbarashe_individual_contribution.md}, and Aditi Shukla's explanation on branch
+\texttt{aditi}), the provisional CRediT statement of the journal manuscript, the project journal and the result-folder
+documentation. Commit authorship records who committed files, not who designed or ran an experiment, and it does not
+determine contribution: for example, Dhruv Rai's GoT causal test (C4) was committed to \texttt{main} by Aditi Shukla during
+the 26 November integration. Each member should confirm or correct their paragraph before submission.
+
+\paragraph{Aditi Shukla.} Built and ran the GPT-2 research line on \texttt{sae-research}: the in-house OWT SAE pipeline and
+the 108-SAE baseline; the professor-review corrections; the GoT and RepE pipelines with in-house SAEs; the circularity
+audit and the corrected truth-aware pilot; Method A, the E2E-inspired and KL-ablation fine-tunes; R1 and R2-clamp; the
+RepE-LM task and the measurement programme M0--M4; IMP-L, E3 and RLM-RP; the data-scaled SAEs (R2), R4, R5, E2 and the
+confirmatory test pass M5; PCA-CM, the power analysis, H1-TEST and the sensitivity analyses; the truth-subspace experiments;
+and the final-week cross-model programme (XB, XT-G, E1, SIL, X0, PCA-CM-T, XC-1, XC-2, XC-3, XF, M4-G), together with most
+of the project documentation and the integration of team branches. Corresponding author of the journal manuscript. Earlier
+branch work: GoT and RepE stages 1--6 and the first Gemma baseline. \emph{Sources: journal \S\S4--66, the GPT-2
+retrospective (\url{reports/Progress_Report/2026-11-13_gpt2_retrospective.md}); to be confirmed.}
+
+\paragraph{Dhruv Rai.} In his own words, his part of the project was ``the causal tests and R3''. He designed and ran the
+pre-registered GoT causal truth-direction test in GPT-2 (C4), with 600 random controls per layer and a positive control, and
+an SAE-in-the-loop RepE test on the original prompts (branch work, supporting evidence only because of the length
+confound); designed, pre-registered and ran the Gemma Scope width $\times$ L0 ladder (R3) on Kaggle; rebuilt all 108
+in-house SAEs for the reproducibility check; and on branch \texttt{dhruv} built the October OWT $\times$ public-SAE
+pipeline, the first CI workflow and the 200-random-control option. He reviewed teammates' pull requests, re-ran the M5
+verification script for PR \#27, ran the M6 tests for PR \#28 and compared the M6 numbers with the Gemma Scope paper's
+figures, and updated the manuscript's evidence table and discussion (PR \#61). Branch-only analyses (sparsity-matched truth
+preservation, public-SAE splicing at all layers) are not merged. \emph{Sources: his retrospective (``In my own words''),
+journal \S\S54 and 65, D56; to be confirmed.}
+
+\paragraph{Simbarashe Simbanegavi.} In his own words, his main contributions were ``the Method A multi-layer extension and
+the extension of our SAE faithfulness study to Gemma-2-2B''. He designed, pre-registered and ran the first Gemma Scope
+experiment (M6: reconstruction and behavioural splicing at layers 5, 12 and 19 on the Pile, supporting H-G1 at all three
+layers), including the Pile sample manifest and figures; built the Pile EDA; built the October legacy GoT pipeline at layer
+10 with a public SAE; and ran the Method A extension to layers 5, 6 and 9 (branch \texttt{simba-method-a-multilayer}), which
+met its criterion in one of nine cells and was excluded from the final scope because its layer-9 pipeline disagreed with
+IMP-L. He also led the recovery, restructuring and publication clean-up of the journal manuscript (PR \#64) and prepared
+this report. \emph{Sources: his individual explanation, journal \S\S51, 53 and 67--71; to be confirmed.}
+
+\paragraph{Shared work.} The research question, the four-property framework, the interpretation of results, the final
+presentation and the writing of the manuscript were shared. The provisional CRediT statement lists Methodology, Software,
+Investigation, Formal analysis, Validation, Visualization and Writing (original draft, review and editing) for all three
+authors, with Data curation and Project administration for Aditi Shukla and Data curation for Simbarashe Simbanegavi.
+
+\paragraph{Use of generative AI.} As declared in the journal manuscript, AI-assisted tools, including Claude (Anthropic)
+used through the Claude Code tool, assisted with writing and debugging analysis and experiment code, generating tables
+and figures from committed result files, checking numbers and references against their sources, and drafting and editing
+documentation and manuscript text; the extent of use differed between authors. This report was drafted with the same tool
+from the committed sources listed in Section~\ref{sec:reproducibility}; the authors are responsible for its content. AI
+tools are not authors.

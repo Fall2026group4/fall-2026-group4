@@ -1,0 +1,29 @@
+\section{Conclusions and Future Research}\label{sec:conclusion}
+
+We asked whether SAE reconstruction of frozen language-model activations can be improved while preserving truth-related
+information and causal behaviour across layers, and we answered it by measuring reconstruction, information, behavioural
+and causal preservation separately in GPT-2 Small and Gemma-2-2B, with controls for each property and an evidence label for
+each result.
+
+Reconstruction can be improved substantially: more data, more width and a modern recipe cut held-out reconstruction error
+by 31--74\,\% and splice damage by 35--79\,\% in the three old-to-scaled comparisons, and a behavioural objective cut splice
+damage by a further 16--17\,\% at fixed sparsity. Behaviour followed reconstruction. Truth-related information did not
+follow detectably: no method produced a held-out, replicated gain for an independent reader, and a targeted truth-subspace
+penalty helped only on the population it was fitted to. Causal preservation of one small persona-instruction effect was
+near complete at an early persona-token site and about two-thirds at later final-token sites, a contrast in which depth and
+position are confounded; mediation through SAE latents was not established. In Gemma-2-2B, Gemma Scope SAE errors damaged
+next-token prediction more than isotropic random errors at every layer and width tested at 1{,}024 tokens, but not at every
+layer at 128 tokens, and truth information could not be measured because decoding is at ceiling.
+
+Reconstruction quality is therefore not sufficient evidence of faithfulness at the quality we could achieve, and the
+project did not establish whether it is necessary. Information conclusions depend on the reader and on the comparison
+constraint; behavioural conclusions depend on the reference and on the context length; causal conclusions depend on the
+site. SAE evaluations, and interpretability claims made through SAEs, should report the property they rely on, the reader,
+the comparison constraint, the context length and the evidential status of each result.
+
+Beyond its findings, the project leaves a record of how they were reached: four corrections that overturned earlier
+conclusions, pre-registrations with file hashes, a test-exposure ledger, and an explicit account of the experiments that
+failed, were superseded or survive only as provenance. The most direct next steps are behavioural covariance-matched error
+controls, a re-fit-under-noise reference, a design that separates depth from token position, within-layer variation in
+reconstruction independent of architecture, a mediation test with a specificity contrast, truth tasks below ceiling for
+Gemma, and public archival of the checkpoints (Section~\ref{sec:future}).

@@ -1,0 +1,71 @@
+\section{GPT-2 Baseline SAEs and Reconstruction}\label{sec:recon}
+
+\subsection{The 108-SAE baseline}
+
+The base SAEs (Section~\ref{sec:saes}) were trained at all 12 layers under one uninterrupted protocol after the
+professor-review corrections of 4 November showed that the first cross-layer runs mixed optimiser procedures (layer 6
+resumed with Adam state restored, layers 2 and 10 warm-started with the state reset). Retraining all 27 affected runs
+changed EV by at most 0.006 and no ranking, but two architecture ``wins'' became ties. All later results use the
+uninterrupted runs, except that the GoT, RepE and fine-tuning experiments at layer 6 use the earlier resumed layer-6
+checkpoints, whose OWT test EV differs from the uninterrupted ones by at most 0.001 and which are never compared across
+layers. A rebuild of all 108 SAEs on the replacement instance (26 November) reproduced every SAE to within 0.0013 EV and
+1.19 L0 on the OWT test split; the rebuilt checkpoints are metric-equivalent but not byte-identical
+(\url{results/openwebtext/rebuild_reproducibility_check/}).
+
+\subsection{Reconstruction degrades with depth, and no architecture wins everywhere}
+
+On the held-out OWT test split (\evlabel{test}; Table~\ref{tab:recon} and Figure~\ref{fig:recon}a) explained variance is
+0.88--0.95 at layers 0--2 for the matched runs and falls to 0.757 (ReLU) and 0.815 (TopK and JumpReLU) at layer 11. Seed
+standard deviations are at most 0.002, apart from the unmatched layer-0 JumpReLU run, which reaches only 0.709 at L0 73.6.
+Compared pairwise by seed, ReLU reconstructs best at layer 1, ReLU and JumpReLU tie at layer 2, JumpReLU is best at
+layers 3--9, and JumpReLU and TopK are approximately equal at layers 10--11. The spread between architectures at a layer
+(at most 0.058 EV at layers 1--11) is smaller than the loss each architecture suffers between layers 1 and 11
+(0.106--0.180 EV).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig_reconstruction_behaviour}
+\caption[GPT-2 Small reconstruction and behaviour by layer for the 108 base SAEs]{GPT-2 Small reconstruction and behaviour by layer for the 108 base SAEs (copied from the journal manuscript).
+(a) OWT test explained variance (\evlabel{test}; error bars are seed standard deviations). (b) Increase in next-token
+cross-entropy when the reconstruction is spliced into the model at that layer (\evlabel{validation}).}
+\label{fig:recon}
+\end{figure}
+
+\paragraph{Sparsity on task prompts.} Sparsity is matched on OWT, not on task prompts. On GoT final tokens TopK always
+uses 128 latents, whereas ReLU uses 32--110 and JumpReLU 23--92 at layers 1--11; on RepE-LM prompts ReLU and JumpReLU use
+more than 128 at some layers (up to 216). Architecture differences on task metrics are therefore confounded with
+task-level sparsity, which Section~\ref{sec:e1} tests directly; the project does not rank architectures on information or
+causal metrics.
+
+\subsection{The base SAEs were data-starved}\label{sec:p1}
+
+The base SAEs saw 101{,}600 unique training tokens, about 38 passes over the same tokens, at width 3{,}072 and L0 128
+(4.2\,\% of latents active). Public GPT-2 SAEs are trained on about 300M tokens. Two observations show that the base SAEs
+were still improving when training stopped. First, validation EV was still rising at step 15{,}000. Second, a
+pre-registered sparsity-control pilot (P1; layers 0, 2, 6 and 10, seed 42; \evlabel{validation}) that annealed and then
+froze the sparsity controller, initialised JumpReLU thresholds by per-latent quantiles and selected checkpoints on
+validation data always selected the final step. P1 improved L0 targeting for ReLU and JumpReLU and helped JumpReLU at
+layer 2 (EV $+0.020$; dead latents 65\,\% $\rightarrow$ 21\,\%), but it did not fix the layer-0 JumpReLU, whose
+coefficient sat at its floor with about 90\,\% of latents dead. Every conclusion drawn from the base SAEs is therefore a
+statement about under-trained SAEs at one operating point, which is why the project trained data-scaled SAEs
+(Section~\ref{sec:scaling}). An earlier 1{,}000-step sparsity sweep (L0 targets 32, 64 and 128 at all layers) measures
+convergence speed only: under the $\pm10\,\%$ rule, only 15 of its 36 layer--target cells have all three architectures
+matched, and TopK's apparent advantage after 1{,}000 steps reverses at 15{,}000 steps.
+
+\subsection{Dead latents}
+
+As a diagnostic requested during the course, we counted latents that never fire on the 12{,}700-token OWT validation set
+(Table~\ref{tab:dead}; \evlabel{validation}, descriptive). Some base families have substantial dead fractions, especially
+JumpReLU and TopK at early layers; the worst run is the unmatched layer-0 JumpReLU (seed 42) with about 95.7\,\% of its
+latents dead. Every trained scaled SAE has at most 0.36\,\% dead latents, and the scaled TopK at the base width of 3{,}072
+has none, so the reduction is not explained by width alone; data, training duration and recipe changed together. Fewer
+dead latents does not by itself imply better information, behavioural or causal faithfulness.
+
+\input{tables/gen/t_dead}
+
+\subsection{What this section establishes}
+
+Reconstruction quality is a property of each layer and architecture, measured on held-out data; it degrades with depth
+more than it differs between architectures. The architecture ranking is layer-dependent and holds only at sparsity
+matched on OWT. These are reconstruction statements; they say nothing about information, behaviour or causal
+preservation, which the next three sections measure directly.
