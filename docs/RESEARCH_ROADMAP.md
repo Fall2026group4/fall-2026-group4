@@ -516,3 +516,11 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
   error-term AUROC range, S5 ranges, learning-rate schedule).
 * PROPOSED (not run): behavioural covariance-matched and shuffled-error controls; re-fit-under-noise reference;
   higher-resolution bootstrap re-analysis of XB/A4 (post hoc); depth x position design; public checkpoint archive.
+
+## 2026-12-04 (checkpoint release)
+* DONE: checkpoint archive prepared (`docs/checkpoint_release/`). 11 licence-cleared archives (512 checkpoints, 19.59 GB)
+  verified after a private upload (512/512 SHA-256); teammates download them onto the Capstone instance with a private link script.
+* NEXT (team): Zenodo draft upload with `docs/checkpoint_release/zenodo_upload.sh`; agree on metadata and authors; publish;
+  add the DOI to the paper (`research_paper/AUTHOR_CHECKLIST.md` item 9) and to `docs/checkpoint_release/README.md`.
+* BLOCKED (permissions): 385 held-back checkpoints. Geometry-of-Truth fine-tunes (357): upstream dataset unlicensed,
+  permission requested. RepE fine-tunes (28): upstream MIT, authors to confirm. See `docs/checkpoint_release/LICENSING.md`.
