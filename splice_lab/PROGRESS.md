@@ -21,7 +21,7 @@ the research-explanation PDF.
 | Phase | Status | Commit | Acceptance criteria |
 |---|---|---|---|
 | 0 Preparation | DONE | (this commit) | Branch and worktree exist. Isolated venv imports fastapi, uvicorn, torch and transformer_lens. Artifacts located. Reference files identified. Plan inconsistencies resolved (below). |
-| 1 Backend | pending | | Endpoints work on real checkpoints. No mock data. Unit tests pass. |
+| 1 Backend | DONE | (Phase-1 commit) | Endpoints work on real checkpoints. No mock data. Unit tests pass. |
 | 2 Verification | pending | | Every critical gate passes on validation rows only. Report written. Server refuses to serve unverified outputs. Fallback recorded and reproduced. |
 | 3 Design system | pending | | Tokens (type, colour, spacing) and base components defined. Contrast ≥ WCAG AA. |
 | 4 Frontend | pending | | Six sections. Every number comes from a backend response or the verified export. |
@@ -96,7 +96,48 @@ the research-explanation PDF.
 | 2026-12-05 | Venv with `.pth` reuse instead of a full new venv | Avoids a second 5 GB torch install. The research venv stays untouched. |
 | 2026-12-05 | Tolerances tightened from 5e-4 to 1e-4 | Evidence in inconsistency 1 above. |
 
+## Phase 1 record (backend)
+
+**Files** (all in `splice_lab/`):
+
+| File | Role |
+|---|---|
+| `backend/config.py` | Paths and protocol constants |
+| `backend/catalog.py` | Builds `data/catalog.json` from the checkpoint registry: 123 checkpoints at L1/3/8/11 |
+| `backend/service.py` | The computation, reusing `Splicer`, `sae_fn`, `noise_like_error`, `pad`, `load_sae` and `reconstruction_metrics` unchanged |
+| `backend/server.py` | FastAPI: `/v1/health`, `/v1/catalog`, `/v1/next-token` |
+| `backend/tests/test_backend.py` | 10 CPU unit tests |
+| `scripts/run_backend.sh` | Launcher |
+| `.env` | Gitignored machine paths |
+
+**Catalog.**
+
+| Layer | Methods |
+|---|---|
+| L1 | base, scaled |
+| L3 | base, OWT-only, Method A, output-KL |
+| L8 | base, scaled, R4 MSE control, R4 KL, OWT-only, Method A, output-KL (TopK only: ReLU and JumpReLU are NOT CREDITABLE) |
+| L11 | base, scaled, R4 MSE control, R4 KL |
+
+Each method has 3 seeds. The architectures are the method's own.
+
+**Verification lock.**
+* `server.py` refuses `/v1/next-token` (503) unless `data/verification_report.json` has `all_critical_passed` and
+  the same `code_hash`.
+* The hash covers the backend files, the catalog and the research modules.
+* Live-checked: 503 before verification.
+
+**Provenance check.** The imported research script `scripts/shared/spliced_reconstruction_evaluation.py` has SHA-256
+`2d5f3aff…`. This equals `script_sha256` in `results/shared/spliced_evaluation/run_info.json`, the run that produced
+the Phase-0 reference.
+
+**Smoke observations.**
+* Model load takes 2–8 s.
+* The first request per SAE takes about 0.2–1.0 s, including the SHA-256 check and load.
+* The identity control is exactly 0.
+* A single prompt's ΔCE can be negative: the splice happened to help that prompt at L1. This is the
+  single-prompt noise the reference distribution must contextualise.
+
 ## Next steps
 
-Phase 1: implement `splice_lab/backend/` (catalog, service, server) reusing `Splicer`, `owt_eval`,
-`noise_like_error` and `load_sae`.
+Phase 2: `backend/verify.py`, gates G1–G17, then write `data/verification_report.json`; `backend/record_fallback.py`.
