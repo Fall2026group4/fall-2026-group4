@@ -23,11 +23,11 @@ the research-explanation PDF.
 | 0 Preparation | DONE | 5f482a4 | Branch and worktree exist. Isolated venv imports fastapi, uvicorn, torch and transformer_lens. Artifacts located. Reference files identified. Plan inconsistencies resolved (below). |
 | 1 Backend | DONE | f1a8060 | Endpoints work on real checkpoints. No mock data. Unit tests pass. |
 | 2 Verification | DONE | ecfd9a0 | Every critical gate passes on validation rows only. Report written. Server refuses to serve unverified outputs. Fallback recorded and reproduced. |
-| 3 Design system | DONE | (Phase 3–6 commit) | Tokens (type, colour, spacing) and base components defined. Contrast ≥ WCAG AA. |
-| 4 Frontend | DONE | (Phase 3–6 commit) | Six sections. Every number comes from a backend response or the verified export. |
-| 5 Integration | DONE | (Phase 3–6 commit) | Selectors map to catalog entries. LIVE / PRECOMPUTED / RECORDED states. Error and offline states. |
-| 6 End-to-end | DONE | (Phase 3–6 commit) | Browser-tested with screenshots. No console errors. Works through the SSH tunnel. Fallback works. |
-| 7 PDF | pending | | All numbers asserted against sources. Same conclusions as the site. |
+| 3 Design system | DONE | 49a7c24 | Tokens (type, colour, spacing) and base components defined. Contrast ≥ WCAG AA. |
+| 4 Frontend | DONE | 49a7c24 | Six sections. Every number comes from a backend response or the verified export. |
+| 5 Integration | DONE | 49a7c24 | Selectors map to catalog entries. LIVE / PRECOMPUTED / RECORDED states. Error and offline states. |
+| 6 End-to-end | DONE | 49a7c24 | Browser-tested with screenshots. No console errors. Works through the SSH tunnel. Fallback works. |
+| 7 PDF | DONE | (Phase-7 commit) | All numbers asserted against sources. Same conclusions as the site. |
 
 ## Environment (Phase 0)
 
@@ -250,6 +250,24 @@ Recording and serving:
     for security reasons.
 * Screenshots and `e2e_results.json` are in `splice_lab/screenshots/`. Vitest: 6/6.
 
-## Next steps
+## Phase 7 record (PDF)
 
-Phase 7: build `splice_lab/pdf/main.pdf` (`build_pdf.py`), then run `check_pdf_numbers.py`.
+* **Build:** `python splice_lab/pdf/build_pdf.py`. This uses TinyTeX `latexmk` and writes
+  `splice_lab/pdf/main.pdf` (6 pages, A4).
+* **Contents:** all the plan's §11 content blocks A–H, plus a source index.
+* **How numbers get in:** `main.tex` contains no hand-typed result number. All 516 values are `\V{key}` lookups,
+  generated into `generated/values.tex` from `research.json`, `verification_report.json` and `fallback/index.json`.
+  Tables and figures are generated in the same way.
+* **Number check:** `python splice_lab/pdf/check_pdf_numbers.py` passes 143/143.
+  * It rejects any typed decimal or percentage. A planted number was correctly caught.
+  * It requires `research.json` to be exactly reproducible from the sources, and checks every source SHA-256.
+  * It asserts values against the manuscript tables `t_reconstruction`, `t_splice`, `t_m4`, `t_m5` and `t_m6`.
+* **Decision: 6 pages instead of the plan's estimated 12.** Every planned content block is present. The detailed
+  per-cell tables are generated rather than narrated, so a longer text would only repeat them.
+* **Conclusions:** the same claims, in the same order, as section 6 of the site.
+
+## Final state (2026-12-05)
+
+All phases are DONE. The servers run in tmux `sae-demo`: the backend on 127.0.0.1:8000 and the site on 127.0.0.1:5173.
+Run, stop and restart instructions are in `splice_lab/README.md`. Nothing has been merged into `main`; that needs the
+user's approval.

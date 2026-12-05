@@ -3,3 +3,9 @@ frontend/dist/
 logs/
 .env
 screenshots/tmp/
+pdf/main.aux
+pdf/main.fdb_latexmk
+pdf/main.fls
+pdf/main.log
+pdf/main.out
+__pycache__/

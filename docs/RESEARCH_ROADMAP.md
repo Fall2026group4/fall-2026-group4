@@ -526,7 +526,9 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
   permission requested. RepE fine-tunes (28): upstream MIT, authors to confirm. See `docs/checkpoint_release/LICENSING.md`.
 
 ## 2026-12-05 (presentation deliverable: Splice Lab demo, branch `demo/splice-lab`)
-* IN PROGRESS (approved 2026-12-05): live GPT-2 splicing demo (FastAPI backend reusing `Splicer`/`owt_eval`/
+* DONE (2026-12-05; all phases 0–7 complete, see `splice_lab/PROGRESS.md`). Optional follow-ups: rehearse the
+  presentation through the laptop SSH tunnel; decide whether to merge `demo/splice-lab` (needs the user's approval).
+* (approved 2026-12-05): live GPT-2 splicing demo (FastAPI backend reusing `Splicer`/`owt_eval`/
   `noise_like_error`/`load_sae`), verification gate against Phase 0 / ladder / IMP-L results, presentation frontend
   (layers L1/L3/L8/L11; Gemma precomputed only) and a research-explanation PDF. Plan:
   `docs/2026-12-05_DEMO_FRONTEND_BACKEND_PDF_PLAN.md`. Phase-by-phase status, decisions and resume notes:

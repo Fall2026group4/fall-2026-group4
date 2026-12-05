@@ -868,3 +868,16 @@ Verification behind the docs: all 897 registered checkpoints were hash-checked a
 instance. The 21 archives were dry-run packed and every member re-hashed (897/897). After the private upload,
 the 11 shared archives were re-downloaded and verified (512/512 checkpoints, 11/11 archive SHA-256, 0 problems). No
 presigned links, credentials, private download scripts, bucket locations or checkpoint weights are committed.
+
+## 2026-12-05: Splice Lab presentation demo (branch `demo/splice-lab`; no experiment run, no result file changed)
+* **Added** `splice_lab/` (all new):
+  * `backend/`: FastAPI service, verification gate and fallback recorder;
+  * `data/`: catalog, verification report, 100 recorded outputs, and `research.json` exported from committed results;
+  * `frontend/`: presentation site and browser test;
+  * `pdf/`: research-explanation PDF and number checker;
+  * `scripts/`: launchers and the research export;
+  * `PROGRESS.md`, `README.md`.
+  * **Reason:** the approved presentation deliverable (`docs/2026-12-05_DEMO_FRONTEND_BACKEND_PDF_PLAN.md`).
+* **Modified:** `docs/RESEARCH_PROGRESS.md` (§73), `docs/RESEARCH_ROADMAP.md` and this file, for status tracking.
+* **Not changed:** research scripts, results, checkpoints and the original website. No checkpoint or activation cache
+  is committed.
