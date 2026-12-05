@@ -535,6 +535,14 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
   release, licence and creators; package + verify + Zenodo sandbox + draft + publish + download-verify; then the
   post-publication data statement in the manuscript.
 
+## 2026-12-04 (checkpoint release)
+* DONE: checkpoint archive prepared (`docs/checkpoint_release/`). 11 licence-cleared archives (512 checkpoints, 19.59 GB)
+  verified after a private upload (512/512 SHA-256); teammates download them onto the Capstone instance with a private link script.
+* NEXT (team): Zenodo draft upload with `docs/checkpoint_release/zenodo_upload.sh`; agree on metadata and authors; publish;
+  add the DOI to the paper (`research_paper/AUTHOR_CHECKLIST.md` item 9) and to `docs/checkpoint_release/README.md`.
+* BLOCKED (permissions): 385 held-back checkpoints. Geometry-of-Truth fine-tunes (357): upstream dataset unlicensed,
+  permission requested. RepE fine-tunes (28): upstream MIT, authors to confirm. See `docs/checkpoint_release/LICENSING.md`.
+
 ## 2026-12-04 (checkpoint availability)
 * DONE locally: manuscript availability statement updated from PR #67 (512 cleared and staged, 385 withheld, no DOI).
 * NEXT: review and merge PR #67; Zenodo metadata approval by all four authors; publish the 512; Geometry of Truth

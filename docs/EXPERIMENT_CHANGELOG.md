@@ -883,6 +883,21 @@ No result changed. The history scan found no other rewritten row (only `9446e56`
 | `research_paper/submission/PROFESSOR_FEEDBACK_RESPONSE_MATRIX.md`, `JOURNAL_READINESS_CHECKLIST.md`, `SUBMISSION_FILE_INVENTORY.md`, `research_paper/AUTHOR_CHECKLIST.md`, `research_paper/verification/{claims_ledger.csv,claims_check.*,NUMERICAL_VERIFICATION_REPORT.md}` | statuses, R4 rows, page counts | records |
 | `docs/RESEARCH_PROGRESS.md` §74, this file, `docs/RESEARCH_DECISIONS.md` D59, `docs/RESEARCH_ROADMAP.md` | records | documentation rule |
 
+## 2026-12-04: checkpoint release handover (documentation only; no experiment run, no result or checkpoint changed)
+
+| Files | Change | Reason |
+|---|---|---|
+| `docs/checkpoint_release/README.md` | overview: 11 licence-cleared archives (512 checkpoints, 19.59 GB) shared privately, 10 held back (385 checkpoints, 19.63 GB) | team handover for the public checkpoint archive (`research_paper/AUTHOR_CHECKLIST.md` item 9) |
+| `docs/checkpoint_release/{DOWNLOAD_ON_CAPSTONE_EC2,VERIFY,ZENODO_UPLOAD}.md`, `zenodo_upload.sh` | download onto the Capstone instance with a private script of temporary links (no S3 access needed); SHA-256 verification; Zenodo draft upload that refuses held-back archives and checks Zenodo's MD5 for every file (tested against a mock API) | teammates can finish the Zenodo upload on their own |
+| `docs/checkpoint_release/LICENSING.md` | licensing status of all 897 checkpoints by group and family (GPT-2 modified MIT, OpenWebText CC0, RepE upstream MIT, Geometry-of-Truth upstream unlicensed) | redistribution check before publication |
+| `docs/checkpoint_release/{ARCHIVES.md,MANIFEST_shared.csv,ARCHIVE_CONTENTS.csv,SHA256SUMS_archives.txt,SHA256SUMS_checkpoints.txt}` | archive descriptions, manifest and checksums, generated from `docs/checkpoint_registry.csv` (unchanged; byte-identical to the verified registry) | integrity verification |
+| `docs/RESEARCH_ROADMAP.md`, this file | status recorded | documentation rule |
+
+Verification behind the docs: all 897 registered checkpoints were hash-checked against the registry on the Deep Learning
+instance. The 21 archives were dry-run packed and every member re-hashed (897/897). After the private upload,
+the 11 shared archives were re-downloaded and verified (512/512 checkpoints, 11/11 archive SHA-256, 0 problems). No
+presigned links, credentials, private download scripts, bucket locations or checkpoint weights are committed.
+
 ## 2026-12-04: checkpoint availability in the manuscript (uncommitted; PR #67 read only, not merged)
 | File | Change | Reason |
 |---|---|---|
