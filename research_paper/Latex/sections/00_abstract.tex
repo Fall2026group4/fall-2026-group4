@@ -3,12 +3,12 @@ Sparse autoencoders (SAEs) are used to interpret language-model activations, ass
 for the activation it replaces. We test this by measuring reconstruction, information, behavioural and causal
 preservation separately, in GPT-2 Small with 108 in-house ReLU, TopK and JumpReLU SAEs (trained on about 100{,}000
 unique tokens; not converged) plus data-scaled, targeted and public SAEs, and in Gemma-2-2B with public Gemma Scope
-SAEs. Analyses from the measurement phase onwards were pre-registered; earlier exploratory work was not. Within a layer,
-lower reconstruction error accompanied less damage when the reconstruction was spliced in; its independent
+SAEs. Measurement-phase analyses were pre-registered; earlier exploratory work was not. Within a layer, lower
+reconstruction error accompanied less splicing damage; its independent
 association with truth-information loss could not be identified, because architecture explains 99.8\,\% of
-within-layer error variance. Spliced SAE errors were more harmful than isotropic random errors of equal norm in most
+within-layer error variance. Spliced SAE errors were more harmful than equal-norm isotropic random errors in most
 GPT-2 SAEs and every Gemma Scope SAE tested at 1{,}024 tokens, but not at three early Gemma layers at 128 tokens.
-Estimated truth-information loss depended on the reader: 0.28--0.29 AUROC (frozen logistic probe), 0.02--0.03 (frozen
+Truth-information loss depended on the reader: 0.28--0.29 AUROC (frozen logistic probe), 0.02--0.03 (frozen
 mass-mean reader) and 0.07--0.12 (re-fitted readers). On validation data the reconstruction carried 93--97\,\% of a
 small (0.02--0.04 nats) persona-instruction effect at an early persona-token site and 62--68\,\% at later final-token
 sites, a contrast confounding depth with token position. Retraining with about 1{,}000 times more unique tokens, four

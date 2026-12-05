@@ -907,3 +907,18 @@ presigned links, credentials, private download scripts, bucket locations or chec
 | `research_paper/archive/{ARCHIVAL_STATUS,README,MISSING_CHECKPOINTS,LICENSING_AUDIT,UPLOAD_CHECKLIST,ARCHIVE_METADATA,DATA_AVAILABILITY_STATEMENTS}.md`, `zenodo_upload.py` | status rewritten; superseded material marked | PR #67 is the operational handover |
 | `research_paper/submission/{PROFESSOR_FEEDBACK_RESPONSE_MATRIX,JOURNAL_READINESS_CHECKLIST,SUBMISSION_FILE_INVENTORY}.md`, `research_paper/AUTHOR_CHECKLIST.md`, `research_paper/verification/NUMERICAL_VERIFICATION_REPORT.md` | statuses and page counts | records |
 | `docs/RESEARCH_PROGRESS.md` §75, this file, `docs/RESEARCH_ROADMAP.md` | records | documentation rule |
+
+## 2026-12-05: Neural Networks journal-compliance revision (branch paper/neural-networks-submission-prep; uncommitted)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/main.tex` | biblatex-apa (APA 7) with elsarticle `nonatbib`; appendix counters reset per appendix; `\graphicspath` to `Latex_Fig_journal_nn` | journal requirements |
+| `research_paper/Latex/references.bib` | verified published versions, DOIs, URLs, access dates; OpenWebText, PyTorch added; Neuronpedia removed | APA 7, reference audit |
+| `research_paper/Latex/sections/00_abstract.tex` | 238 words | 250-word limit margin |
+| `research_paper/Latex/sections/04_methodology.tex`, `10_appendix.tex` | citations of Table 1 and 13 appendix tables and 3 figures; OWT and PyTorch citations | every table and figure cited |
+| `research_paper/Latex/sections/09_declarations.tex` | release-documentation path; figure sentence in the AI declaration | declarations |
+| `research_paper/Latex/main.pdf` | rebuilt (54 pages) | |
+| `scripts/shared/build_final_paper_figures.py` | `--publication` option (Type 42 fonts, vector heatmap and colour bars); default output unchanged | artwork requirements |
+| `research_paper/Latex_Fig_journal_nn/` (new) | publication figure set + README | artwork requirements |
+| `research_paper/submission/` | highlights.docx, EDITORIAL_MANAGER_METADATA, DATA_AND_CODE_AVAILABILITY, SUBMISSION_CHECKLIST, REFERENCE_VERIFICATION_REPORT, FIGURE_PROVENANCE_REPORT (new); cover letter, readiness checklist, file inventory (rewritten) | submission preparation |
+| `research_paper/AUTHOR_CHECKLIST.md`, `research_paper/HIGHLIGHTS_DRAFT.md` | statuses | approvals |
+| `docs/RESEARCH_PROGRESS.md` §76, this file, `docs/RESEARCH_ROADMAP.md` | records | documentation rule |

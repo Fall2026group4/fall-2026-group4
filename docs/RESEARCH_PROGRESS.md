@@ -2016,3 +2016,28 @@ No experiment, upload or merge. Source: Aditi Shukla's PR #67 (branch `checkpoin
   items 10 and 13, readiness checklist updated.
 * **Next:** merge PR #67 after review; agree Zenodo metadata (PR #67 suggests MIT and a different title from
   `research_paper/archive/CITATION.cff`); publish; insert the post-publication statement with the verified DOI.
+
+## 76. Neural Networks journal-compliance revision (2026-12-05). Status: DONE locally on branch `paper/neural-networks-submission-prep` (not committed, not pushed, not submitted)
+Branch created from `90598de`; `paper/instructor-final-revisions` still points to `90598de` (the version sent to
+Professor Jafari). No experiment, training, inference or result change. Evidence label: not applicable.
+* **Abstract** 250 → 238 words (source; 243 in the PDF text), wording only; keywords unchanged.
+* **Cross-references:** 14 uncited tables and 3 uncited figures now cited (33/33 tables, 12/12 figures); appendix figure,
+  table and equation counters restart in each appendix (Table F.1, Fig. F.1, …).
+* **References:** APA 7 via biblatex-apa (biber; elsarticle `nonatbib`). All entries checked on 2026-12-05 against
+  arXiv, Crossref, ACL Anthology, PMLR, NeurIPS proceedings and OpenReview; 15 preprints replaced by their verified
+  published versions; DOIs, URLs and access dates added; OpenWebText and PyTorch cited; Neuronpedia (unused) removed;
+  45 entries, all cited. Outstanding: Engels TMLR year; Vig arXiv vs NeurIPS 2020 version
+  (`research_paper/submission/REFERENCE_VERIFICATION_REPORT.md`).
+* **Figures:** `build_final_paper_figures.py --publication` (new option; default output unchanged and reproduced
+  pixel-identically) writes `research_paper/Latex_Fig_journal_nn/`: TrueType fonts, vector Figure 7 heatmap and colour
+  bars; same data and values. Final PDF: 0 Type 3 fonts, 0 rasters (`FIGURE_PROVENANCE_REPORT.md`).
+* **Declarations:** data statement names `docs/checkpoint_release/`; AI declaration states that figures were drawn by
+  plotting code and no generative AI tool created or altered images or data. Checkpoint status unchanged (897 / 512 / 357
+  / 28; Zenodo DOI pending).
+* **Submission documents:** `research_paper/submission/` (highlights.docx, cover letter, Editorial Manager metadata,
+  compliance matrix, submission checklist, file inventory, data statement, reference and figure reports) and the author
+  checklist. Draft package outside the repository: `C:\Users\SIMBAH\Desktop\Capstone\Neural_Networks_Submission_Draft`
+  (marked DRAFT — NOT APPROVED FOR SUBMISSION); its source ZIP compiles stand-alone with biber and from the shipped .bbl.
+* **Verification:** 54 pages; 0 errors, 0 warnings, 0 undefined references or citations, 0 overfull; claims ledger 83/83.
+* **Next:** author approvals; Elsevier declarations-tool document; corresponding author's postal address and phone;
+  institutional-compute confirmation; reference decisions; Editorial Manager biber support check; Zenodo DOI.

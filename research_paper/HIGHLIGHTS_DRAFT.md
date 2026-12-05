@@ -1,9 +1,9 @@
 # Research highlights: DRAFT for author approval (revised 2026-12-01)
 
-Revised after Professor Jafari's review of 2026-12-01. Each bullet restates a claim of the revised manuscript (section in
-brackets) and adds nothing. The usual Elsevier limit is 3–5 bullets of at most 85 characters including spaces; the
-current Neural Networks guide could not be read automatically, so the submitting author must confirm the limit. Supply
-as a separate file at submission; not part of the LaTeX build.
+Revised after Professor Jafari's review of 2026-12-01; checked on 2026-12-05 against the Neural Networks requirements
+supplied by the authors (3–5 bullets, at most 85 characters each including spaces, supplied as a separate editable file).
+All five comply (68–82 characters). Editable file for upload: `research_paper/submission/highlights.docx`. Each bullet
+restates a claim of the manuscript (section in brackets) and adds nothing. Status: awaiting approval by all four authors.
 
 | # | Highlight | Characters | Source |
 |---|---|---|---|

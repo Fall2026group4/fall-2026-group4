@@ -547,3 +547,10 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
 * DONE locally: manuscript availability statement updated from PR #67 (512 cleared and staged, 385 withheld, no DOI).
 * NEXT: review and merge PR #67; Zenodo metadata approval by all four authors; publish the 512; Geometry of Truth
   permission and RepE agreement for the 385; post-publication statement with the verified DOI.
+
+## 2026-12-05 (Neural Networks compliance)
+* DONE locally on `paper/neural-networks-submission-prep`: abstract, cross-references, appendix numbering, APA 7
+  references, publication figures, declarations, submission documents and the draft package. See §76.
+* NEXT (F3): author approvals; Elsevier declarations-tool document; corresponding-author contact details; compute
+  disclosure; two reference decisions; Editorial Manager biber check; Zenodo DOI; then submission by the corresponding
+  author.
