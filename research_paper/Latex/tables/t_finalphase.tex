@@ -22,7 +22,8 @@ supported at Gemma Pile layers 0--2 (layer 1 contradicted); 269 of 324 cross-mod
 Capacity-matched PCA on test & 2 & \evlabel{test} (rows previously exposed) & No trained SAE worse than PCA with $k=128$
 (0/20 cells); SAE advantage confirmed in 1/3 cells at $k=128$ and 4/8 cells at task-level $k$ (Holm). \\
 Truth and persona preservation in both models & 2 & \evlabel{validation} & No affine readout shift in any of 410 cells;
-persona information lost in 56/56 GPT-2 and 26/26 Gemma cells, with the neutral control losing in 27/56 and 26/26; SAE
+re-fitted persona decodability lower in 56/56 GPT-2 and 26/26 Gemma cells, and neutral-control decodability in
+27/56 and 26/26; SAE
 error enriched along the task direction relative to an isotropic reference in 258/280 and 130/130 cells. \\
 Task-L0-matched TopK & 2, 3 (caveat) & \evlabel{validation} & At task-matched L0 only 1 of the 4 architecture
 differences significant at $k=128$ persists after BH; architecture rankings on task prompts are largely

@@ -907,3 +907,39 @@ presigned links, credentials, private download scripts, bucket locations or chec
 | `research_paper/archive/{ARCHIVAL_STATUS,README,MISSING_CHECKPOINTS,LICENSING_AUDIT,UPLOAD_CHECKLIST,ARCHIVE_METADATA,DATA_AVAILABILITY_STATEMENTS}.md`, `zenodo_upload.py` | status rewritten; superseded material marked | PR #67 is the operational handover |
 | `research_paper/submission/{PROFESSOR_FEEDBACK_RESPONSE_MATRIX,JOURNAL_READINESS_CHECKLIST,SUBMISSION_FILE_INVENTORY}.md`, `research_paper/AUTHOR_CHECKLIST.md`, `research_paper/verification/NUMERICAL_VERIFICATION_REPORT.md` | statuses and page counts | records |
 | `docs/RESEARCH_PROGRESS.md` §75, this file, `docs/RESEARCH_ROADMAP.md` | records | documentation rule |
+
+## 2026-12-05: Neural Networks journal-compliance revision (branch paper/neural-networks-submission-prep; uncommitted)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/main.tex` | biblatex-apa (APA 7) with elsarticle `nonatbib`; appendix counters reset per appendix; `\graphicspath` to `Latex_Fig_journal_nn` | journal requirements |
+| `research_paper/Latex/references.bib` | verified published versions, DOIs, URLs, access dates; OpenWebText, PyTorch added; Neuronpedia removed | APA 7, reference audit |
+| `research_paper/Latex/sections/00_abstract.tex` | 238 words | 250-word limit margin |
+| `research_paper/Latex/sections/04_methodology.tex`, `10_appendix.tex` | citations of Table 1 and 13 appendix tables and 3 figures; OWT and PyTorch citations | every table and figure cited |
+| `research_paper/Latex/sections/09_declarations.tex` | release-documentation path; figure sentence in the AI declaration | declarations |
+| `research_paper/Latex/main.pdf` | rebuilt (54 pages) | |
+| `scripts/shared/build_final_paper_figures.py` | `--publication` option (Type 42 fonts, vector heatmap and colour bars); default output unchanged | artwork requirements |
+| `research_paper/Latex_Fig_journal_nn/` (new) | publication figure set + README | artwork requirements |
+| `research_paper/submission/` | highlights.docx, EDITORIAL_MANAGER_METADATA, DATA_AND_CODE_AVAILABILITY, SUBMISSION_CHECKLIST, REFERENCE_VERIFICATION_REPORT, FIGURE_PROVENANCE_REPORT (new); cover letter, readiness checklist, file inventory (rewritten) | submission preparation |
+| `research_paper/AUTHOR_CHECKLIST.md`, `research_paper/HIGHLIGHTS_DRAFT.md` | statuses | approvals |
+| `docs/RESEARCH_PROGRESS.md` §76, this file, `docs/RESEARCH_ROADMAP.md` | records | documentation rule |
+
+## 2026-12-05: final handover package (uncommitted)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/sections/09_declarations.tex` | generative-AI declaration covers ChatGPT and Claude | team confirmation |
+| `research_paper/Latex/main.pdf` | rebuilt (54 pages) | |
+| `research_paper/AUTHOR_CHECKLIST.md`, `docs/RESEARCH_PROGRESS.md` §77, this file | confirmations recorded | documentation rule |
+
+## 2026-12-05: Professor Jafari's final corrections (uncommitted)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/sections/{00_abstract,01_introduction,03_background,05_results,06_discussion,07_limitations,08_conclusion,10_appendix}.tex`, `tables/{t_findings,t_finalphase}.tex`, `main.pdf` | seven textual corrections | instructor review |
+| `research_paper/verification/claims_ledger.csv` (+ checks) | ABS01 snippet; 10 rows for the new PCA counts and the regression | verification |
+| `research_paper/HIGHLIGHTS_DRAFT.md`, `submission/highlights.docx` | highlights 1, 3, 5 | consistency |
+| `research_paper/submission/{JAFARI_FINAL_CORRECTIONS_MATRIX,CONCEPTUALIZATION_RECOMMENDATION}.md` (new) | response matrix; CRediT recommendation | instructor request |
+
+## 2026-12-05: CRediT Conceptualization (uncommitted)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/sections/09_declarations.tex`, `main.pdf` | Conceptualization for the three student authors | documented contributions |
+| `research_paper/submission/CONCEPTUALIZATION_RECOMMENDATION.md`, `research_paper/AUTHOR_CHECKLIST.md`, `docs/RESEARCH_PROGRESS.md` §79, this file | status and rationale | documentation rule |

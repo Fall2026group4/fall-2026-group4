@@ -34,7 +34,7 @@ the model behave the same when the reconstruction is spliced into its forward pa
 others, and every result in this paper is attributed to exactly one of them.
 
 \paragraph{Research questions} The study addresses four questions. \textbf{RQ1}: Within and across layers, does
-reconstruction error predict behavioural damage and information loss? \textbf{RQ2}: How much task information survives
+reconstruction error predict behavioural damage and the loss of decodable task information? \textbf{RQ2}: How much task information survives
 reconstruction, and how much does the answer depend on the reader and on the reference against which the SAE is
 compared? \textbf{RQ3}: How much of a causal effect that the model is known to use is carried by the reconstruction,
 and does this vary across intervention sites? \textbf{RQ4}: Do better-trained SAEs, with more data, greater width or
@@ -58,8 +58,8 @@ Table~\ref{tab:findings}).
 
 \paragraph{Contributions} The paper makes four contributions, which correspond to its four findings.
 \begin{enumerate}
-\item Within a layer, reconstruction error is associated with behavioural damage, but its independent association with
-truth-information loss cannot be identified in our design. Spliced SAE errors damage next-token prediction more than
+\item Within a layer, reconstruction error is associated with behavioural damage, largely through differences between
+architectures, and its independent association with loss of truth decodability cannot be identified in our design. Spliced SAE errors damage next-token prediction more than
 isotropic random errors of the same norm in most GPT-2 Small SAEs and in every Gemma Scope SAE tested at 1{,}024-token
 contexts (Section~\ref{sec:f1}).
 \item Estimates of information preservation depend on the reader and on the constraint under which an SAE is compared
@@ -69,8 +69,10 @@ more than PCA depends on whether reconstruction error or the number of active di
 \item For one located persona-instruction effect, the reconstruction carries most of the effect at an early
 persona-token site and about two-thirds at later final-token sites; site depth and token position are confounded in
 this contrast (Section~\ref{sec:f3}).
-\item Data and width scaling improve reconstruction and behaviour on held-out data without a detectable improvement in
-truth information, and targeted objectives improve what they optimise and little else (Section~\ref{sec:f4}).
+\item Retraining with more data, greater width and a new recipe improves reconstruction and behaviour on held-out data;
+no improvement in truth decodability was detected, but this null is underpowered. Targeted objectives produced gains
+mainly on the quantities they optimised, and the one truth-targeted gain in re-fitted decodability did not replicate on
+fresh cities (Section~\ref{sec:f4}).
 \end{enumerate}
 
 \begin{figure}[t]
