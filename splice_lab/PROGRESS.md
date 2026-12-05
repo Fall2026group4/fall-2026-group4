@@ -22,11 +22,11 @@ the research-explanation PDF.
 |---|---|---|---|
 | 0 Preparation | DONE | 5f482a4 | Branch and worktree exist. Isolated venv imports fastapi, uvicorn, torch and transformer_lens. Artifacts located. Reference files identified. Plan inconsistencies resolved (below). |
 | 1 Backend | DONE | f1a8060 | Endpoints work on real checkpoints. No mock data. Unit tests pass. |
-| 2 Verification | DONE | (Phase-2 commit) | Every critical gate passes on validation rows only. Report written. Server refuses to serve unverified outputs. Fallback recorded and reproduced. |
-| 3 Design system | pending | | Tokens (type, colour, spacing) and base components defined. Contrast ≥ WCAG AA. |
-| 4 Frontend | pending | | Six sections. Every number comes from a backend response or the verified export. |
-| 5 Integration | pending | | Selectors map to catalog entries. LIVE / PRECOMPUTED / RECORDED states. Error and offline states. |
-| 6 End-to-end | pending | | Browser-tested with screenshots. No console errors. Works through the SSH tunnel. Fallback works. |
+| 2 Verification | DONE | ecfd9a0 | Every critical gate passes on validation rows only. Report written. Server refuses to serve unverified outputs. Fallback recorded and reproduced. |
+| 3 Design system | DONE | (Phase 3–6 commit) | Tokens (type, colour, spacing) and base components defined. Contrast ≥ WCAG AA. |
+| 4 Frontend | DONE | (Phase 3–6 commit) | Six sections. Every number comes from a backend response or the verified export. |
+| 5 Integration | DONE | (Phase 3–6 commit) | Selectors map to catalog entries. LIVE / PRECOMPUTED / RECORDED states. Error and offline states. |
+| 6 End-to-end | DONE | (Phase 3–6 commit) | Browser-tested with screenshots. No console errors. Works through the SSH tunnel. Fallback works. |
 | 7 PDF | pending | | All numbers asserted against sources. Same conclusions as the site. |
 
 ## Environment (Phase 0)
@@ -183,8 +183,73 @@ Recording and serving:
 * The most dramatic flip observed ("…a cup of" tea → coffee) was deliberately not chosen, to avoid cherry-picking.
   The three rule-chosen documents give unbiased examples.
 
+## Phases 3–6 record (design system, frontend, integration, end-to-end)
+
+**Design system (Phase 3)**, in `frontend/tailwind.config.js`, `src/index.css` and `src/components/ui.tsx`.
+* **Background:** near-black `#0b0b0d`.
+* **Type:** Space Grotesk (primary) and JetBrains Mono (numbers and labels), both self-hosted through @fontsource, so the
+  site works without internet access.
+* **Colour roles.** Each hue has one meaning:
+  * lime `#c8f560`: the SAE arm and LIVE;
+  * lilac `#b3a6ff`: the random control;
+  * off-white: the original model;
+  * mint, coral and amber: improved, worse, and not creditable or fragile.
+* **Contrast on the background** (measured), all at or above WCAG AA (4.5):
+
+  | Token | Ratio |
+  |---|---|
+  | fg | 16.8 |
+  | mute | 8.3 |
+  | faint | 5.5 |
+  | sae | 15.6 |
+  | rand | 9.2 |
+
+* **Components.** Evidence chips: confirmed test filled, test outlined, validation muted, descriptive dashed. Source
+  chips: LIVE, RECORDED, PRECOMPUTED, OFFLINE. Also Num (prints "Not measured" for missing values), Section, Segmented,
+  Select and Callout.
+
+**Frontend (Phase 4).** A single page with six sections.
+
+| Section | Content |
+|---|---|
+| 1 Question | The four properties and the splice diagram |
+| 2 Splice Lab | Next-token bars for the original, SAE and random arms (random shown as mean and range); whole-prompt metrics for all three arms; per-position damage; reference bands from A4; the checkpoint's verified research value; reconstruction at the site; provenance |
+| 3 Four properties | The layer × property matrix and trend small-multiples |
+| 4 Training methods | Improved / no clear change / worse / not creditable; pre-registered verdicts; a live A/B splice |
+| 5 Gemma | Manuscript results, plus a separate dashed POST-MANUSCRIPT panel |
+| 6 Conclusions and limitations | Claims, negative results and limitations |
+
+* No scientific number is written in a component. Values come from the API, from the recordings, or from
+  `data/research.json`, which `scripts/export_research.py` builds from 18 committed result files, each with its
+  SHA-256.
+
+**Integration (Phase 5).**
+* Every selector is derived from `catalog.json`.
+* The same port serves `/v1`, through the Vite proxy.
+* Data states: LIVE (health is ok and verified), RECORDED (the backend is down or unverified, or the user chose
+  "use recordings"; only recorded prompts and SAEs can be selected), OFFLINE, and CONNECTING.
+* Request errors are distinguished: input (400/422), unverified (503), network, and not recorded.
+* Fix: each input change now sends exactly one request (previously two).
+* Fix: the method A/B used malformed ids; the export now stores method names.
+
+**End-to-end (Phase 6).** `frontend/e2e/e2e.mjs`, run with puppeteer-core and the system Chrome 150.
+* **21/21 checks** pass against the production build (`vite preview`) with the verified backend.
+* The checks:
+  * all six sections render;
+  * the page shows exactly the API's KL, ΔCE and argmax token;
+  * the identity control is 0;
+  * L1, L3 and L11 each reach a live checkpoint;
+  * a 200-word prompt is rejected with a message and exactly one 400;
+  * the method A/B works live;
+  * the recorded fallback renders;
+  * there is no horizontal overflow at 1280 px;
+  * there are no console errors.
+* The same 21/21 pass through a forwarded port (`localhost:15173` → `127.0.0.1:5173`). This is what an SSH `-L`
+  tunnel gives the laptop.
+  * No real SSH loopback test was run: that would have meant adding a key to `authorized_keys`, which was not done
+    for security reasons.
+* Screenshots and `e2e_results.json` are in `splice_lab/screenshots/`. Vitest: 6/6.
+
 ## Next steps
 
-Phases 3–5 (design system, frontend, integration) are implemented in `splice_lab/frontend`. The research export is
-`splice_lab/scripts/export_research.py`. Next: Phase 6 browser tests (live, recorded, laptop, SSH tunnel), then Phase 7
-(`splice_lab/pdf/`).
+Phase 7: build `splice_lab/pdf/main.pdf` (`build_pdf.py`), then run `check_pdf_numbers.py`.

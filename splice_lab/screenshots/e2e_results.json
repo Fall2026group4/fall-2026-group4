@@ -1,0 +1,111 @@
+{
+ "base": "http://127.0.0.1:5173",
+ "when": "2026-12-05T16:03:33.499Z",
+ "results": [
+  {
+   "name": "section #question rendered",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "section #lab rendered",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "section #properties rendered",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "section #methods rendered",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "section #gemma rendered",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "section #conclusions rendered",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "status chip shown",
+   "ok": true,
+   "detail": "sionsverified 2cb7dc3bLiveuse recordings"
+  },
+  {
+   "name": "live request answered 200",
+   "ok": true,
+   "detail": "L8/base/topk/s42"
+  },
+  {
+   "name": "page shows API KL (whole prompt)",
+   "ok": true,
+   "detail": "0.0910"
+  },
+  {
+   "name": "page shows API ΔCE (whole prompt)",
+   "ok": true,
+   "detail": "0.3976"
+  },
+  {
+   "name": "page shows API argmax token",
+   "ok": true,
+   "detail": " Berlin"
+  },
+  {
+   "name": "identity control exactly zero",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "layer L1 → live checkpoint",
+   "ok": true,
+   "detail": "L1/base/topk/s42"
+  },
+  {
+   "name": "layer L3 → live checkpoint",
+   "ok": true,
+   "detail": "L3/base/topk/s42"
+  },
+  {
+   "name": "layer L11 → live checkpoint",
+   "ok": true,
+   "detail": "L11/base/topk/s42"
+  },
+  {
+   "name": "over-long prompt rejected with message",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "exactly one 400 logged for the bad input",
+   "ok": true,
+   "detail": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+   "name": "methods live comparison renders both SAEs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "recorded fallback renders a result",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no horizontal overflow at 1280 px",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}
