@@ -1,5 +1,14 @@
 # Author approvals and submission requirements
 
+**Team confirmations recorded 2026-12-05:** all authors used ChatGPT (OpenAI) and Claude (Anthropic) — the generative-AI
+declaration now covers both; Professor Amir Hossein Jafari has agreed to his authorship (order and CRediT roles
+unchanged); no author has competing interests (standard declaration kept); Aditi Shukla is the corresponding author;
+funding statement kept; section Mathematical and Computational Analysis; submission planned for 2026-12-07. Remaining:
+the authors agree the final manuscript version before submission; Zenodo DOI (external). The tables below are kept as
+the earlier record.
+
+**CRediT update (2026-12-05):** Conceptualization added to Aditi Shukla, Dhruv Rai and Simbarashe Simbanegavi on the documented evidence in `submission/CONCEPTUALIZATION_RECOMMENDATION.md`; subject to final team agreement.
+
 Status on 2026-12-05 (branch `paper/neural-networks-submission-prep`, journal-compliance revision; not committed). The
 manuscript has no red `\authortodo` placeholders. Everything below needs an author's confirmation before journal submission.
 **Submission requires the approval of all four authors.** The instructor-review version remains at commit `90598de`.

@@ -2041,3 +2041,30 @@ Professor Jafari). No experiment, training, inference or result change. Evidence
 * **Verification:** 54 pages; 0 errors, 0 warnings, 0 undefined references or citations, 0 overfull; claims ledger 83/83.
 * **Next:** author approvals; Elsevier declarations-tool document; corresponding author's postal address and phone;
   institutional-compute confirmation; reference decisions; Editorial Manager biber support check; Zenodo DOI.
+
+## 77. Final Neural Networks handover package (2026-12-05). Status: DONE locally (manuscript change uncommitted; nothing submitted)
+* Team confirmations: all authors used ChatGPT (OpenAI) and Claude (Anthropic); Professor Jafari agreed to authorship;
+  no competing interests; Aditi Shukla corresponding author; funding statement unchanged; section Mathematical and
+  Computational Analysis; submission planned 2026-12-07.
+* Manuscript: consolidated generative-AI declaration covering both tools and human responsibility
+  (`sections/09_declarations.tex`); nothing else changed. Rebuild: 54 pages, 0 errors, 0 undefined; claims ledger 83/83.
+* Handover: `C:\Users\SIMBAH\Desktop\Neural_Networks_Final_Submission` and its ZIP (title page, cover letter dated
+  2026-12-07, highlights, figures, LaTeX source ZIP, declarations, metadata, guide, checksums). Outstanding: Zenodo DOI;
+  final agreement of the manuscript version by the authors before submission.
+
+## 78. Professor Jafari's final textual corrections (2026-12-05). Status: DONE locally (uncommitted; nothing submitted)
+Professor Jafari authorised submission once seven textual corrections were made; no new experiment. Applied on
+`paper/neural-networks-submission-prep`: PCA pattern stated exactly (SAE significantly worse in 52/81, 59/99, 81/90 cells
+under error matching, better in none, rest indistinguishable); identical-token controls stated per objective and the
+JumpReLU-to-BatchTopK architecture change noted; truth-decodability null labelled underpowered; necessity argument removed
+and rank-4 interpretation made descriptive; "information is lost" replaced by reader-decodability wording throughout;
+targeted-objective claims toned down; behaviour and truth regressions explained with the same architecture limitation
+(behaviour beta 0.20, p 0.0002 without architecture effects). Abstract 238 words; highlights 1, 3, 5 revised; claims
+ledger 93/93 (10 rows added). Conceptualization reviewed (recommendation only). Response matrix:
+`research_paper/submission/JAFARI_FINAL_CORRECTIONS_MATRIX.md`. Handover folder and ZIP rebuilt.
+
+## 79. CRediT Conceptualization attribution (2026-12-05). Status: DONE locally (uncommitted)
+Conceptualization added to Aditi Shukla, Dhruv Rai and Simbarashe Simbanegavi, as recommended from the documented record
+(team-reviewed final report §19: research question and four-property framework shared; proposal and D23 reframing);
+Professor Jafari's roles, all other roles, author order and corresponding author unchanged; subject to final team
+agreement (`research_paper/submission/CONCEPTUALIZATION_RECOMMENDATION.md`). Manuscript rebuilt; handover ZIP regenerated.

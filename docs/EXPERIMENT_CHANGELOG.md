@@ -922,3 +922,24 @@ presigned links, credentials, private download scripts, bucket locations or chec
 | `research_paper/submission/` | highlights.docx, EDITORIAL_MANAGER_METADATA, DATA_AND_CODE_AVAILABILITY, SUBMISSION_CHECKLIST, REFERENCE_VERIFICATION_REPORT, FIGURE_PROVENANCE_REPORT (new); cover letter, readiness checklist, file inventory (rewritten) | submission preparation |
 | `research_paper/AUTHOR_CHECKLIST.md`, `research_paper/HIGHLIGHTS_DRAFT.md` | statuses | approvals |
 | `docs/RESEARCH_PROGRESS.md` §76, this file, `docs/RESEARCH_ROADMAP.md` | records | documentation rule |
+
+## 2026-12-05: final handover package (uncommitted)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/sections/09_declarations.tex` | generative-AI declaration covers ChatGPT and Claude | team confirmation |
+| `research_paper/Latex/main.pdf` | rebuilt (54 pages) | |
+| `research_paper/AUTHOR_CHECKLIST.md`, `docs/RESEARCH_PROGRESS.md` §77, this file | confirmations recorded | documentation rule |
+
+## 2026-12-05: Professor Jafari's final corrections (uncommitted)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/sections/{00_abstract,01_introduction,03_background,05_results,06_discussion,07_limitations,08_conclusion,10_appendix}.tex`, `tables/{t_findings,t_finalphase}.tex`, `main.pdf` | seven textual corrections | instructor review |
+| `research_paper/verification/claims_ledger.csv` (+ checks) | ABS01 snippet; 10 rows for the new PCA counts and the regression | verification |
+| `research_paper/HIGHLIGHTS_DRAFT.md`, `submission/highlights.docx` | highlights 1, 3, 5 | consistency |
+| `research_paper/submission/{JAFARI_FINAL_CORRECTIONS_MATRIX,CONCEPTUALIZATION_RECOMMENDATION}.md` (new) | response matrix; CRediT recommendation | instructor request |
+
+## 2026-12-05: CRediT Conceptualization (uncommitted)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/sections/09_declarations.tex`, `main.pdf` | Conceptualization for the three student authors | documented contributions |
+| `research_paper/submission/CONCEPTUALIZATION_RECOMMENDATION.md`, `research_paper/AUTHOR_CHECKLIST.md`, `docs/RESEARCH_PROGRESS.md` §79, this file | status and rationale | documentation rule |
