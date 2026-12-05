@@ -4,69 +4,77 @@
 activation space by its variance and every input equally. The distinctions a task depends on are often small
 differences between nearly identical activations, such as two prompts that differ in one instruction word, or a
 low-rank direction that separates true from false statements. An SAE can reconstruct each activation well while
-reconstructing such differences poorly, because the errors of two similar inputs need not cancel. Our results show this
-at three levels: the per-pair persona difference is reconstructed with a cosine of only 0.35--0.58 although each prompt
-is reconstructed well; truth information is lost although reconstruction is good; and a located causal effect is
-carried only partly at later sites although a rank-4 subspace carries almost all of it. Reconstruction is the right
-quantity for behaviour, because next-token prediction depends on the whole activation, and that is the one property it
-predicts.
+reconstructing such differences poorly, because the errors of two similar inputs need not cancel. We see this in three
+places: the per-pair persona difference is reconstructed with a cosine of only 0.35--0.58 although each prompt is
+reconstructed reasonably well; re-fitted truth readers lose 0.07--0.12 AUROC; and at layer 8 the reconstruction carries
+about two-thirds of a located causal effect, whereas a rank-4 supervised subspace carries more than 90\,\% of it.
+Reconstruction is closely tied to behaviour, because next-token prediction depends on the whole activation, and
+behaviour is the one property whose within-layer association with reconstruction error we could establish.
 
-\paragraph{The SAE error is structured} Three independent measurements show that SAE errors are not like noise. In most
-GPT-2 SAEs and in all 36 Gemma Scope SAEs tested, splicing the reconstruction damages next-token prediction more than a
-random error of equal norm, and this remains true after data and width scaling reduced the error substantially. In both
-models the error is concentrated along the task's own label direction, by a median factor of 1.7--5.7 in GPT-2 and
-6--34 in Gemma. And a third to a half of the frozen truth-reader drop is aligned with the truth label rather than
-generic. These observations are consistent with the finding that much of the SAE error is linearly predictable from the
-input \citep{engels2024darkmatter}: an error that depends on the input can be systematically aligned with the
-directions the model uses, which a random error of the same size is not. A practical consequence is that the
-norm-matched random error is a necessary control for any behavioural claim, and that a small reconstruction error is
-not reassuring by itself when the remaining error is aligned with what a downstream computation reads.
+\paragraph{How the SAE error is structured} Three measurements show that SAE errors are not isotropic. In most GPT-2
+SAEs and in every Gemma Scope SAE tested at 1{,}024 tokens, splicing the reconstruction damages next-token prediction more
+than an isotropic random error of equal norm, and this remains true after data and width scaling reduced the error
+substantially. In both models the squared error along the task's mass-mean direction exceeds its isotropic expectation,
+by a median factor of 1.7--5.7 in GPT-2 and 6--34 in Gemma. And a third to a half of the frozen truth-reader drop depends
+on which input the error belongs to. These observations are consistent with the finding that much of the SAE error is
+linearly predictable from the input \citep{engels2024darkmatter}. They do not show that SAE errors are more harmful than
+every error of the same size, because all three references are isotropic or, for the frozen reader only, shuffled and
+covariance-matched (Section~\ref{sec:limitations}). In practice, a norm-matched random error is a useful minimum control
+for behavioural claims, and a small reconstruction error is not reassuring by itself when the remaining error is not
+isotropic.
 
-\paragraph{Reader-dependent information} The frozen and re-fitted readers answer different questions, and both are
-useful. The frozen reader asks whether a reconstruction stays where the model's own downstream computation, or an
-analyst's existing probe, expects it; the re-fitted reader asks whether the information is still linearly present.
-Truth-focused fine-tuning improved the first and not the second, so a method can appear to preserve information while
-only recalibrating its output. Conversely, the absence of any affine readout shift in 410 cells shows that
-frozen-reader drops are not a simple distortion that a recalibration would remove. Information claims made through SAEs
-should therefore report both readers, a noise reference of the same norm, and the AUROC headroom of the original
-activation.
+\paragraph{Reader-dependent information} Frozen and re-fitted readers answer different questions. The frozen reader asks
+whether a reconstruction stays where an existing probe, or the model's own downstream computation, expects it; its drop
+can reflect a change in the representation as well as lost information. The re-fitted reader asks whether the label is
+still linearly recoverable from a finite sample. Truth-focused fine-tuning improved the first and not the second, so a
+method can appear to preserve information while only moving reconstructions back towards the original readout. The
+absence of any affine readout shift in 410 cells shows that frozen-reader drops are not a simple distortion that a
+linear recalibration would remove. Without a re-fit-under-noise reference, however, we cannot say how much of the
+re-fitted gap a generic perturbation of the same size would produce. Information claims made through SAEs should report
+both readers, a noise reference of the same norm and the AUROC headroom of the original activation, and should be read
+as statements about those readers rather than as proof that information is destroyed or recoverable.
 
-\paragraph{What a PCA comparison establishes} The SAE-versus-PCA question has no single answer. At equal reconstruction
-error PCA keeps at least as much task information, which says that the SAE's error is not unusually benign for these
-tasks. At an equal number of active dimensions no trained SAE is worse than PCA on held-out data and some are better,
-which says that sparse, input-dependent selection can be more efficient than a fixed subspace of the same size. The two
-statements are compatible because PCA needs several times more dimensions to match the SAE's error. Claims that SAEs
-are better or worse than linear baselines should state which constraint is meant.
+\paragraph{What a PCA comparison establishes} At equal reconstruction error PCA keeps at least as much task information
+on validation data, which indicates that the SAE's error is not unusually benign for these tasks. At an equal number of
+active dimensions no trained SAE was worse than PCA on held-out data, and five held-out cells favoured the SAE, which
+indicates that sparse, input-dependent selection can be more efficient than one fixed subspace of the same size. The
+two statements are compatible because PCA needs several times more dimensions to match the SAE's error. Neither
+establishes equivalence, which the paired intervals were too wide to show. Claims that SAEs are better or worse than
+linear baselines should state which constraint is meant.
 
-\paragraph{Causal preservation and the efficiency of features} The causal results separate two notions that are often
-conflated. The SAE's input-dependent choice of latents is informative: its top latents carry far more of the effect
-than matched random latent sets. But the effect is spread over dozens of latents, the whole reconstruction carries only
-about two-thirds of it at later sites, and a supervised rank-4 subspace carries more than 90\,\%. An SAE basis can
-therefore be informative about an effect without being an efficient or complete description of it. Because our patches
-keep the error term, they measure what the reconstruction carries; establishing that the model's computation is
-mediated by SAE latents requires splicing SAEs into the forward pass, and our attempt to do so did not separate trained
-SAEs from a random-decoder autoencoder.
+\paragraph{Causal preservation and the efficiency of features} The SAE's input-dependent choice of latents is informative
+about the persona effect: its top latents carry far more of it than matched random latent sets. But the effect is spread
+over dozens of latents, the whole reconstruction carries only about two-thirds of it at the later final-token sites, and
+at layer 8 a supervised rank-4 subspace carries more than 90\,\%. The rank-4 result also bears on whether good
+reconstruction is necessary for carrying an effect: a four-dimensional patch, which makes no attempt to reconstruct the
+activation, carries more of this effect at layer 8 than the full reconstruction. This argues against an
+unqualified claim that reconstruction quality is necessary for causal preservation, although it concerns one small
+effect at one site and a subspace fitted to that effect. Because our patches keep the error term, they measure what the
+reconstruction carries; they do not show that individual SAE features are causally necessary, and our attempt to test
+mediation by splicing SAEs into the forward pass did not separate trained SAEs from a random-decoder autoencoder.
 
-\paragraph{Training trade-offs} The improvement experiments show that faithfulness is not one scalar. More data and width
-improved reconstruction and behaviour substantially and confirmed one persona-geometry gain on held-out data, but not
-truth information; a behavioural objective improved behaviour at a cost in reconstruction and, at one site, causal
-preservation; and two truth-targeted objectives improved a frozen reader or an in-distribution re-fitted reader. A
-claim that one SAE is more faithful than another is meaningful only when it names the property, the reader and the
-evidence.
+\paragraph{Training trade-offs} The improvement experiments show that faithfulness is not one scalar. More data, width
+and a new recipe together improved reconstruction and behaviour substantially and gave one confirmed held-out gain in
+persona geometry, but no detectable gain in truth information; a behavioural objective improved behaviour at a small
+cost in reconstruction and, at one site, in causal preservation; and two truth-targeted objectives improved a frozen
+reader or an in-distribution re-fitted reader. A claim that one SAE is more faithful than another is meaningful only
+when it names the property, the reader and the evidence.
 
-\paragraph{Consistency across models} The behavioural and information findings point in the same direction in GPT-2
-Small and Gemma-2-2B: in both, the SAE error is usually more harmful than random error, persona information is lost by
-a re-fitted reader, the loss is shared by a neutral control, and the error is enriched along task directions. The
-differences in magnitude cannot be attributed to the models, because the SAE families, widths, sparsities, hook points
-and training data differ, and no pair of SAEs is matched. The context-length analysis shows how easily such differences
-arise: most of an apparent cross-model gap at 1{,}024 tokens disappeared at 128 tokens, because the GPT-2 SAEs had never
-seen long contexts.
+\paragraph{Consistency across models} The behavioural and persona-information findings point in the same direction in
+GPT-2 Small and Gemma-2-2B: in both, the SAE error is usually more harmful than isotropic random error, persona
+information is lost for a re-fitted reader, the loss is shared by a neutral control, and the error is not isotropic
+along task directions. In Gemma the information evidence is mainly about the persona task, because truth decoding is at
+ceiling at most layers, and the behavioural result depends on context length at the earliest layers. The differences in
+magnitude cannot be attributed to the models, because the SAE families, widths, sparsities, hook points and training
+data differ and no pair of SAEs is matched; matching by relative depth is descriptive. The context-length analysis shows
+how easily such differences arise: most of an apparent cross-model gap at 1{,}024 tokens disappeared at 128 tokens,
+because the GPT-2 SAEs had never seen long contexts.
 
-\paragraph{Implications for interpretability and recommendations} SAE-based explanations inherit the faithfulness of
-the SAE at the property they rely on. A feature label rests on information preservation, a steering or circuit claim on
-causal preservation, and a claim about what the model computes on mediation. Our results suggest five practices for
-evaluating SAEs: report reconstruction, information, behavioural and causal evidence separately; compare SAE damage
-with a norm-matched random error; report both frozen and re-fitted readers with a noise reference; state which
-constraint a PCA comparison holds equal; and match sparsity on the task prompts before ranking architectures. Context
-length should match the SAE's training distribution, and every result should carry an evidence label that
-distinguishes validation from held-out confirmation.
+\paragraph{Implications and recommendations} SAE-based explanations inherit the faithfulness of the SAE at the property
+they rely on. A feature label rests on information preservation, a steering or circuit claim on causal preservation,
+and a claim about what the model computes on mediation. Our results suggest five practices for evaluating SAEs: report
+reconstruction, information, behavioural and causal evidence separately; compare SAE damage with a norm-matched random
+error, and preferably with anisotropic references too; report both frozen and re-fitted readers with a noise reference;
+state which constraint a PCA comparison holds equal; and match sparsity on the task prompts before ranking
+architectures. Context length should match the SAE's training distribution, and every result should carry an evidence
+label that distinguishes validation from held-out confirmation.

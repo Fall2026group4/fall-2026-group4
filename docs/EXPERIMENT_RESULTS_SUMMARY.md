@@ -1095,3 +1095,22 @@ random directions per layer; empirical p = (1 + #controls ≥ effect)/601; BH wi
 
 Source: `results/geometry_of_truth/causal_truth_steering/summary.csv`.
 
+
+## Post hoc: XB_H1 with 200,000 bootstrap resamples (2026-12-01; EXPLORATORY, not pre-registered)
+Same statistic, document resampling, pairing and Holm families as the frozen analysis; seed 20261201; reproduces all 752
+frozen p-values at 1,000 resamples. Smallest attainable p 5 × 10⁻⁶ (was 0.001); smallest Holm-adjusted p over 159 cells
+7.95 × 10⁻⁴ (was 0.159).
+
+| Arm | Model, corpus | Cells | Holm-supported (1,000 → 200,000) | Holm-contradicted (200,000) | Uncorrected CI supported |
+|---|---|---|---|---|---|
+| A4, 128 tokens | GPT-2, OWT-XM | 159 | 0 → 146 | 0 | 149 (unchanged) |
+| A4, 128 tokens | GPT-2, Pile | 159 | 0 → 141 | 0 | 148 (unchanged) |
+| A4, 128 tokens | Gemma, OWT-XM / Pile | 26 / 26 | 26 / 23 (unchanged) | 0 | 26 / 23 |
+| primary, 1,024 | GPT-2, OWT-XM / Pile (excluded arm) | 159 / 159 | 0 → 110 / 133 | 45 / 24 | 110 / 133 |
+| primary, 1,024 | Gemma (shared + own) | 52 + 12 | 64 (unchanged) | 0 | 64 |
+
+Source: `results/cross_model/posthoc_xb_highres_bootstrap/`. No pre-registered verdict changed.
+
+Manuscript corrections of 2026-12-01 (values from committed files): R4 L8 ΔCE improvement 17.41 % vs control (K1), 17.04 %
+vs base (K4); error-term truth AUROC 0.61–0.68; S5 frozen gaps (layers 6–11) own error 0.26–0.31, isotropic 0.23–0.30,
+covariance-matched 0.20–0.26, shuffled 0.15–0.20.

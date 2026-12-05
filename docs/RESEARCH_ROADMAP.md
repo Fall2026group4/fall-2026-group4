@@ -502,3 +502,26 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
   Neural Networks abstract and highlight limits; author items; merge of `origin/main` (changelog conflict) and PR #61.
 * DONE (2026-11-29, publication cleanup, uncommitted): Figs. 2, 3, 5, 7 redrawn; spelling; Tables 1, 2, J.32; landscape
   F.17-F.18; bibliography formatting; appendix float placement; AI-declaration wording (`docs/RESEARCH_PROGRESS.md` §70).
+
+## 2026-12-01 (journal manuscript revision, Professor Jafari's review)
+* DONE locally (uncommitted): manuscript revision for items A–L, language, provisional four-author title page,
+  finding-to-evidence table, claims ledger (79/79), post hoc 200,000-resample bootstrap (exploratory), submission
+  documents in `research_paper/submission/`. See `docs/RESEARCH_PROGRESS.md` §73.
+* NEXT: author review on 2026-12-02 (Professor Jafari, Aditi Shukla, Dhruv Rai); approval by all four authors;
+  instructor confirmation of R4 17.4 %; browser check of the Neural Networks Guide for Authors; checkpoint archive
+  decision; user commit/merge; submission by the corresponding author (F3; evidence due 2026-12-08).
+* PROPOSED (not run): behavioural covariance-matched and shuffled-error controls; variance-matched enrichment reference;
+  re-fit-under-noise reader; depth × token-position causal design; post hoc re-analysis of the A4 context-change
+  comparison (324 rows); public checkpoint archive (`research_paper/submission/CHECKPOINT_ARCHIVAL_PLAN.md`).
+
+## 2026-12-01 (closeout)
+* DONE locally: R4 percentage numerically resolved (instructor confirmation pending); checkpoint inventory and archive
+  package documents (`research_paper/archive/`); proofreading. See `docs/RESEARCH_PROGRESS.md` §74.
+* NEXT (archive, F3): Aditi's read-only AWS/EBS access check; Dhruv: Kaggle rebuild location; author approval of
+  release, licence and creators; package + verify + Zenodo sandbox + draft + publish + download-verify; then the
+  post-publication data statement in the manuscript.
+
+## 2026-12-04 (checkpoint availability)
+* DONE locally: manuscript availability statement updated from PR #67 (512 cleared and staged, 385 withheld, no DOI).
+* NEXT: review and merge PR #67; Zenodo metadata approval by all four authors; publish the 512; Geometry of Truth
+  permission and RepE agreement for the 385; post-publication statement with the verified DOI.
