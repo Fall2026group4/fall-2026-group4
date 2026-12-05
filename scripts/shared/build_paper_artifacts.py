@@ -728,7 +728,7 @@ def table_r5():
             '(range over archs) \\\\\n\\midrule\n')
     write_table('t_r5', head + rows,
                 'R5: share of the persona effect $T_k/T_{\\text{full}}$ carried by rank-$k$ subspaces at the M4 sites '
-                '(VALIDATION; fitted on TRAIN pairs). For reference, the SAE whole reconstruction carries 0.94--0.97 '
+                '(VALIDATION; fitted on TRAIN pairs). For reference, the SAE whole reconstruction carries 0.93--0.97 '
                 '(L1), 0.62--0.67 (L8) and 0.62--0.68 (L11) for the old SAEs (M4). DAS shares above 1 are possible '
                 'because the single-site full patch does not fully restore $p_H$.', 'tab:r5', ['r5_summ'], 'llcccc')
 

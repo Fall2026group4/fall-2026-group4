@@ -853,6 +853,35 @@ No result changed. The history scan found no other rewritten row (only `9446e56`
 | `reports/Latex_report/tables/ms/t_rlm_finetune_split.tex` (new), `sections/A_appendix.tex` | 9-column RLM-RP table split into two tables with identical rows; IMP-L L0 table alone on a landscape page; Gemma appendix figure placement | readability; no value removed |
 | `reports/Latex_report/main.tex`, `sections/00_titlepage.tex`, `00_abstract.tex`, `00_reading_guide.tex`, `16_evidence.tex` | TOC number widths and caption line breaking; "Submission deadline"; pre-registration scope in the abstract; compact reading guide; Section 16 held-out evidence listed in full, XF and XC-3 rows added | presentation and scientific-wording review |
 
+## 2026-12-01: journal manuscript revision for Professor Jafari's review (uncommitted; no experiment rerun)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/main.tex` | Amir Hossein Jafari added as second author with GW Data Science Program affiliation; comment on provisional status | co-authorship agreed 2026-12-01 |
+| `research_paper/Latex/sections/00_abstract.tex`, `01_introduction.tex`, `03_background.tex`, `04_methodology.tex`, `05_results.tex`, `06_discussion.tex`, `07_limitations.tex`, `08_conclusion.tex` | scientific qualifications and corrections (items A–K) and language revision | instructor review |
+| `research_paper/Latex/sections/09_declarations.tex` | CRediT for Professor Jafari; acknowledgement removed; data statement names public SAEs | authorship |
+| `research_paper/Latex/sections/10_appendix.tex` | R2 schedule; base-SAE convergence; bootstrap formula, floor and post hoc result; S5 ranges and input-specific wording; Gemma Holm families; final-phase table moved here | corrections |
+| `research_paper/Latex/tables/t_findings.tex` (new) | one-page finding-to-evidence table | item G |
+| `research_paper/Latex/tables/t_finalphase.tex`, `t_r5.tex` | caption and row qualifications; 0.93–0.97 | items J, K2 |
+| `research_paper/Latex/references.bib` | PMLR pages for `paulo2024automatic` | verified citation (report check) |
+| `research_paper/Latex/main.pdf` | rebuilt (53 pages; main article 29) | |
+| `scripts/shared/build_paper_artifacts.py` | R5 caption string 0.94 → 0.93 | keep regenerated table consistent with Table D.4 |
+| `scripts/cross_model/26_posthoc_xb_highres_bootstrap.py` (new), `results/cross_model/posthoc_xb_highres_bootstrap/` (new) | post hoc 200,000-resample re-analysis of XB_H1 | item J (exploratory) |
+| `research_paper/verification/` (new) | claims ledger, checker, check output, numerical verification report | verification |
+| `research_paper/submission/` (new) | response matrix, contribution audit, cover letter, readiness checklist, file inventory, checkpoint archival plan | publication preparation |
+| `research_paper/AUTHOR_CHECKLIST.md`, `research_paper/HIGHLIGHTS_DRAFT.md` | four-author approvals; revised highlights | authorship; item F/H |
+| `docs/RESEARCH_PROGRESS.md` §73, this file, `docs/EXPERIMENT_RESULTS_SUMMARY.md`, `docs/RESEARCH_DECISIONS.md` D58, `docs/RESEARCH_ROADMAP.md`, `docs/results_registry.md`, `docs/experiment_manifest.csv` | records | documentation rule |
+
+## 2026-12-01 (closeout): R4 percentage, checkpoint-archive preparation, proofreading (uncommitted; nothing uploaded)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/sections/05_results.tex` | R4 means printed to four decimals with a note on unrounded means; Figures 6 and 8 `[!t]`; "norm-matched" | Task A; layout |
+| `research_paper/Latex/sections/02_related_work.tex`, `08_conclusion.tex`, `04_methodology.tex`, `10_appendix.tex`, `tables/t_findings.tex` | "shows"; repetition removed; Table J.32 moved to end of App. H; terminology | proofreading |
+| `research_paper/Latex/main.pdf` | rebuilt (54 pages) | |
+| `research_paper/submission/R4_RESOLUTION.md` (new) | R4 comparison table and draft reply | Task A |
+| `research_paper/archive/` (new) | inventory (`CHECKPOINT_MANIFEST.csv`, `SHA256SUMS.txt`, `EXPERIMENT_CHECKPOINT_MAPPING.csv`, `tier_summary.csv`, `build_archive_manifest.py`) and archive documents; guarded `zenodo_upload.py` | Task B |
+| `research_paper/submission/CHECKPOINT_ARCHIVAL_PLAN.md` | marked superseded by `research_paper/archive/` (content kept) | Task B |
+| `research_paper/submission/PROFESSOR_FEEDBACK_RESPONSE_MATRIX.md`, `JOURNAL_READINESS_CHECKLIST.md`, `SUBMISSION_FILE_INVENTORY.md`, `research_paper/AUTHOR_CHECKLIST.md`, `research_paper/verification/{claims_ledger.csv,claims_check.*,NUMERICAL_VERIFICATION_REPORT.md}` | statuses, R4 rows, page counts | records |
+| `docs/RESEARCH_PROGRESS.md` §74, this file, `docs/RESEARCH_DECISIONS.md` D59, `docs/RESEARCH_ROADMAP.md` | records | documentation rule |
 
 ## 2026-12-04: checkpoint release handover (documentation only; no experiment run, no result or checkpoint changed)
 
@@ -868,3 +897,13 @@ Verification behind the docs: all 897 registered checkpoints were hash-checked a
 instance. The 21 archives were dry-run packed and every member re-hashed (897/897). After the private upload,
 the 11 shared archives were re-downloaded and verified (512/512 checkpoints, 11/11 archive SHA-256, 0 problems). No
 presigned links, credentials, private download scripts, bucket locations or checkpoint weights are committed.
+
+## 2026-12-04: checkpoint availability in the manuscript (uncommitted; PR #67 read only, not merged)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/sections/09_declarations.tex` | Data and code availability: 897 verified, 512 prepared for Zenodo (pending), 385 withheld with reasons | PR #67 handover |
+| `research_paper/Latex/sections/07_limitations.tex` | pointer to the availability statement | consistency |
+| `research_paper/Latex/main.pdf` | rebuilt (53 pages) | |
+| `research_paper/archive/{ARCHIVAL_STATUS,README,MISSING_CHECKPOINTS,LICENSING_AUDIT,UPLOAD_CHECKLIST,ARCHIVE_METADATA,DATA_AVAILABILITY_STATEMENTS}.md`, `zenodo_upload.py` | status rewritten; superseded material marked | PR #67 is the operational handover |
+| `research_paper/submission/{PROFESSOR_FEEDBACK_RESPONSE_MATRIX,JOURNAL_READINESS_CHECKLIST,SUBMISSION_FILE_INVENTORY}.md`, `research_paper/AUTHOR_CHECKLIST.md`, `research_paper/verification/NUMERICAL_VERIFICATION_REPORT.md` | statuses and page counts | records |
+| `docs/RESEARCH_PROGRESS.md` §75, this file, `docs/RESEARCH_ROADMAP.md` | records | documentation rule |

@@ -2,12 +2,15 @@
 
 We asked whether reconstructing a language model's activations accurately is enough to preserve the information,
 behaviour and causal effects the model uses, and measured the four properties separately in GPT-2 Small and
-Gemma-2-2B. Reconstruction quality is informative about behaviour: within a layer it predicts the damage caused by
-splicing the reconstruction into the model, and the remaining error is more harmful than a random error of the same
-size in most GPT-2 SAEs and in every Gemma SAE tested. It is not a reliable guide to the other properties. Information
-estimates depend on whether the reader is frozen or re-fitted and on what a PCA baseline is matched on; the
-reconstruction carries most of a located causal effect at an early site but only about two-thirds of it at later sites;
-and scaling data and width improves reconstruction and behaviour on held-out data without a detectable gain in truth
-information. Reconstruction quality is therefore necessary but not sufficient evidence that an SAE is faithful.
-Evaluations of SAEs, and interpretability claims made through them, should report the property they rely on, the
-reader and the comparison constraint, and the evidential status of each result.
+Gemma-2-2B. Reconstruction quality is informative about behaviour: within a layer it is associated with the damage
+caused by splicing the reconstruction into the model, and the remaining error is more harmful than an isotropic random
+error of the same norm in most GPT-2 SAEs and in every Gemma SAE tested at 1{,}024-token contexts. It is not a reliable
+guide to the other properties. Whether it is independently associated with truth-information loss could not be
+identified; information estimates depend on whether the reader is frozen or re-fitted and on what a PCA baseline is
+matched on; the reconstruction carries most of a small located causal effect at an early persona-token site but only
+about two-thirds of it at later final-token sites; and retraining with more data, greater width and a new recipe
+improves reconstruction and behaviour on held-out data without a detectable gain in truth information. At the quality
+achieved here, reconstruction is therefore not sufficient evidence that an SAE is faithful; we did not test whether it is necessary, and for one causal effect a low-rank subspace that does not
+reconstruct the activation carried more of the effect than the SAE. Evaluations of SAEs, and interpretability claims
+made through them, should report the property they rely on, the reader, the comparison constraint, the context length
+and the evidential status of each result.

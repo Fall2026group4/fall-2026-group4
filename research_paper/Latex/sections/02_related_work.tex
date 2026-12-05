@@ -34,7 +34,7 @@ with an explicit control and labels every result by its evidential status.
 
 \paragraph{Training for downstream faithfulness} \citet{braun2024e2e} train SAEs end-to-end with a KL objective on the
 model's output distribution and report a Pareto improvement over standard SAEs: more of the network's performance is
-explained with fewer total and fewer simultaneously active latents. \citet{karvonen2025kl} show that a short KL plus
+explained with fewer total and fewer simultaneously active latents. \citet{karvonen2025kl} shows that a short KL plus
 reconstruction fine-tune of a conventionally trained SAE achieves comparable reductions of the spliced loss gap. Our
 behaviour-targeted fine-tune follows the second recipe. Its role here is to measure what such an objective does to the
 other three properties when sparsity is held fixed.

@@ -1,0 +1,58 @@
+% hand-written finding-to-evidence summary (manuscript revision 2026-12-01). No new numbers: every value appears in the
+% Results section and in the result folders listed in Table tab:evidence; see research_paper/verification/claims_ledger.csv.
+\begin{table}[tbp]
+\centering
+\scriptsize
+\caption{Principal findings and the evidence behind them. Evidence levels as defined in Section~\ref{sec:evidence};
+``previously exposed'' test rows had been scored earlier for another quantity.}
+\label{tab:findings}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.165\textwidth}>{\raggedright\arraybackslash}p{0.125\textwidth}%
+>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}%
+>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.145\textwidth}}
+\toprule
+Finding & Experiments & Evidence & Primary result & Key controls & Main limitation \\
+\midrule
+1a. Within a layer, reconstruction error tracks splice damage & M0 (108 base GPT-2 SAEs) & \evlabel{validation} &
+$\beta=0.165$ per log NMSE, Holm $p=0.0008$; holds without architecture effects & Layer and architecture fixed effects;
+within-layer permutation & Base SAEs under-trained; one operating point per architecture \\
+1b. Link between reconstruction error and truth loss not identifiable & M0 & \evlabel{validation} & Holm $p=0.044$ with
+architecture effects, $p=0.89$ without; architecture explains 99.8\,\% of within-layer NMSE variance & As 1a & Three
+architecture configurations per layer \\
+1c. SAE error more harmful than isotropic random error of equal norm & Phase-0 splicing; M6, R3, XB, A4 (Gemma);
+M5 (scaled) & \evlabel{validation}; scaled TopK ratio measured on \evlabel{test} & GPT-2 ratio 0.76--2.89 (median 1.64);
+Gemma 36/36 SAEs and 64/64 cells at 1{,}024 tokens; 49/52 Gemma and 297/318 GPT-2 cells at 128 tokens & Isotropic
+norm-matched error; identity splice; mean ablation & Isotropic reference only; three early Gemma Pile layers fail at
+128 tokens \\
+\midrule
+2a. Truth-information loss depends on the reader & M2, S5 & \evlabel{validation} & AUROC loss: frozen logistic
+0.28--0.29, frozen mass-mean 0.02--0.03, re-fitted 0.07--0.12 & Isotropic, covariance-matched and shuffled-error
+references & No re-fit-under-noise reference; readers are finite-sample estimates \\
+2b. SAE versus PCA depends on the matching constraint & PCA-CM; PCA-CM-T & \evlabel{validation}; \evlabel{test}
+(previously exposed) & Error-matched: SAE worse in 13/20 cells (validation); $k=128$: worse in 0/20, better in 1 held-out
+cell; task-matched $k$: better in 4 held-out cells & Three PCA constraints; equivalence margin $\pm0.02$ & Non-inferiority
+is not equivalence (margin met in 0/40 cells) \\
+2c. Persona information lost in both models, also for a neutral swap & RLM-RP, S2, XT-G & \evlabel{validation} &
+56/56 GPT-2 and 26/26 Gemma cells; neutral swap 27/56 and 26/26 & Neutral one-word swap; headroom normalisation &
+Gemma truth reader at ceiling at 20/26 layers \\
+\midrule
+3a. Causal preservation differs between sites & M3, M4 & \evlabel{validation} & 93--97\,\% at the layer-1 persona token;
+62--68\,\% at layer-8 and layer-11 final tokens & 200 norm-matched random patches; synonym and neutral swaps & Depth and
+token position confounded; one effect of 0.02--0.04 nats \\
+3b. SAE latents informative but not a complete description & M4 top-$k$, R5 & \evlabel{validation} (R5 descriptive) &
+Top-$k$ latents beat matched random sets ($p=0.005$); rank-4 subspace carries 0.91 at layer 8 & Matched random latent
+sets and subspaces & Supervised subspace fitted to this effect; layer 8 only \\
+3c. SAE-specific mediation not shown & SIL & \evlabel{inconclusive} & Trained families retain 0.5--0.92; random-decoder
+control 0.51 & Random-decoder autoencoder & Control also passes the rule \\
+\midrule
+4a. Scaling improves reconstruction and behaviour & R2, M5 & \evlabel{confirmed test} & C1--C3: NMSE $-$31 to $-$74\,\%,
+$\Delta$CE $-$35 to $-$79\,\% & Width ablation; random-decoder SAE & Data ($\sim$1{,}000$\times$), width ($4\times$) and
+recipe changed together \\
+4b. No detectable truth gain from scaling & M5 & \evlabel{test} (previously exposed) & No improvement in the re-fitted
+truth gap; differences at most 0.025 AUROC & PCA reference; random-decoder SAE & MDE 0.05--0.09 AUROC between families \\
+4c. Targeted objectives improve their target only & Method A, R4, TSP, XF & \evlabel{validation}; R4 \evlabel{confirmed
+test}; XF fresh \evlabel{test} & R4 $\Delta$CE $-$17.4\,\% (layer 8); TSP $-0.021$ AUROC in distribution, 0/4 cells on
+fresh cities & Identical-token controls; shuffled, random and PCA subspaces & TSP did not replicate on fresh cities \\
+\bottomrule
+\end{tabular}
+\end{table}

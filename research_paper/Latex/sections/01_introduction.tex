@@ -41,30 +41,36 @@ and does this vary across intervention sites? \textbf{RQ4}: Do better-trained SA
 behaviour- and truth-targeted objectives, improve all four properties or only some of them?
 
 \paragraph{Objectives and design} We study GPT-2 Small \citep{radford2019gpt2}, where we can train our own SAEs at
-every layer with several seeds, locate causal effects in the original model and run pre-registered improvement
-experiments, and Gemma-2-2B \citep{gemmateam2024gemma2}, where public Gemma Scope SAEs let us test whether the
-behavioural and information findings hold for a larger model and an independently trained SAE family. Because the two
-settings differ in model, SAE family, width, sparsity, hook point, data and context length, Gemma is used to test the
-direction of an effect, not to rank the models. Every comparison is paired with a control that separates SAE-specific
-loss from generic perturbation: norm-matched isotropic noise, norm-matched random errors, principal component analysis
-(PCA) under three matching constraints, matched random latent sets and frozen-random-decoder SAEs. Comparisons were
-pre-registered, and the strongest claims were confirmed once on held-out data.
+every layer with several seeds, locate causal effects in the original model and run improvement experiments against
+matched controls, and Gemma-2-2B \citep{gemmateam2024gemma2}, where public Gemma Scope SAEs let us ask whether the
+behavioural and information findings hold for a larger model and an independently trained SAE family. The two settings
+differ in model, SAE family, width, sparsity, hook point, training data and context length, so Gemma is used to test
+the direction of an effect, not to rank the models. Each comparison is paired with a control that separates
+SAE-specific loss from generic perturbation: norm-matched isotropic noise and random errors, principal component
+analysis (PCA) under three matching constraints, matched random latent sets and frozen-random-decoder SAEs. The base
+GPT-2 SAEs were trained on about 100{,}000 unique tokens and were still improving when training stopped, so their
+absolute reconstruction quality is modest; where possible we check conclusions against SAEs trained on about 100 million
+tokens. The early pipeline and exploratory experiments were not pre-registered, and the first fine-tuning pilots had written
+plans but not the full protocol. From the within-layer reanalysis
+onwards, hypotheses, decision rules and script hashes were fixed before each analysis, most of these analyses were
+evaluated on validation data, and a subset was evaluated once on held-out data (Section~\ref{sec:evidence};
+Table~\ref{tab:findings}).
 
 \paragraph{Contributions} The paper makes four contributions, which correspond to its four findings.
 \begin{enumerate}
-\item It shows that reconstruction error is a robust within-layer predictor of behavioural damage but not of
-truth-information loss, and that SAE errors are more harmful to next-token prediction than random errors of the same
-norm in most GPT-2 Small SAEs and in every one of 36 Gemma Scope SAEs tested in Gemma-2-2B (Section~\ref{sec:f1}).
-\item It shows that information-preservation estimates depend on reader adaptation and on the capacity constraint of the
-baseline: frozen probes exaggerate the loss, re-fitted probes reveal a smaller but real loss, and whether an SAE
-preserves more than PCA depends on whether reconstruction error or the number of active dimensions is equalised
+\item Within a layer, reconstruction error is associated with behavioural damage, but its independent association with
+truth-information loss cannot be identified in our design. Spliced SAE errors damage next-token prediction more than
+isotropic random errors of the same norm in most GPT-2 Small SAEs and in every Gemma Scope SAE tested at 1{,}024-token
+contexts (Section~\ref{sec:f1}).
+\item Estimates of information preservation depend on the reader and on the constraint under which an SAE is compared
+with PCA. Frozen and re-fitted readers lead to different conclusions about the same SAE, and whether an SAE preserves
+more than PCA depends on whether reconstruction error or the number of active dimensions is equalised
 (Section~\ref{sec:f2}).
-\item It decomposes a located persona-instruction effect into reconstructed, error and interaction parts and shows that
-the reconstruction preserves most of the effect at an early site but substantially less at later sites
-(Section~\ref{sec:f3}).
-\item It shows that data and width scaling improve reconstruction and behaviour on held-out data without a detectable
-improvement in truth information, and that targeted objectives improve what they optimise and little else
-(Section~\ref{sec:f4}).
+\item For one located persona-instruction effect, the reconstruction carries most of the effect at an early
+persona-token site and about two-thirds at later final-token sites; site depth and token position are confounded in
+this contrast (Section~\ref{sec:f3}).
+\item Data and width scaling improve reconstruction and behaviour on held-out data without a detectable improvement in
+truth information, and targeted objectives improve what they optimise and little else (Section~\ref{sec:f4}).
 \end{enumerate}
 
 \begin{figure}[t]
@@ -82,14 +88,13 @@ Scope JumpReLU SAEs at the output of each layer; the beginning-of-sequence posit
 \label{fig:framework}
 \end{figure}
 
-The study is an evaluation rather than a new SAE architecture. Its novelty lies in three elements that, taken
-together, change how SAE quality should be assessed. The first is the four-property protocol itself: reconstruction,
-information, behaviour and causal preservation are measured on the same SAEs, each against a matched control and with
-an explicit evidence label, so that a gain at one property can be checked at the other three rather than assumed. The
-second is the evidence that SAE reconstruction errors are structured rather than noise-like: in most GPT-2 SAEs and in
-every Gemma SAE tested they damage next-token prediction more than random errors of equal norm, a gap that survives
-large reductions of the error, and they are concentrated along the directions that carry the task label. A
-reconstruction metric cannot reveal either property, because it measures only the size of the error. The third is the
-evidence that information preservation is reader-dependent: frozen and re-fitted readers, and PCA references matched on
-error or on active dimensions, lead to different verdicts about the same SAE. We recommend the protocol, with its
-controls, for future SAE evaluations (Section~\ref{sec:discussion}).
+The study evaluates existing SAE designs rather than proposing a new architecture. Three aspects of the design are
+useful beyond our specific results. First, the four properties are measured on the same SAEs, each with a matched control
+and an explicit evidence label, so a gain at one property can be checked at the other three rather than assumed.
+Second, behavioural damage is compared with that of an isotropic random error of the same norm. In most GPT-2 SAEs and
+in every Gemma SAE tested at 1{,}024 tokens the SAE error is more damaging, which a reconstruction metric cannot reveal
+because it measures only the size of the error. This control establishes that the error is more harmful than isotropic
+noise, not that it is more harmful than every error of the same size. Third, frozen and re-fitted readers, and PCA
+references matched on error or on active dimensions, can lead to different conclusions about the same SAE, so
+information claims need to name the reader and the reference. Section~\ref{sec:discussion} turns these points into
+recommendations for future SAE evaluations.

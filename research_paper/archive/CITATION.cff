@@ -1,0 +1,31 @@
+# PROVISIONAL: creators, title, licence and version require approval by all four authors. No DOI exists yet; add
+# `doi:` only after the Zenodo record is published and the DOI resolves. ORCIDs are added only when supplied.
+cff-version: 1.2.0
+message: "If you use these checkpoints, please cite the archive and the accompanying article."
+type: dataset
+title: "Reconstruction Is Not Faithfulness: Evaluating Information, Behavioural, and Causal Preservation in Sparse Autoencoders — Research Checkpoints and Reproducibility Artifacts"
+authors:
+  - family-names: Shukla
+    given-names: Aditi
+    email: as650@gwu.edu
+    affiliation: The George Washington University
+  - family-names: Jafari
+    given-names: Amir Hossein
+    email: ajafari@gwu.edu
+    affiliation: The George Washington University
+  - family-names: Rai
+    given-names: Dhruv
+    email: dhruvrai01@gmail.com
+    affiliation: The George Washington University
+  - family-names: Simbanegavi
+    given-names: Simbarashe
+    email: s.simbanegavi@gwu.edu
+    affiliation: The George Washington University
+version: "1.0.0-draft"
+repository-code: "https://github.com/Fall2026group4/fall-2026-group4"
+keywords:
+  - sparse autoencoders
+  - mechanistic interpretability
+  - GPT-2
+  - faithfulness
+# license: to be chosen by the authors (e.g. CC-BY-4.0); see LICENSING_AUDIT.md
