@@ -1877,6 +1877,52 @@ and submission steps are in `research_paper/AUTHOR_CHECKLIST.md`. Build: 49 page
 0 undefined references or citations, 0 missing figures, 0 overfull boxes, 43/43 references; body text unchanged apart
 from the corresponding-author footnote and the declarations.
 
+## 72. Final capstone report: comprehensive research record (2026-12-01). Status: DRAFT COMPLETE — committed as efd131a, pushed to report/final-capstone-report, and submitted for independent team review in PR #65. Awaiting peer review, CI validation and merge into main.
+Deliverable F1 (DATS 6501 final report, due 2026-12-05), separate from the journal manuscript. No experiment was run and
+no result file, script, dataset, checkpoint or manuscript file was changed. Evidence label: not applicable (no new
+result); the report labels every result it reports.
+* **Sources:** the instructor-recommended 39-page manuscript LaTeX at `66af595` (its PDF is stale relative to its own
+  source and was not used for numbers), the current manuscript at `ff83215`, committed result files, and this journal.
+  Requirements: Instructor Review #11 (2026-11-29), Professor Jafari's manuscript review e-mail (2026-12-01) and Dhruv
+  Rai's manuscript review.
+* **Output:** `reports/Latex_report/main.pdf`, 103 pages after the presentation cleanup (111 in the first draft), 20 sections and 9 appendices; covers every experiment including
+  provenance-only ones (TI-2, TI-4, TI-3, ladder batch 2, branch-only Method A 5/6/9, the historical RepE line) and the
+  journal-excluded ones (XC-1, XC-2, XC-3, M4-G, C4, KL ablation, P1, Gemma L11 steering).
+* **Corrections relative to the manuscript (all verified against committed files):** R5 caption L1 range 0.93--0.97
+  (was 0.94--0.97); bootstrap minimum p 0.001 (was "about 0.002"; `03_matched_splicing_analysis.py` line 140); historical
+  0.89 -> 0.05 pooling example replaced by valid GoT and OWT examples (Dhruv's review); "necessary but not sufficient"
+  replaced by "not sufficient at achievable quality; necessity not established"; "aligned with the truth label" qualified
+  as input-specific alignment (S5 shuffles break input alignment); 31--74 % / 35--79 % attributed to C1--C3; R4 layer-8
+  improvement 17.4 % vs control (K1) and 17.0 % vs base (K4) (the suggested 17.7 % comes from rounded values; flagged for
+  confirmation); error-term AUROC 0.61--0.68 (was 0.62--0.68); S5 frozen-gap ranges 0.26--0.31 and 0.20--0.26 from
+  `s5_noise_references/by_layer.csv` (README and manuscript: 0.26--0.32 and 0.21--0.26); R2 schedule "linear decay over the
+  last 20 %" per the R2 README (manuscript: "cosine decay"). Instructor items also addressed: 101,600-token base SAEs still
+  improving; ~1,000x data change in scaling; isotropic-only behavioural reference; no re-fit-under-noise reference; 99.8 %
+  architecture share of within-layer NMSE variance; depth x token-position confound; 0.02--0.04-nat effects; Gemma
+  context-length dependence (one Pile layer reverses at 128 tokens); Gemma information persona-only (truth ceiling 20/26);
+  SIL INCONCLUSIVE; non-significance never read as equivalence; checkpoint archival outstanding.
+* **Verification:** `reports/Latex_report/scripts/check_report_numbers.py`: 334/334 ledger rows pass (238 recomputed from
+  result files, 96 traced to committed documents); `number_coverage.py` lists the remaining prose numbers (mostly sample
+  sizes, constants and repeats) for manual review. `verify_citations.py` plus manual checks: 44/44 entries verified (arXiv,
+  Crossref, PMLR, NeurIPS proceedings, OpenReview, live URLs). Clean `latexmk` build: 0 errors, 0 undefined references or
+  citations; one 1.7 pt overfull line inside a caption copied unchanged from the manuscript.
+* **Next steps:** (1) independent team review of PR #65 (Dhruv Rai's review procedure: rebuild, re-run
+  `check_report_numbers.py` and `verify_citations.py`, spot-check ledger rows and prose numbers); (2) each team member
+  confirms or edits their contribution paragraph (report Section 19); (3) CI validation of PR #65; (4) confirm the R4
+  percentage wording (17.4 % / 17.0 % committed vs 17.7 % suggested) with the instructor; (5) merge PR #65 into `main`
+  after approval; (6) submit the report by the 2026-12-05 deadline.
+* **Presentation and wording cleanup (2026-12-01, after the user's review of the 111-page draft):** short List-of-Figures
+  and List-of-Tables captions (full captions kept in the body; copied tables' headers record the addition); nearly empty
+  pages removed (reading guide on one page; Gemma appendix figures placed with their text); the 9-column RLM-RP
+  fine-tuning table split column-wise into two portrait tables with identical rows (`tables/ms/t_rlm_finetune_split.tex`)
+  and the IMP-L sparsity table given its own landscape page; caption overflow and TOC subsection-number spacing fixed;
+  title page reads "Submission deadline"; the abstract states that pre-registration applies from 8 November and not to
+  earlier pipeline, exploratory and pilot experiments; Section 16 now lists all held-out evidence (base reconstruction,
+  M5 incl. R4, H1-TEST, PCA-CM-T, XF, C4, XC-2, XC-3) instead of implying that everything else is validation, labels the
+  structured-error row as validation with a descriptive test measurement, and adds principal-findings rows for XF (P1, P2)
+  and XC-3. No value, classification, figure or table removed; the 17.4 % vs 17.7 % item remains open for the instructor.
+  Rebuilt: 103 pages, 0 errors, 0 warnings, 0 overfull boxes; ledger 334/334; citations 44/44.
+
 ## 73. Journal manuscript revision for Professor Jafari's review (2026-12-01). Status: DONE locally, awaiting author review (not committed, not pushed, not submitted)
 Numbered 73 because §72 (final capstone report) exists on `report/final-capstone-report` (PR #65), which is not merged
 here. Branch `paper/instructor-final-revisions` at `ff83215`. This is a manuscript revision, not part of the experimental

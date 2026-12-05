@@ -1,194 +1,113 @@
-\documentclass[11pt]{article}
-
-\usepackage[margin=1in]{geometry}
-\usepackage{natbib}
+% Final capstone report (DATS 6501, Fall 2026). Comprehensive research record: every experiment, including unsuccessful,
+% superseded, inconclusive and provenance-only investigations. Separate deliverable from the journal manuscript in
+% research_paper/Latex/ (which keeps only the strongest findings).
+% Build (from this folder): latexmk -pdf main.tex
+% Sources: historical manuscript LaTeX at commit 66af595 (the instructor-recommended 39-page foundation), the verified
+% current manuscript at ff83215, committed result files and experimental documentation. Numbers are checked against
+% committed results by scripts/check_report_numbers.py (ledger: verification/claims_ledger.csv).
+\documentclass[11pt,letterpaper]{article}
+% Do not write absolute file paths of included figures (PTEX.FileName) into the PDF.
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=-1\relax\fi
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{adjustbox}
 \usepackage{graphicx}
-\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{rotating}
+\usepackage{longtable}
+\usepackage{placeins}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{tocloft}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do\.\do\-\do\_}
 
-\title{SAE-Faithful: Are Sparse Autoencoder Features Causally Faithful to Their Auto-Generated Labels?}
-\author{Aditi Shukla \and Dhruv Rai \and Simbanegavi Simbarashe}
-\date{\today}
+\graphicspath{{fig/ms/}{fig/gen/}}
+\setlength{\cftfignumwidth}{3em}
+\setlength{\cfttabnumwidth}{3em}
+\setlength{\cftsecnumwidth}{2em}
+\setlength{\cftsubsecnumwidth}{3.2em}
+% Captions may stretch inter-word space rather than overflow on long, unbreakable file paths.
+\DeclareCaptionFont{sloppy}{\sloppy}
+\captionsetup{font={small,sloppy}}
+\setlist{itemsep=2pt,topsep=3pt}
+\emergencystretch=3em
+
+% Evidence labels, rendered in small capitals whatever case is passed in (same macro as the journal manuscript).
+\newcommand{\evlabel}[1]{\textnormal{\textsc{\MakeLowercase{#1}}}}
+% A generated table file set on a landscape page without its own float wrapper.
+\newcommand{\sidewaysinput}[1]{\begingroup\def\table[##1]{\begingroup}\def\endtable{\endgroup}\input{#1}\endgroup}
+% Repository paths are set with \url{...}, which breaks after / . - _ (see \UrlBreaks above).
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small DATS 6501 Capstone, Fall 2026}
+\fancyhead[R]{\small Faithfulness of Sparse Autoencoders}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
 
 \begin{document}
-\maketitle
 
-% ---------------------------------------------------------------------
-% This is a working skeleton, committed now so the document exists and
-% gets added to incrementally (Instructor Review #2: "A document that
-% exists gets added to; a document that does not exist gets written in a
-% panic in December."). Literature review below is a first-pass draft
-% covering the required >=10 cited works -- expand/refine as the semester
-% continues, but the structure and citations should not need to be
-% rebuilt from scratch.
-% ---------------------------------------------------------------------
+\pagenumbering{alph}% title page gets its own anchor (avoids a duplicate page.1 destination)
+\input{sections/00_titlepage}
 
-\begin{abstract}
-Sparse Autoencoders (SAEs) decompose language-model activations into
-sparse, often human-interpretable features. We investigate whether SAE
-features that receive plausible-sounding auto-generated labels are also
-\emph{causally faithful} to those labels -- that is, whether deliberately
-strengthening a feature moves model behavior toward the concept its label
-describes. We benchmark this with a steering-based evaluation across
-multiple SAE architectures (ReLU, TopK, JumpReLU) and models (GPT-2 Small,
-Gemma-2-2B).
-\end{abstract}
+\pagenumbering{roman}
+\input{sections/00_abstract}
+\clearpage
+{\hypersetup{linkcolor=black}\tableofcontents}
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
+\input{sections/00_reading_guide}
+\clearpage
+\pagenumbering{arabic}
 
-% NOTE (2026-11-13): the title and abstract above still describe the September framing (auto-generated labels and
-% steering). The research question the project now answers is stated below; changing the title/abstract is a team
-% decision and is left pending. Sections below cover the GPT-2 Small work (Aditi); Gemma-2-2B subsections are marked
-% PENDING for the teammates who ran them. Full detail, tables and figures: research_paper/Latex/ (the paper).
-% Unless marked TEST, every number is a VALIDATION finding.
+\input{sections/01_introduction}
+\input{sections/02_evolution}
+\input{sections/03_literature}
+\input{sections/04_background}
+\input{sections/05_data}
+\input{sections/06_infrastructure}
+\input{sections/07_methodology}
+\input{sections/08_reconstruction}
+\input{sections/09_behaviour}
+\input{sections/10_information}
+\input{sections/11_causal}
+\input{sections/12_improvement}
+\input{sections/13_gemma}
+\input{sections/14_controls}
+\input{sections/15_provenance}
+\input{sections/16_evidence}
+\input{sections/17_discussion}
+\input{sections/18_reproducibility}
+\input{sections/19_contributions}
+\input{sections/20_conclusion}
 
-\section{Introduction}
-Sparse autoencoders (SAEs) are used to explain what language models represent, which presumes that an SAE
-reconstruction is a faithful stand-in for the activation it replaces \citep{bricken2023monosemanticity,
-cunningham2023sparse, gao2024scaling}. We ask: \emph{can SAE reconstruction of frozen LLM activations be improved
-while preserving truth-related information and causal behaviour across transformer layers?} We separate four levels
-that are often conflated: (i) reconstruction quality (NMSE, explained variance, cosine, L0); (ii) preservation of task
-information (frozen and re-fitted probes on reconstructions); (iii) behavioural faithfulness (splicing the
-reconstruction into the forward pass: next-token KL and cross-entropy increase); and (iv) causal faithfulness (how
-much of a located causal effect the reconstruction carries). We study GPT-2 Small \citep{radford2019gpt2} at all 12
-layers with in-house ReLU, TopK and JumpReLU SAEs, on OpenWebText (OWT), the Geometry of Truth (GoT) true/false
-statements \citep{marks2023geometry} and a persona-honesty task derived from RepE \citep{zou2023representation}.
-
-
-\section{Related Work / Literature Review}
-\label{sec:litreview}
-
-This section summarizes prior work most relevant to SAE-Faithful and
-states explicitly how our project differs from each.
-
-\subsection{Sparse autoencoders for interpretability}
-
-\citet{cunningham2023sparse} and \citet{bricken2023monosemanticity} showed
-that sparse autoencoders trained on language-model activations recover
-directions that are substantially more monosemantic than raw neurons,
-establishing SAEs as a practical interpretability tool and introducing the
-now-standard ReLU SAE formulation we use as one of our three architectures.
-\emph{Difference:} both works focus on discovering and qualitatively
-describing interpretable features; neither tests whether a feature's label
-is \textbf{causally} accurate via steering, which is our central benchmark.
-
-\citet{gao2024scaling} introduced the TopK SAE, which enforces a fixed
-number of active features per example instead of relying on an L1 penalty,
-improving the accuracy/sparsity tradeoff at scale. \citet{rajamanoharan2024jumping}
-introduced JumpReLU SAEs, which use a learned per-feature activation
-threshold to improve reconstruction fidelity without sacrificing sparsity.
-\emph{Difference:} both papers evaluate architecture quality via
-reconstruction loss and downstream-task probing, not via a causal
-steering-based faithfulness benchmark comparing labels to behavior -- our
-Phase 6 cross-architecture comparison is designed to test whether these
-architectural differences translate into different causal faithfulness,
-not just different reconstruction quality.
-
-\subsection{Base models and pretrained SAE resources}
-
-\citet{radford2019gpt2} introduced GPT-2, the primary model family (GPT-2
-Small) used for our experiments, chosen for its small size and wide
-availability of pretrained SAEs. \citet{gemmateam2024gemma2} introduced
-Gemma 2, and \citet{gemmascope2024} released Gemma Scope, a suite of
-pretrained SAEs across Gemma 2 layers; we use Gemma-2-2B with Gemma Scope
-as our secondary, larger-scale comparison model (Research Question 9:
-whether GPT-2-Small findings generalize). \emph{Difference:} these are
-model/tooling releases rather than faithfulness studies; we build directly
-on top of them rather than replicating their contributions.
-
-\citet{saelens2024} (SAELens) and \citet{transformerlens2022}
-(TransformerLens) are the libraries used throughout this project to load
-models, cache activations, and register the forward hooks used for causal
-steering (see \texttt{src/models/gpt2\_sae.py}, \texttt{src/sae/steering.py}).
-\citet{neuronpedia} provides independently auto-generated feature labels
-that we cross-check our own feature-label findings against (e.g. Feature
-974 on GPT-2 Small being independently described as relating to
-``mentions of Paris,'' see \texttt{results/phase1\_observations.md}).
-\emph{Difference:} we treat Neuronpedia's labels as an independent
-cross-check on labels, not as ground truth for causal faithfulness, which
-is exactly the gap this project measures.
-
-\subsection{Concept detection and representation-level evaluation}
-
-\citet{marks2023geometry} (Geometry of Truth) show that true/false
-statement representations in language models are approximately linearly
-separable, and release a dataset of true/false statements we use for
-Phase 5 concept-detection experiments (see
-\texttt{cookbooks/03\_geometry\_of\_truth\_eda.ipynb}).
-\citet{zou2023representation} (Representation Engineering / RepE) propose
-extracting behavioral directions (e.g. honesty, harmlessness) from
-contrastive example pairs and using them for both interpretation and
-control. \emph{Difference:} both works focus on discovering or steering
-along a \emph{model-level} representation direction; we instead ask
-whether an already-labeled \emph{SAE feature} direction is faithful to its
-label, using their datasets/methodology as concept-detection benchmarks
-(Precision/Recall/F1/AUROC) rather than as the primary steering
-mechanism.
-
-\section{Methods}
-\paragraph{SAEs.} All SAEs read \texttt{blocks.$L$.hook\_resid\_pre}, with BOS excluded from training and splicing.
-The baseline is 108 SAEs (12 layers $\times$ ReLU/TopK/sigmoid-surrogate JumpReLU $\times$ 3 seeds), width 3,072,
-trained on OWT at L0 $\approx$ 128, one uninterrupted 15k-step protocol. The improved ``R2'' SAEs are width 12,288,
-trained on 100M streamed OWT tokens with the TopK recipe of \citet{gao2024scaling} (AuxK), BatchTopK
-\citep{bussmann2024batchtopk} and ReLU, at layers 1, 8 and 11, plus a frozen random-decoder TopK control
-\citep{korznikov2026random}. ``R4'' fine-tunes the R2 TopK SAEs with an output-KL term at fixed L0
-\citep{braun2024e2e, karvonen2025kl}, against an MSE-only control. The public res-jb SAEs \citep{bloom2024gpt2} are an
-external reference.
-\paragraph{Sparsity matching.} Architectures are compared only when OWT L0 is within $\pm$10\,\% of 128; unmatched
-runs are flagged and excluded from rankings.
-\paragraph{Information.} Probes are fitted on \emph{original} activations of training rows and applied frozen to
-reconstructions; re-fitted probes are trained on reconstructions of the same training rows. GoT uses the pooled
-\texttt{cities}+\texttt{neg\_cities} sets (2,992 statements, city-grouped splits). References: norm-matched noise and
-PCA fitted on OWT training activations.
-\paragraph{Behaviour and causality.} The reconstruction replaces the activation at every non-BOS position; we report
-$\Delta$CE and KL$(p_{\mathrm{orig}}\|p_{\mathrm{spliced}})$ on held-out OWT. For causality we use an equal-length persona
-task (RepE-LM: one-token honest/dishonest swaps), locate where GPT-2 carries the persona effect by activation patching,
-and decompose that effect into the part carried by the SAE-reconstructed activation difference and the part carried by
-the error term.
-\paragraph{Evaluation discipline.} Every experiment was pre-registered with file hashes; a single confirmatory TEST
-pass (M5) was run once for OWT and GoT. RepE-LM has no evaluated test split yet, so honesty results are validation
-findings.
-
-\section{Experiments and Results}
-\paragraph{Reconstruction degrades with depth.} OWT test explained variance is 0.93--0.95 at layers 0--2 and
-0.76--0.82 at layer 11 for the baseline SAEs.
-\paragraph{Reconstruction and behaviour can be improved (TEST).} Against the baseline, R2 SAEs lower OWT NMSE by
-30.8--73.7\,\% and spliced $\Delta$CE by 35.5--78.8\,\% at layers 1, 8 and 11, on every seed pair (M5). At layer 8,
-TopK NMSE falls from 0.160 to 0.094 and $\Delta$CE from 0.133 to 0.062 nats. R4 lowers $\Delta$CE by a further
-16--17\,\% at fixed L0, with a small NMSE regression (+2\,\%).
-\paragraph{Truth information does not follow (TEST).} On GoT, no comparison changes the re-fitted probe gap (0/34
-cells). The frozen original probe's drop on reconstructions (0.19--0.32 AUROC) is mostly reproduced by isotropic norm-matched
-noise, but the SAE's own errors reassigned to other inputs reproduce only 50--67\,\% of it at layers 6--11, so part
-of it is label-aligned SAE error; re-fitted probes lose 0.03--0.11 AUROC. At equal OWT reconstruction error PCA keeps at least as much truth
-information as the SAEs; that comparison uses 298--519 PCA components against about 128 active SAE latents
-(Section~\ref{sec:pca-note}).
-\paragraph{Persona and causal faithfulness (VALIDATION).} The SAE-reconstructed activation difference carries
-93--97\,\% of the persona effect at the layer-1 persona token but only 62--68\,\% at the layer-8 and layer-11 final
-token. R2 raises this to 0.726 for TopK at layer 8 (from 0.625). On a held-out RepE-LM test split, read once (TEST,
-Holm over 13 cells), this gain passes the seed-level rule for TopK (0.602 $\to$ 0.729, $p=0.021$; not robust once statement sampling
-is added) but not for BatchTopK against
-JumpReLU (+0.072, $p=0.058$); the persona pair-direction gain is confirmed in 9 of 9 cells; and a test-only neutral
-control exceeded its 0.55 floor at layers 8 and 11. The persona effect itself is small (0.022 nats at layer 8). R4 lowers causal preservation at layer 11 (0.694 $\to$ 0.671).
-\paragraph{Gemma-2-2B.} PENDING: to be written by the teammates who ran the Gemma steering and Gemma Scope
-experiments.
-
-\section{Discussion}
-\label{sec:pca-note}
-Faithfulness is level-specific. Better reconstruction reliably improves behavioural faithfulness, but it does not
-make an independent reader recover more truth information, and a behaviour-targeted fine-tune can cost causal
-preservation. Three limitations bound these conclusions. First, the GoT comparisons have limited sensitivity: seed
-variability (sd 0.004--0.024) is as large as the observed differences, so a null result there is not evidence of
-preservation; between-family GoT comparisons cannot reliably detect changes smaller than about 0.05--0.09 AUROC.
-Second, the PCA reference is matched on reconstruction error, not on capacity. With PCA fixed at 128 dimensions, the
-SAEs' per-token active budget, trained SAEs are better under the study's per-cell comparison criterion in 3 of 20 GoT
-comparisons and not worse in the remaining 17 (8 of 20 when PCA is matched to task-specific SAE activity; validation),
-so conclusions about representational faithfulness depend on the comparison constraint. Third, the SAE-selected feature patches keep the error term, which makes them
-mathematically equivalent to adding an input-dependent decoder-space vector to the raw activation; they show that the
-SAE selects directions that carry the effect, not that the effect is mediated by the SAE.
-
-\section{Conclusion}
-Training larger SAEs on more data with a modern recipe improves reconstruction and behavioural faithfulness on held-out
-data, but truth information measured by independent probes does not improve, and on held-out persona data only the pair-direction representation gain and the TopK layer-8 cells (causal share and persona re-fit gap) are confirmed. Reconstruction metrics should therefore not be used as a proxy for information or causal
-faithfulness. Next steps: task-level sparsity matching and the Gemma-2-2B extension.
-
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
 \bibliographystyle{plainnat}
 \bibliography{mybib}
+
+\clearpage
+\appendix
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.7}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+\input{sections/A_appendix}
 
 \end{document}

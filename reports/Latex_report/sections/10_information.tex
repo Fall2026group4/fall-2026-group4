@@ -1,0 +1,130 @@
+\section{Information Preservation}\label{sec:info}
+
+RQ2 asks how much task information survives reconstruction. The naive measurement applies a probe fitted on original
+activations to reconstructions. We hypothesised that this frozen measurement mixes information that is lost with
+information that has merely moved away from where the probe was fitted, and that a comparison with PCA depends on what
+the two are matched on. Information is always attributed to a named reader.
+
+\subsection{History: frozen probes at all layers}
+
+The first all-layer evaluation (7 November; \evlabel{test}, GoT and RepE test rows) applied frozen logistic probes to the
+108 base SAEs. On GoT the frozen probe dropped towards chance on reconstructions at every layer (gap 0.19--0.32 at the
+informative layers 4--11), whereas a probe re-fitted on reconstructions recovered most of the signal; on the public
+layer-10 SAE the frozen probe fell to AUROC 0.639 against 0.851 for a re-fitted probe. The RepE part of that evaluation is
+historical (length confound), and its reading that frozen-probe loss measures information loss was superseded by the
+four-level analysis below (M2), which separates the readers and adds references.
+
+\subsection{Truth information depends on the reader}\label{sec:info-readers}
+
+Table~\ref{tab:m2} and Figure~\ref{fig:info} report the M2 analysis (\evlabel{validation}; GoT \texttt{cities} +
+\texttt{neg\_cities}, layers 4--11, means over three seeds):
+\begin{itemize}
+  \item a \textbf{frozen logistic} reader loses 0.28--0.29 AUROC on reconstructions, and isotropic noise with the norm of
+        the SAE error produces almost the same drop (0.25--0.26);
+  \item a \textbf{frozen mass-mean} reader loses only 0.02--0.03 AUROC;
+  \item a \textbf{re-fitted logistic} reader loses 0.07--0.12 AUROC, and no cell meets the pre-registered 0.02 tolerance
+        for ``preserved'';
+  \item the label can be decoded from the reconstruction error alone (AUROC 0.61--0.68), so part of the truth
+        information remains in the activation but outside the reconstruction.
+\end{itemize}
+The three readers answer different questions. The frozen logistic reader, standardised on original activations, is
+sensitive to almost any displacement of its input; the frozen mass-mean reader projects on a single difference-of-means
+direction and is robust to displacements orthogonal to it; the re-fitted reader asks whether a new linear reader can
+still separate the classes. ``How much truth information does the SAE lose?'' therefore has no reader-free answer: the
+same reconstructions lose about 0.28, 0.03 or 0.07--0.12 AUROC depending on the reader. Two references are missing from
+this design. The noise reference was computed for frozen readers only, so there is no re-fit-under-noise reference that
+would show how much of the re-fitted gap any perturbation of that size would cause; and no reader was matched in
+capacity to the downstream computation the model performs. The re-fitted gap is therefore an upper bound on what a
+linear reader cannot recover, not a measure of information the model has lost.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig_m2_information}
+\caption[Information preservation by layer for the base GPT-2 SAEs]{Information preservation by layer for the base GPT-2 SAEs (\evlabel{validation}; copied from the journal
+manuscript). Dashed: frozen logistic AUROC gap; solid: re-fitted logistic gap; dotted grey: frozen gap under
+norm-matched isotropic noise; black: PCA matched to the ReLU SAE's reconstruction error. Lower is better.
+Per-architecture values are in Table~\ref{tab:m2}.}
+\label{fig:info}
+\end{figure}
+
+\input{tables/ms/t_m2}
+
+\subsection{Noise references: isotropic, shuffled and covariance-matched}\label{sec:info-noise}
+
+The isotropic reference understates SAE-specific loss. A pre-registered sensitivity analysis (S5;
+\evlabel{validation}) added two references for the frozen readers: the SAE's own errors reassigned at random to other
+statements (which keeps the exact marginal distribution of the errors but removes their alignment with their own
+inputs), and a Gaussian with the errors' covariance. At layers 6--11 of the base SAEs the frozen logistic truth gap is
+0.26--0.31 for the SAE, 0.23--0.30 under isotropic noise, 0.20--0.26 under covariance-matched noise and 0.15--0.20 under
+shuffled errors. The shuffled errors therefore reproduce only 50--67\,\% of the drop: 33--50\,\% of it depends on each
+error belonging to its own statement. For the frozen mass-mean reader the SAE loses 2.0--5.0 times more than the
+strongest reference.
+
+\paragraph{Input alignment versus label alignment.} The shuffle breaks the link between an error and its own input,
+not specifically its link with the truth label. The excess loss of the real errors over shuffled errors (``label-aligned''
+in the analysis code, 92 of 99 cells at layers 3--11) therefore shows alignment with the input, which includes the
+input's label but does not isolate it. A separate measurement does test the label direction: the enrichment of the SAE
+error along the task's mass-mean direction (Section~\ref{sec:bg-info}) is above one in 258 of 280 GPT-2 cells and 130 of
+130 Gemma cells (Section~\ref{sec:xtg}). Together they show that the SAE error is concentrated along directions that
+separate the task labels and is input-specific; neither shows that the error is caused by, or targeted at, the label.
+The journal manuscript's phrase ``aligned with the truth label'' should be read in this sense.
+
+\subsection{Persona information is lost, but not specifically}\label{sec:rlmrp}
+
+On the equal-length RepE-LM prompts (RLM-RP; \evlabel{validation}; 99 base SAEs at layers 1--11; Appendix
+Table~\ref{tab:rlm_layers} and Figure~\ref{fig:rlm}) the frozen persona gap is 1.9--3.4 times the gap caused by
+norm-matched noise, and re-fitted readers recover little of it: the re-fitted gap is 0.08--0.22 and its
+statement-bootstrap interval excludes zero for all 99 SAEs. A neutral one-word swap also loses information. Normalised
+by decodable headroom, no layer shows a persona-specific loss, and the neutral contrast loses a significantly larger share
+at layers 5 and 7--11 (S2); an earlier reading that part of the persona loss is persona-specific is withdrawn. What the
+SAEs lose on this task is generic one-word instruction information, not honesty-specific information. The contrast is
+also distorted geometrically: for each pair, the reconstructed honest-minus-dishonest difference has a cosine of only
+0.35--0.58 with the original difference, although the mean difference over all pairs is kept better (0.70--0.86). The SAE
+reconstructs each prompt reasonably well but their difference poorly, because the two errors do not cancel.
+
+\subsection{SAE versus PCA: validation and held-out results}\label{sec:pca}
+
+Whether an SAE keeps more task information than PCA depends on what is held equal (Figure~\ref{fig:methods}b). We report
+validation and held-out results separately.
+
+\paragraph{Validation (M2, PCA-CM; \evlabel{validation}).} Matched to the SAE's OWT reconstruction error, PCA keeps at
+least as much task information in every cell, and the SAE is worse under the per-cell criterion in 52 of 81 truth, 59 of
+99 persona and 81 of 90 neutral cells (no family-wise correction). In the pre-registered capacity-matched analysis on the
+20 trained family$\times$layer cells (Table~\ref{tab:pcacm}) the SAE is worse in 13 and never better at equal error.
+That comparison, however, gives PCA 298--519 dense dimensions, whereas each SAE activates about 128 latents per token.
+Restricted to $k=128$ components, no trained SAE is classified worse and three of 20 cells are better; with $k$ matched to
+each SAE's task-level activity ($k=54$--128), eight are better and none worse. Under an approximate post-hoc Holm
+correction over the 40 capacity-matched cells, one of the three and four of the eight remain. The pre-registered
+$\pm0.02$ equivalence margin is met in none of the 40 cells, because the paired intervals are wider than the margin.
+
+\paragraph{Held-out (PCA-CM-T; \evlabel{test}, rows previously exposed in M5, PCA arms unseen).} A single pre-registered
+pass on the GoT test rows confirmed the first claim: no trained SAE is worse than PCA with $k=128$ (0 of 20 cells). It
+confirmed an SAE advantage in one of the three $k=128$ cells (layer-11 scaled ReLU, $-0.056$ AUROC, Holm within the
+family of three) and in four of the eight task-matched cells (differences $-0.067$ to $-0.110$, Holm within the family of
+eight). ``Not worse'' on test is not equivalence; the equivalence margin was not tested on test.
+
+\paragraph{Reading.} At equal reconstruction error PCA keeps at least as much task information, so the SAE's error is
+not unusually benign for these tasks. At an equal number of active dimensions no trained SAE is worse than PCA on
+held-out data and some are better, so sparse, input-dependent selection can be more efficient than a fixed subspace of
+the same size. The two statements are compatible because PCA needs several times more dimensions to match the SAE's
+error. The persona and neutral tasks were compared at equal error only, and only on validation data.
+
+\input{tables/ms/t_pcacm}
+
+\subsection{A public GPT-2 SAE family}
+
+To check that these conclusions are not an artefact of small, in-house SAEs, the same evaluation was applied to the
+public \texttt{gpt2-small-res-jb} SAEs at layers 8 and 10, with layers 1 and 11 as an extension (E2;
+\evlabel{validation}, descriptive; Appendix Table~\ref{tab:e2}). The frozen truth reader again exaggerates the loss, the
+persona loss is real and survives re-fitting, the SAE does not beat PCA at equal reconstruction error, and the
+reconstruction carries only part of the persona effect at layers 8 and 11 (0.56 and 0.61). The exception is the
+re-fitted truth gap at layer 8, which is small with an interval touching zero. This is one public family; it shows that
+the conclusions do not depend on our training recipe, not that they hold for every SAE.
+
+\subsection{What this section establishes}
+
+Information claims must name the reader and the reference. A frozen logistic reader exaggerates truth-information loss,
+partly through generic sensitivity and partly through input-specific SAE error; a re-fitted reader shows a smaller but
+real loss whose size relative to a perturbation of the same norm is unknown. Persona-instruction information is lost by
+every base SAE, but no more than generic one-word information. Comparisons with PCA must name what is matched. Architecture
+differences on these metrics are largely sparsity-confounded (Section~\ref{sec:e1}).

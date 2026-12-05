@@ -1,0 +1,32 @@
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+Sparse autoencoders (SAEs) are used to interpret language-model activations on the assumption that an SAE
+reconstruction can stand in for the activation it replaces. This capstone tested that assumption by measuring four
+properties separately and never treating one as evidence for another: reconstruction, information preservation,
+behavioural preservation and causal preservation. In GPT-2 Small we trained 108 ReLU, TopK and JumpReLU SAEs at all
+twelve layers (three seeds each), then data-scaled, behaviour-targeted and truth-targeted variants, and compared them
+with a public SAE family; in Gemma-2-2B we evaluated public Gemma Scope SAEs. From the measurement programme onwards
+(8 November) comparisons were pre-registered with file hashes; earlier pipeline, exploratory and pilot experiments were
+not. Comparisons were paired with norm-matched random, PCA, synonym, neutral and random-decoder controls, and the main
+claims were evaluated once on held-out data where possible.
+
+Within a layer, lower reconstruction error went with less behavioural damage when the reconstruction was spliced into
+the model, but architecture accounts for 99.8\,\% of the within-layer variation in reconstruction error, so whether
+reconstruction error independently predicts truth-information loss is not identifiable from these SAEs. Spliced SAE
+errors damaged next-token prediction more than isotropic random errors of the same norm in most GPT-2 SAEs and in every
+Gemma Scope SAE at 1{,}024-token contexts; at 128-token contexts one Gemma layer reversed. Information estimates depended
+on the reader: a frozen logistic probe lost 0.28--0.29 AUROC on truth statements, a frozen mass-mean reader 0.02--0.03
+and a re-fitted reader 0.07--0.12. On validation data the reconstruction carried 93--97\,\% of a small (0.02--0.04 nats)
+persona-instruction effect at an early persona-token site but 62--68\,\% at later final-token sites, a contrast in which
+depth and token position are confounded. Retraining with about 1{,}000 times more unique tokens, four times the width
+and a modern recipe reduced held-out reconstruction error by 31--74\,\% and splice damage by 35--79\,\% in the three
+old-to-scaled comparisons, without a detectable gain in truth information. A truth-subspace penalty helped in
+distribution but did not replicate on fresh cities, and an SAE-in-the-loop mediation test was inconclusive because its
+random-decoder control also passed.
+
+Reconstruction quality is not sufficient evidence of faithfulness at the quality achievable here; whether it is
+necessary was not established. SAE evaluations should report each property, the reader, the comparison constraint, the
+context length and the evidential status of each result. This report documents every experiment of the project,
+including the unsuccessful, superseded, inconclusive and provenance-only investigations, and labels each result as a
+confirmed test result, validation finding, exploratory analysis, inconclusive result or provenance-only record.
