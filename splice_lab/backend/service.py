@@ -187,23 +187,33 @@ class SpliceService:
             raise RequestError('prompt needs at least 2 tokens')
         return ids
 
-    def random_seed(self, e, text):
+    def random_seed(self, e, seed_key):
+        """Deterministic per (prompt, checkpoint): Phase-0 base seed + prompt hash."""
         arch_idx = ARCH_ORDER.index(e['architecture']) if e['architecture'] in ARCH_ORDER else 3
-        prompt = int(hashlib.sha256(text.encode()).hexdigest()[:8], 16) % 1_000_000
+        prompt = int(hashlib.sha256(seed_key.encode()).hexdigest()[:8], 16) % 1_000_000
         return NOISE_SEED + 1000 * e['layer'] + e['seed'] + arch_idx + prompt
 
     # ---------------------------------------------------------------- main computation
-    @torch.inference_mode()
     def splice(self, text, sae_id, positions='all_non_bos', n_random=8, top_k=10):
+        """Public entry point: tokenise ``text`` (BOS prepended, no truncation) and splice."""
+        self.entry(sae_id)
+        return self.splice_ids(self.tokenize(text), sae_id, positions, n_random, top_k, seed_key=text)
+
+    @torch.inference_mode()
+    def splice_ids(self, ids, sae_id, positions='all_non_bos', n_random=8, top_k=10, seed_key=None):
+        """Splice for a BOS-prefixed id tensor [T] (used directly by the verification gates)."""
         if positions not in ('all_non_bos', 'final'):
             raise RequestError("positions must be 'all_non_bos' or 'final'")
         if not 1 <= int(n_random) <= 16:
             raise RequestError('n_random must be between 1 and 16')
         if not 1 <= int(top_k) <= 20:
             raise RequestError('top_k must be between 1 and 20')
+        ids = torch.as_tensor(ids, dtype=torch.long).cpu()
+        if not (MIN_TOKENS <= len(ids) <= MAX_TOKENS) or int(ids[0]) != BOS_ID:
+            raise RequestError('token ids must start with BOS and have 3..128 tokens')
         e = self.entry(sae_id)
         L = e['layer']
-        ids = self.tokenize(text)
+        text = seed_key if seed_key is not None else ','.join(map(str, ids.tolist()))
         with self.lock:
             t0 = time.time()
             sae = self.sae(sae_id)

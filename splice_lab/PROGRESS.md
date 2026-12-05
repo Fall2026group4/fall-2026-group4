@@ -20,9 +20,9 @@ the research-explanation PDF.
 
 | Phase | Status | Commit | Acceptance criteria |
 |---|---|---|---|
-| 0 Preparation | DONE | (this commit) | Branch and worktree exist. Isolated venv imports fastapi, uvicorn, torch and transformer_lens. Artifacts located. Reference files identified. Plan inconsistencies resolved (below). |
-| 1 Backend | DONE | (Phase-1 commit) | Endpoints work on real checkpoints. No mock data. Unit tests pass. |
-| 2 Verification | pending | | Every critical gate passes on validation rows only. Report written. Server refuses to serve unverified outputs. Fallback recorded and reproduced. |
+| 0 Preparation | DONE | 5f482a4 | Branch and worktree exist. Isolated venv imports fastapi, uvicorn, torch and transformer_lens. Artifacts located. Reference files identified. Plan inconsistencies resolved (below). |
+| 1 Backend | DONE | f1a8060 | Endpoints work on real checkpoints. No mock data. Unit tests pass. |
+| 2 Verification | DONE | (Phase-2 commit) | Every critical gate passes on validation rows only. Report written. Server refuses to serve unverified outputs. Fallback recorded and reproduced. |
 | 3 Design system | pending | | Tokens (type, colour, spacing) and base components defined. Contrast ≥ WCAG AA. |
 | 4 Frontend | pending | | Six sections. Every number comes from a backend response or the verified export. |
 | 5 Integration | pending | | Selectors map to catalog entries. LIVE / PRECOMPUTED / RECORDED states. Error and offline states. |
@@ -138,6 +138,53 @@ the Phase-0 reference.
 * A single prompt's ΔCE can be negative: the splice happened to help that prompt at L1. This is the
   single-prompt noise the reference distribution must contextualise.
 
+## Phase 2 record (verification)
+
+`python -m splice_lab.backend.verify` took 1,685 s on the A10G.
+* It read only the 100 OWT validation sequences of Phase 0 and the GoT and RepE validation texts. No test row was read.
+* It wrote `data/verification_report.json`, code hash `2cb7dc3b…`. **All 15 gates run by `verify.py` passed.**
+
+| Gate | Result |
+|---|---|
+| G1 environment | Same torch, GPU and GPT-2 snapshot as Phase 0. The imported research script's SHA-256 equals Phase 0's `script_sha256`. |
+| G2 tokenisation | 628 GoT and RepE validation texts. 0 mismatches against an independent GPT2TokenizerFast with BOS. |
+| G3 checkpoint identity | 123/123 SHA-256 match the registry. Architecture and width match the catalog. |
+| G4 catalog validity | All base SAEs are L0-matched. NOT CREDITABLE output-KL L8 ReLU/JumpReLU are excluded. |
+| G5 site | Captured `hook_resid_pre` vs the fp16 training cache: max relative difference 2.3e-4. |
+| G6 identity / G7 determinism | Both exactly 0. |
+| G8 formulas | The service's `prompt_metrics` matches the research `owt_eval` to 4.8e-8. Probabilities sum to 1 within 7e-7 over 50,257 tokens. |
+| **G9** 36 base SAEs, through the service request path | max \|ΔΔCE\| 2.3e-5, \|ΔKL\| 5.4e-6, \|Δtop-1\| 7.9e-5 (one prediction in 12,600). Tolerance 1e-4 / 2.4e-4. |
+| **G12** 87 R2 / R4 / IMP-L checkpoints | max \|ΔΔCE\| 1.6e-5, \|ΔKL\| 8.5e-6. |
+| G10 random control, Phase-0 seeding | Exactly reproduced: difference 0.0 on 36/36. |
+| G11 multi-draw random control | Research single draws lie within 3 sd of the 8-draw mean. Single-draw CV is 15–20 % at L1 and 3–5 % at L11, which confirms that one draw is unreliable early on. |
+| G13 reconstruction | EV within 1.9e-6, L0 within 0.004 % of the Phase-0 values. |
+| G14 robustness | 200 warm requests: p50 117 ms, p95 133 ms. GPU memory growth 0 MB, peak 6.8 GB. Model load 5 s. 4/4 malformed inputs rejected. |
+| G17 context guard | 127 text tokens accepted, 128 rejected. No silent truncation. |
+
+Two gates of the plan are implemented outside `verify.py`:
+* **G15**, precomputed-number integrity: `splice_lab/pdf/check_pdf_numbers.py` and the vitest export test.
+  * Every exported value carries its source path and that file's SHA-256.
+  * `research.json` must be byte-identical when regenerated from the sources.
+  * Values are asserted against the manuscript tables `t_reconstruction`, `t_splice`, `t_m4`, `t_m5` and `t_m6`.
+* **G16**, fallback reproduction: `record_fallback.py` recomputes every recording and compares it with the saved
+  copy (tolerance 1e-6).
+
+Recording and serving:
+* **Fallback.** 4 prompts × 25 SAEs (all base SAEs; TopK for the other methods; seed 42; every non-BOS token
+  replaced).
+  * The default site prompt.
+  * The OWT validation documents at p10, p50 and p90 of per-document KL for L8 base TopK, chosen by rule and kept
+    only if the decoded text re-tokenises to the same ids.
+* **Serving.** The backend was restarted on the verified code, and `/v1/health` reports `verified: true`.
+
+**Decision.** The default prompt is "The capital of France is Paris, and the capital of Germany is".
+* GPT-2 answers it correctly, and it was also the Phase-1 smoke prompt.
+* The first candidate ("…the Colosseum is in") made GPT-2 itself answer " London", which would confuse the audience.
+* The most dramatic flip observed ("…a cup of" tea → coffee) was deliberately not chosen, to avoid cherry-picking.
+  The three rule-chosen documents give unbiased examples.
+
 ## Next steps
 
-Phase 2: `backend/verify.py`, gates G1–G17, then write `data/verification_report.json`; `backend/record_fallback.py`.
+Phases 3–5 (design system, frontend, integration) are implemented in `splice_lab/frontend`. The research export is
+`splice_lab/scripts/export_research.py`. Next: Phase 6 browser tests (live, recorded, laptop, SSH tunnel), then Phase 7
+(`splice_lab/pdf/`).
