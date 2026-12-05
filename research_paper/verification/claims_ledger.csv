@@ -1,0 +1,97 @@
+id,file,text,printed,source,kind,expr,scale,note
+ABS01,sections/00_abstract,"architecture explains 99.8\,\% of",99.8,results/shared/m0_within_layer_reanalysis/README.md,doc,Architecture explains **99.8 %**,,
+ABS02,sections/00_abstract,0.28--0.29 AUROC (frozen logistic probe),0.28,results/shared/m2_four_level_faithfulness/summary_by_layer_arch.csv,compute,"D.query('task==""got_cities"" and layer>=4').groupby('architecture').frozen_logistic_gap_mean.mean().min()",,
+ABS03,sections/00_abstract,0.28--0.29 AUROC (frozen logistic probe),0.29,results/shared/m2_four_level_faithfulness/summary_by_layer_arch.csv,compute,"D.query('task==""got_cities"" and layer>=4').groupby('architecture').frozen_logistic_gap_mean.mean().max()",,
+ABS04,sections/00_abstract,"0.02--0.03 (frozen
+mass-mean reader)",0.02,results/shared/m2_four_level_faithfulness/summary_by_layer_arch.csv,compute,"D.query('task==""got_cities"" and layer>=4').groupby('architecture').frozen_massmean_gap_mean.mean().min()",,
+ABS05,sections/00_abstract,"0.02--0.03 (frozen
+mass-mean reader)",0.03,results/shared/m2_four_level_faithfulness/summary_by_layer_arch.csv,compute,"D.query('task==""got_cities"" and layer>=4').groupby('architecture').frozen_massmean_gap_mean.mean().max()",,
+ABS06,sections/00_abstract,0.07--0.12 (re-fitted readers),0.07,results/shared/m2_four_level_faithfulness/summary_by_layer_arch.csv,compute,"D.query('task==""got_cities"" and layer>=4').groupby('architecture').refit_logistic_gap_mean.mean().min()",,
+ABS07,sections/00_abstract,0.07--0.12 (re-fitted readers),0.12,results/shared/m2_four_level_faithfulness/summary_by_layer_arch.csv,compute,"D.query('task==""got_cities"" and layer>=4').groupby('architecture').refit_logistic_gap_mean.mean().max()",,
+ABS08,sections/00_abstract,"carried 93--97\,\% of a",93,results/repe/sae_patch_decomposition/architecture_summary.csv,compute,D[D.site.str.startswith('blocks.1.hook')].preservation_rec.min(),100,
+ABS09,sections/00_abstract,"carried 93--97\,\% of a",97,results/repe/sae_patch_decomposition/architecture_summary.csv,compute,D[D.site.str.startswith('blocks.1.hook')].preservation_rec.max(),100,
+ABS10,sections/00_abstract,small (0.02--0.04 nats),0.02,results/repe/sae_patch_decomposition/architecture_summary.csv,compute,D.T_full_mean.min(),,
+ABS11,sections/00_abstract,small (0.02--0.04 nats),0.04,results/repe/sae_patch_decomposition/architecture_summary.csv,compute,D.T_full_mean.max(),,
+ABS12,sections/00_abstract,"62--68\,\% at later final-token",62,results/repe/sae_patch_decomposition/architecture_summary.csv,compute,D[~D.site.str.startswith('blocks.1.hook')].preservation_rec.min(),100,
+ABS13,sections/00_abstract,"62--68\,\% at later final-token",68,results/repe/sae_patch_decomposition/architecture_summary.csv,compute,D[~D.site.str.startswith('blocks.1.hook')].preservation_rec.max(),100,
+ABS14,sections/00_abstract,"reconstruction error by 31--74\,\%",31,results/shared/m5_confirmatory_test/comparisons.csv,compute,"D.query('comparison in [""C1"",""C2"",""C3""] and metric==""owt_nmse""').improvement_pct.min()",,
+ABS15,sections/00_abstract,"reconstruction error by 31--74\,\%",74,results/shared/m5_confirmatory_test/comparisons.csv,compute,"D.query('comparison in [""C1"",""C2"",""C3""] and metric==""owt_nmse""').improvement_pct.max()",,
+ABS16,sections/00_abstract,"splice damage by 35--79\,\%",35,results/shared/m5_confirmatory_test/comparisons.csv,compute,"D.query('comparison in [""C1"",""C2"",""C3""] and metric==""splice_delta_ce""').improvement_pct.min()",,
+ABS17,sections/00_abstract,"splice damage by 35--79\,\%",79,results/shared/m5_confirmatory_test/comparisons.csv,compute,"D.query('comparison in [""C1"",""C2"",""C3""] and metric==""splice_delta_ce""').improvement_pct.max()",,
+ABS18,sections/00_abstract,but not at three early Gemma layers at 128 tokens,3,results/cross_model/xb_matched_splicing/a4_ctx128/analysis_a4/h1_by_sae.csv,compute,"(D.query('model==""gemma""').verdict!='supported').sum()",,
+ABS19,sections/00_abstract,"every Gemma Scope SAE tested at 1{,}024 tokens",36,results/gemma2_pile/r3_gemma_scope_ladder/ladder/h3_hg1_ladder.csv,compute,D.holm_significant.sum(),,R3: 36/36 Holm (abstract says every; count shown in Results)
+F1-01,sections/05_results,reconstruction error on truth statements and the frozen truth gap is 0.56,0.56,results/shared/m0_within_layer_reanalysis/pooled_vs_within_corrections.csv,compute,"D.query('x==""got_rel_sq_error"" and y==""got_logistic_gap""').pooled_spearman.iloc[0]",,
+F1-02,sections/05_results,"averages
+0.27 within a layer",0.27,results/shared/m0_within_layer_reanalysis/pooled_vs_within_corrections.csv,compute,"D.query('x==""got_rel_sq_error"" and y==""got_logistic_gap""').within_layer_mean_spearman.iloc[0]",,
+F1-03,sections/05_results,(range $-0.23$ to 0.82),-0.23,results/shared/m0_within_layer_reanalysis/pooled_vs_within_corrections.csv,compute,"D.query('x==""got_rel_sq_error"" and y==""got_logistic_gap""').within_layer_min.iloc[0]",,
+F1-04,sections/05_results,(range $-0.23$ to 0.82),0.82,results/shared/m0_within_layer_reanalysis/pooled_vs_within_corrections.csv,compute,"D.query('x==""got_rel_sq_error"" and y==""got_logistic_gap""').within_layer_max.iloc[0]",,
+F1-05,sections/05_results,across 72 SAEs at layers 4--11,72,results/shared/m0_within_layer_reanalysis/pooled_vs_within_corrections.csv,compute,"D.query('x==""got_rel_sq_error"" and y==""got_logistic_gap""').n.iloc[0]",,
+F1-06,sections/05_results,($\beta=0.165$ per unit log NMSE,0.165,results/shared/m0_within_layer_reanalysis/summary.json,compute,D['primary'][2]['beta'],,
+F1-07,sections/05_results,"Holm-corrected
+$p=0.0008$",0.0008,results/shared/m0_within_layer_reanalysis/summary.json,compute,D['primary'][2]['p_holm'],,
+F1-08,sections/05_results,passes (Holm $p=0.044$),0.044,results/shared/m0_within_layer_reanalysis/summary.json,compute,D['primary'][0]['p_holm'],,
+F1-09,sections/05_results,without architecture fixed effects ($p=0.89$),0.89,results/shared/m0_within_layer_reanalysis/README.md,doc,p = 0.89,,
+F1-10,sections/05_results,"the damage
+ratio $\rho$ is 0.76--2.89 per run (median 1.64)",0.76,results/shared/m0_within_layer_reanalysis/README.md,doc,Run level: 0.76–2.89 (median 1.64),,
+F1-11,sections/05_results,"Splicing raises cross-entropy by 0.071, 0.115 and 0.177 nats",0.071,results/gemma2_pile/gemma_scope_splicing/summary_by_layer.csv,compute,"v(D,'layer==5','delta_ce_sae')",,
+F1-12,sections/05_results,"raises it by 0.029, 0.039 and 0.080 nats",0.039,results/gemma2_pile/gemma_scope_splicing/summary_by_layer.csv,compute,"v(D,'layer==12','delta_ce_random')",,
+F1-13,sections/05_results,damage between 1.4 and 6.2,1.4,results/gemma2_pile/r3_gemma_scope_ladder/ladder/h3_hg1_ladder.csv,compute,D.ratio_dce_sae_over_random.min(),,
+F1-14,sections/05_results,damage between 1.4 and 6.2,6.2,results/gemma2_pile/r3_gemma_scope_ladder/ladder/h3_hg1_ladder.csv,compute,D.ratio_dce_sae_over_random.max(),,
+F1-15,sections/05_results,measured L0 12.5--461.5,12.5,results/gemma2_pile/r3_gemma_scope_ladder/ladder/summary_by_sae.csv,compute,D.l0.min(),,
+F1-16,sections/05_results,measured L0 12.5--461.5,461.5,results/gemma2_pile/r3_gemma_scope_ladder/ladder/summary_by_sae.csv,compute,D.l0.max(),,
+F1-17,sections/05_results,more harmful than random error in all 52 cells,52,results/cross_model/xb_matched_splicing/analysis_v1/h1_by_sae.csv,compute,"D.query('model==""gemma"" and context==""shared""').holm_supported.sum()",,
+F1-18,sections/05_results,"and in 12 further cells at
+Gemma's own context",12,results/cross_model/xb_matched_splicing/analysis_v1/h1_by_sae.csv,compute,"D.query('model==""gemma"" and context==""own""').holm_supported.sum()",,
+F1-19,sections/05_results,error in 297 of 318 GPT-2 cells,297,results/cross_model/xb_matched_splicing/a4_ctx128/analysis_a4/h1_by_sae.csv,compute,"(D.query('model==""gpt2""').verdict=='supported').sum()",,
+F1-20,sections/05_results,and 49 of 52 Gemma cells. The Gemma,49,results/cross_model/xb_matched_splicing/a4_ctx128/analysis_a4/h1_by_sae.csv,compute,"(D.query('model==""gemma""').verdict=='supported').sum()",,
+F1-21,sections/05_results,"(ratio 0.74, paired difference $-0.007$ nats)",0.74,results/cross_model/xb_matched_splicing/a4_ctx128/analysis_a4/summary_by_sae.csv,compute,"v(D,'model==""gemma"" and corpus==""pile"" and layer==1','ratio_sae_random')",,
+F1-22,sections/05_results,"(ratio 0.74, paired difference $-0.007$ nats)",-0.007,results/cross_model/xb_matched_splicing/a4_ctx128/analysis_a4/h1_by_sae.csv,compute,"v(D,'model==""gemma"" and corpus==""pile"" and layer==1','mean_d')",,
+F2-01,sections/05_results,loses only 0.15--0.20 AUROC at layers 6--11,0.15,results/shared/audit_sensitivity/s5_noise_references/by_layer.csv,compute,"D.query('task==""got_cities"" and family==""old"" and layer>=6').logistic_gap_shuffled.min()",,
+F2-02,sections/05_results,loses only 0.15--0.20 AUROC at layers 6--11,0.20,results/shared/audit_sensitivity/s5_noise_references/by_layer.csv,compute,"D.query('task==""got_cities"" and family==""old"" and layer>=6').logistic_gap_shuffled.max()",,
+F2-03,sections/05_results,against 0.26--0.31 for the statement's own error,0.26,results/shared/audit_sensitivity/s5_noise_references/by_layer.csv,compute,"D.query('task==""got_cities"" and family==""old"" and layer>=6').logistic_gap_sae.min()",,
+F2-04,sections/05_results,against 0.26--0.31 for the statement's own error,0.31,results/shared/audit_sensitivity/s5_noise_references/by_layer.csv,compute,"D.query('task==""got_cities"" and family==""old"" and layer>=6').logistic_gap_sae.max()",,
+F2-05,sections/05_results,(AUROC 0.61--0.68),0.61,results/shared/m2_four_level_faithfulness/summary_by_layer_arch.csv,compute,"D.query('task==""got_cities"" and layer>=4').groupby('architecture').error_term_auroc_mean.mean().min()",,
+F2-06,sections/05_results,(AUROC 0.61--0.68),0.68,results/shared/m2_four_level_faithfulness/summary_by_layer_arch.csv,compute,"D.query('task==""got_cities"" and layer>=4').groupby('architecture').error_term_auroc_mean.mean().max()",,
+F2-07,sections/05_results,"produces almost the same drop
+(0.25--0.26)",0.25,results/shared/m2_four_level_faithfulness/summary_by_layer_arch.csv,compute,"D.query('task==""got_cities"" and layer>=4').groupby('architecture').noise_frozen_logistic_gap_mean.mean().min()",,
+F2-08,sections/05_results,"produces almost the same drop
+(0.25--0.26)",0.26,results/shared/m2_four_level_faithfulness/summary_by_layer_arch.csv,compute,"D.query('task==""got_cities"" and layer>=4').groupby('architecture').noise_frozen_logistic_gap_mean.mean().max()",,
+F2-09,sections/10_appendix,0.20--0.26 for noise with the covariance of the SAE errors,0.20,results/shared/audit_sensitivity/s5_noise_references/by_layer.csv,compute,"D.query('task==""got_cities"" and family==""old"" and layer>=6').logistic_gap_errcov.min()",,
+F2-10,sections/10_appendix,0.20--0.26 for noise with the covariance of the SAE errors,0.26,results/shared/audit_sensitivity/s5_noise_references/by_layer.csv,compute,"D.query('task==""got_cities"" and family==""old"" and layer>=6').logistic_gap_errcov.max()",,
+F2-11,sections/10_appendix,0.23--0.30 for isotropic noise,0.23,results/shared/audit_sensitivity/s5_noise_references/by_layer.csv,compute,"D.query('task==""got_cities"" and family==""old"" and layer>=6').logistic_gap_isotropic.min()",,
+F2-12,sections/10_appendix,0.23--0.30 for isotropic noise,0.30,results/shared/audit_sensitivity/s5_noise_references/by_layer.csv,compute,"D.query('task==""got_cities"" and family==""old"" and layer>=6').logistic_gap_isotropic.max()",,
+F2-13,sections/10_appendix,alignment; 92 of 99 cells,92,results/shared/audit_sensitivity/s5_noise_references/by_layer.csv,compute,"D.query('task==""got_cities""').logistic_label_aligned.sum()",,
+F2-14,sections/10_appendix,alignment; 92 of 99 cells,99,results/shared/audit_sensitivity/s5_noise_references/by_layer.csv,compute,"D.query('task==""got_cities""').n.sum()",,
+F3-01,sections/05_results,"(0.91
+versus 0.62--0.67",0.91,results/repe/r5_causal_subspace_skyline/summary.csv,compute,D[D.site.str.startswith('blocks.8.hook')&(D.k=='4')].das_share_mean.iloc[0],,
+F3-02,sections/05_results,At layer 11 the rank-4 subspace carries 0.62,0.62,results/repe/r5_causal_subspace_skyline/summary.csv,compute,D[D.site.str.startswith('blocks.11.hook')&(D.k=='4')].das_share_mean.iloc[0],,
+F3-03,tables/t_r5,carries 0.93--0.97 (L1),0.93,results/repe/sae_patch_decomposition/architecture_summary.csv,compute,D[D.site.str.startswith('blocks.1.hook')].preservation_rec.min(),,
+F4-01,sections/05_results,"NMSE fell by 31--74\,\% and spliced $\Delta$CE by 35--79\,\%",31,results/shared/m5_confirmatory_test/comparisons.csv,compute,"D.query('comparison in [""C1"",""C2"",""C3""] and metric==""owt_nmse""').improvement_pct.min()",,
+F4-02,sections/05_results,"reduced test NMSE by 22--35\,\%",22,results/shared/m5_confirmatory_test/comparisons.csv,compute,"D.query('comparison==""A1"" and metric==""owt_nmse""').improvement_pct.min()",,
+F4-03,sections/05_results,"reduced test NMSE by 22--35\,\%",35,results/shared/m5_confirmatory_test/comparisons.csv,compute,"D.query('comparison==""A1"" and metric==""owt_nmse""').improvement_pct.max()",,
+F4-04,sections/05_results,"$\Delta$CE by
+34--40\,\%",34,results/shared/m5_confirmatory_test/comparisons.csv,compute,"D.query('comparison==""A1"" and metric==""splice_delta_ce""').improvement_pct.min()",,
+F4-05,sections/05_results,"$\Delta$CE by
+34--40\,\%",40,results/shared/m5_confirmatory_test/comparisons.csv,compute,"D.query('comparison==""A1"" and metric==""splice_delta_ce""').improvement_pct.max()",,
+F4-06,sections/05_results,"17.4\,\% at layer 8",17.4,results/shared/m5_confirmatory_test/comparisons.csv,compute,"v(D,'layer==8 and comparison==""K1"" and metric==""splice_delta_ce""','improvement_pct')",,
+F4-07,sections/05_results,"16.3\,\% at layer 11",16.3,results/shared/m5_confirmatory_test/comparisons.csv,compute,"v(D,'layer==11 and comparison==""K1"" and metric==""splice_delta_ce""','improvement_pct')",,
+F4-08,sections/05_results,"(17.0\,\% and 16.1\,\% relative to the scaled base",17.0,results/shared/m5_confirmatory_test/comparisons.csv,compute,"v(D,'layer==8 and comparison==""K4"" and metric==""splice_delta_ce""','improvement_pct')",,
+F4-09,sections/05_results,"(17.0\,\% and 16.1\,\% relative to the scaled base",16.1,results/shared/m5_confirmatory_test/comparisons.csv,compute,"v(D,'layer==11 and comparison==""K4"" and metric==""splice_delta_ce""','improvement_pct')",,
+ST-01,sections/04_methodology,"so the smallest attainable
+value is 0.001",0.001,scripts/cross_model/03_matched_splicing_analysis.py,doc,"p = min(1.0, 2 * min((dmeans <= 0).mean(), (dmeans >= 0).mean()) + 1 / NB)",,
+ST-02,sections/04_methodology,(the smallest adjusted value is 0.159),0.159,results/cross_model/xb_matched_splicing/analysis_v1/h1_by_sae.csv,compute,"D.query('model==""gpt2""').p_holm.min()",,
+ST-03,sections/04_methodology,smallest adjusted value is 0.026 or 0.006,0.026,results/cross_model/xb_matched_splicing/analysis_v1/h1_by_sae.csv,compute,"D.query('model==""gemma"" and context==""shared""').p_holm.min()",,
+ST-04,sections/04_methodology,"linear learning-rate decay over the last 20\,\% of training",20,scripts/openwebtext/17_streaming_sae_training.py,doc,"DECAY_FRAC, CLIP = 4096, 2e-4, 500, 0.2, 1.0",,
+ST-05,sections/10_appendix,Holm supports the hypothesis in 287 of 318 GPT-2 cells,287,results/cross_model/posthoc_xb_highres_bootstrap/h1_highres_by_sae.csv,compute,"D.query('tree==""a4_ctx128"" and model==""gpt2""').holm_supported_nb200k.sum()",,
+ST-06,sections/10_appendix,"(146 OWT, 141 Pile; none contradicted)",146,results/cross_model/posthoc_xb_highres_bootstrap/h1_highres_by_sae.csv,compute,"D.query('tree==""a4_ctx128"" and model==""gpt2""').query('corpus==""owt_xm""').holm_supported_nb200k.sum()",,
+ST-07,sections/10_appendix,"(146 OWT, 141 Pile; none contradicted)",141,results/cross_model/posthoc_xb_highres_bootstrap/h1_highres_by_sae.csv,compute,"D.query('tree==""a4_ctx128"" and model==""gpt2""').query('corpus==""pile""').holm_supported_nb200k.sum()",,
+ST-08,sections/10_appendix,reproducing all 752 frozen $p$-values,752,results/cross_model/posthoc_xb_highres_bootstrap/h1_highres_by_sae.csv,compute,len(D),,
+ST-09,sections/10_appendix,"No
+        uncorrected interval verdict changed",0,results/cross_model/posthoc_xb_highres_bootstrap/h1_highres_by_sae.csv,compute,(D.verdict_nb1000!=D.verdict_nb200k).sum(),,
+TF-01,tables/t_findings,GPT-2 ratio 0.76--2.89 (median 1.64),2.89,results/shared/m0_within_layer_reanalysis/README.md,doc,Run level: 0.76–2.89 (median 1.64),,
+TF-02,tables/t_findings,Error-matched: SAE worse in 13/20 cells,13,results/shared/pca_capacity_matched/README.md,doc,13,,
+TF-03,tables/t_findings,"R4 $\Delta$CE $-$17.4\,\% (layer 8)",17.4,results/shared/m5_confirmatory_test/comparisons.csv,compute,"v(D,'layer==8 and comparison==""K1"" and metric==""splice_delta_ce""','improvement_pct')",,
+F4-10,sections/05_results,fell from 0.0623 and 0.0964 nats,0.0623,results/shared/m5_confirmatory_test/comparisons.csv,compute,"v(D,'layer==8 and comparison==""K1"" and metric==""splice_delta_ce""','ref_mean')",,R4 K1 means (test); added 2026-12-01 closeout
+F4-11,sections/05_results,fell from 0.0623 and 0.0964 nats,0.0964,results/shared/m5_confirmatory_test/comparisons.csv,compute,"v(D,'layer==11 and comparison==""K1"" and metric==""splice_delta_ce""','ref_mean')",,R4 K1 means (test); added 2026-12-01 closeout
+F4-12,sections/05_results,to 0.0514 and 0.0807 nats,0.0514,results/shared/m5_confirmatory_test/comparisons.csv,compute,"v(D,'layer==8 and comparison==""K1"" and metric==""splice_delta_ce""','new_mean')",,R4 K1 means (test); added 2026-12-01 closeout
+F4-13,sections/05_results,to 0.0514 and 0.0807 nats,0.0807,results/shared/m5_confirmatory_test/comparisons.csv,compute,"v(D,'layer==11 and comparison==""K1"" and metric==""splice_delta_ce""','new_mean')",,R4 K1 means (test); added 2026-12-01 closeout

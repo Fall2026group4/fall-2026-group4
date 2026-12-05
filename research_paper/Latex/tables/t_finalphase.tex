@@ -2,9 +2,10 @@
 \begin{table}[t]
 \centering
 \footnotesize
-\caption{Final-phase analyses and how they enter the four findings. Each was pre-registered and run before the
-manuscript was revised; none changes a criterion of an earlier experiment. ``Uncorrected'' marks interval verdicts that
-are descriptive because the pre-registered Holm correction cannot be passed by design (Section~\ref{sec:methods}).}
+\caption{Final-phase analyses and how they enter the four findings. Each was pre-registered; none changes a
+criterion of an earlier experiment. ``Uncorrected'' marks interval verdicts that are descriptive because the
+pre-registered Holm correction cannot be passed by the 159-cell GPT-2 families with 1{,}000 resamples
+(Section~\ref{sec:stats}; a post hoc re-analysis is in \ref{app:stats}).}
 \label{tab:finalphase}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}%
 >{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.545\textwidth}}
@@ -12,16 +13,17 @@ are descriptive because the pre-registered Holm correction cannot be passed by d
 Analysis & Finding & Evidence & Result \\
 \midrule
 Cross-model splicing, 1{,}024 tokens & 1 & \evlabel{validation} & Gemma: SAE splice more harmful than norm-matched
-random error in 64/64 cells (Holm). GPT-2: SAEs trained on 128-token contexts are out of distribution (res-jb layer-1
+random error in 64/64 cells (Holm within 26- and 6-cell families, attainable). GPT-2: SAEs trained on 128-token contexts are out of distribution (res-jb layer-1
 L0 580 instead of 15), so the GPT-2 arm is not interpretable as an SAE comparison. \\
 Cross-model splicing, 128 tokens & 1 & \evlabel{validation} (sensitivity) & SAE/random $\Delta$CE 1.5--4.8 in GPT-2 and
-0.7--3.0 in Gemma at depth-matched layers; supported in 297/318 GPT-2 and 49/52 Gemma cells (uncorrected); 269 of 324
-cross-model differences shrink relative to 1{,}024 tokens. \\
+0.7--3.0 in Gemma at depth-matched layers; supported in 297/318 GPT-2 and 49/52 Gemma cells (uncorrected); not
+supported at Gemma Pile layers 0--2 (layer 1 contradicted); 269 of 324 cross-model differences shrink relative to
+1{,}024 tokens (uncorrected). \\
 Capacity-matched PCA on test & 2 & \evlabel{test} (rows previously exposed) & No trained SAE worse than PCA with $k=128$
 (0/20 cells); SAE advantage confirmed in 1/3 cells at $k=128$ and 4/8 cells at task-level $k$ (Holm). \\
 Truth and persona preservation in both models & 2 & \evlabel{validation} & No affine readout shift in any of 410 cells;
 persona information lost in 56/56 GPT-2 and 26/26 Gemma cells, with the neutral control losing in 27/56 and 26/26; SAE
-error enriched along the task direction in 258/280 and 130/130 cells. \\
+error enriched along the task direction relative to an isotropic reference in 258/280 and 130/130 cells. \\
 Task-L0-matched TopK & 2, 3 (caveat) & \evlabel{validation} & At task-matched L0 only 1 of the 4 architecture
 differences significant at $k=128$ persists after BH; architecture rankings on task prompts are largely
 sparsity-confounded. \\
@@ -30,7 +32,8 @@ SAE-in-the-loop persona mediation & 3 & \evlabel{validation}; \evlabel{inconclus
 control (0.51) also passes the mediation rule, so SAE-specific mediation is not shown. \\
 Truth-subspace penalty across cells and on fresh cities & 4 & \evlabel{validation}; fresh \evlabel{test} & Re-fitted
 truth gap reduced relative to the control in 3/3 cross-fitted cells ($-0.015$ to $-0.042$ AUROC); not replicated on
-never-used cities (0/4 cells; three equivalent to zero within $\pm0.010$, one inconclusive). \\
+never-used cities (0/4 cells; three with no meaningful effect, 90\,\% interval within $\pm0.010$; one
+inconclusive). \\
 \bottomrule
 \end{tabular}
 \end{table}

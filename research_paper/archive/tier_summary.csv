@@ -1,0 +1,4 @@
+release_tier,checkpoints,registered,known_missing,in_backup,measured_size_gb,available_now,independently_verified_now
+1,365,365,0,240,16.36,0,0
+2,354,354,0,237,16.83,0,0
+3,228,178,50,161,6.03,0,0

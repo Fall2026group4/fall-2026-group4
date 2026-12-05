@@ -2,10 +2,13 @@
 
 \paragraph{Model, SAE and task coverage} The study covers two models and a finite set of SAEs: three in-house
 architectures at one operating point, one data-scaled recipe and one public family in GPT-2 Small, and one public
-family in Gemma-2-2B. Our JumpReLU uses a surrogate gradient and has many dead latents at early layers, and a modern
+family in Gemma-2-2B. The base GPT-2 SAEs behind Findings 1--3 were trained on about 100{,}000 unique tokens and were
+still improving when training stopped, so their reconstruction quality is modest; findings about them may not carry
+over unchanged to well-trained SAEs, which is why we report the data-scaled SAEs wherever they were evaluated. Our JumpReLU uses a surrogate gradient and has many dead latents at early layers, and a modern
 JumpReLU could not be trained to the target sparsity in our budget. The information experiments use truth statements
 and a one-word instruction contrast; the causal experiments use one persona-instruction effect of 0.02--0.04 nats at
-three sites of GPT-2, and Gemma was not evaluated at the causal level. The findings may not hold for other models,
+three sites of GPT-2, where the early site is a persona-token position and the later sites are final-token
+positions, so depth and token position are confounded; Gemma was not evaluated at the causal level. The findings may not hold for other models,
 tasks, widths or sparsities.
 
 \paragraph{Readers and recoverable information} Every information result is measured by a reader trained on a finite
@@ -14,13 +17,16 @@ information-theoretic sense; a loss for these readers does not prove that the in
 for them does not prove that a downstream computation can use it. The persona-instruction task measures retention of a
 one-word instruction contrast, as the neutral control shows, not honesty. \texttt{cities} and \texttt{neg\_cities} are
 pooled, which hides truth that a linear reader recovers within one polarity from layer 1, so low pooled AUROC at early
-layers is not evidence that truth is absent. In Gemma the original truth AUROC on \texttt{cities} is at ceiling at most
-layers, where no loss can be measured.
+layers is not evidence that truth is absent. In Gemma the original truth AUROC on \texttt{cities} is at ceiling at 20 of 26
+layers, where no loss can be measured, so the Gemma information evidence is mainly about the persona task. There is no
+re-fit-under-noise reference, so the re-fitted gaps are not compared with what a generic perturbation of the same norm
+would cause.
 
 \paragraph{Architecture and training confounds} Architectures were matched in sparsity on OWT, not on task prompts, and
 at task-matched sparsity most of their differences on task metrics disappear; architecture rankings on information and
-causal metrics are therefore not robust and are not made. Data, width, training duration and recipe changed together in
-the scaling experiment; a width ablation separates width from the rest only partly. The PCA references are fitted on
+causal metrics are therefore not robust and are not made. Unique training data (about 1{,}000-fold), width (four-fold), training
+duration and recipe changed together in the scaling experiment, so its gains cannot be attributed to width; a width
+ablation separates width from the rest only partly. The PCA references are fitted on
 OWT activations, and capacity matching equalises the number of active dimensions, not the number of parameters or the
 information-theoretic capacity of the two codes.
 
@@ -29,8 +35,9 @@ training variability, and the pre-registered comparison rules treat the evaluati
 document sampling added, two held-out cells that passed the frozen rule are no longer supported. Fine-tuning criteria
 are applied per cell without correction. Differences between SAE families smaller than about 0.05--0.09 AUROC could not
 have been detected, so the absence of a truth-information gain is not evidence that none exists. In the cross-model
-splicing analyses the pre-registered Holm correction could not be passed with 1{,}000 bootstrap resamples, so those
-interval verdicts are descriptive. Non-significant results throughout are reported as absence of evidence.
+splicing analyses the pre-registered Holm correction could not be passed by the 159-cell GPT-2 families with 1{,}000
+bootstrap resamples (smallest attainable $p$ 0.001), so those interval verdicts are descriptive; a post hoc re-analysis
+with 200{,}000 resamples supports them but does not change their pre-registered status. Non-significant results throughout are reported as absence of evidence.
 
 \paragraph{Context length and generalisation} SAEs trained on 128-token contexts fail on longer contexts; every GPT-2
 result we interpret uses contexts of at most 128 tokens, and the long-context GPT-2 splicing results are excluded. The
@@ -40,25 +47,36 @@ in-distribution result. Previously exposed held-out data are a further threat: t
 base SAEs before the confirmatory pass, and the held-out PCA comparison uses those previously scored rows, so neither
 is a pristine test.
 
+\paragraph{Controls for structured error} The behavioural comparisons use an isotropic random error of the same norm
+as the only reference, so they show that SAE errors are more harmful than isotropic noise, not than every error of that
+size. The enrichment metric compares the error along the task direction with an isotropic expectation and does not
+control for that direction lying in high-variance directions of the activations. Shuffled-error and covariance-matched
+references exist only for the frozen-reader information analysis; behavioural covariance-matched and shuffled-error
+controls, and a variance-matched enrichment reference, were not run.
+
 \paragraph{Causal and feature-level interpretation} Our patches keep the SAE error term and add one vector to the
 original activation, so they measure what the reconstruction carries rather than mediation through SAE latents, and
-the one mediated test was inconclusive. We do not interpret individual latents, and nothing here shows that an SAE
-latent corresponds to a concept the model uses.
+the one mediated test was inconclusive because its random-decoder control also passed. The experiments do not
+establish that individual SAE features are causally necessary. We do not interpret individual latents, and nothing here
+shows that an SAE latent corresponds to a concept the model uses.
 
 \paragraph{Reproducibility and provenance} Every number in this paper is computed from result files committed to the
 repository, and every table and figure is regenerated from them by scripts. Model checkpoints are too large for the
-repository and are stored separately; their SHA-256 hashes are recorded in a checkpoint registry and were verified
-before each pre-registered evaluation, so a reader without the checkpoints can check the reported numbers from the
-result files but cannot re-run the evaluations. Analyses whose checkpoints could not be re-verified are not used as
+repository and are not yet publicly archived (see Data and code availability); their SHA-256 hashes are recorded in a checkpoint registry and were
+verified before each pre-registered evaluation, so a reader without the checkpoints can check the reported numbers from
+the result files but cannot re-run the evaluations. Analyses whose checkpoints could not be re-verified are not used as
 evidence. GPT-2 experiments ran on one GPU type, and bf16 inference in Gemma introduces a small numerical floor
 (\ref{app:gemma}).
 
 \subsection{Future work}\label{sec:future}
 
-The limitations suggest four directions. First, the information and causal evaluations should be extended to Gemma and
+The limitations suggest five directions. First, the information and causal evaluations should be extended to Gemma and
 to larger models with matched SAE widths and sparsities, so that differences between models can be attributed. Second,
 mediation through SAE latents needs a design that separates trained SAEs from random-decoder autoencoders, for example a
 specificity contrast against that control fixed before the run. Third, architecture comparisons should be repeated with
 sparsity matched on the task distribution and with SAEs trained at the context length of the evaluation. Fourth,
 objectives that target task-relevant directions should be evaluated on fresh data and on transfer to unseen statement
-families from the outset, since in-distribution gains did not carry over here.
+families from the outset, since in-distribution gains did not carry over here. Fifth, the structured-error and causal
+claims need stronger controls: behavioural covariance-matched and shuffled-error references, a variance-matched
+enrichment reference, a re-fit-under-noise reader, and a causal design that varies depth and token position
+independently.

@@ -51,14 +51,18 @@ validation file of the uncopyrighted Pile \citep{gao2020pile}, truncated to 1{,}
 (Eqs.~\ref{eq:relu}--\ref{eq:jumprelu}) with 3{,}072 latents and a target L0 of 128, with three seeds (42, 1042, 2042),
 giving 108 SAEs. Each was trained in one uninterrupted run of 15{,}000 Adam steps (learning rate $3\times10^{-4}$, batch
 256 sampled with replacement, gradient clipping at 10): 3.84M samples drawn from the 101{,}600 unique training tokens,
-about 38 passes. Architectures are compared only when every run's L0 on OWT is within $\pm10\,\%$ of the target; 107 of
+about 38 passes. Checkpoint selection on validation data always chose the final step, so these SAEs had not converged;
+their reconstruction quality reflects this small training budget and should not be read as the best these
+architectures can achieve. Architectures are compared only when every run's L0 on OWT is within $\pm10\,\%$ of the target; 107 of
 108 runs qualify, and the unmatched layer-0 JumpReLU run is kept but excluded from rankings.
 
 \emph{Data-scaled GPT-2 SAEs.} At layers 1, 8 and 11 we trained TopK SAEs with the auxiliary dead-latent loss,
 BatchTopK SAEs and ReLU SAEs controlled to L0 $=128$, each with 12{,}288 latents and three seeds, on 99{,}999{,}744
 unique OWT tokens (24{,}414 steps of 4{,}096 tokens, one pass, no repetition), with the encoder initialised to the
-decoder transpose and cosine learning-rate decay. A TopK width ablation at 3{,}072 latents with the same recipe
-separates data and recipe from width, and a TopK SAE whose decoder stays at its random initialisation is a sanity
+decoder transpose, a 500-step linear warm-up and linear learning-rate decay over the last 20\,\% of training. Relative to
+the base SAEs this changes several factors at once: about 1{,}000 times more unique training tokens (about 26 times
+more token presentations), four times the width and a different training recipe. A TopK width ablation at 3{,}072 latents
+with the same recipe separates data and recipe from width, and a TopK SAE whose decoder stays at its random initialisation is a sanity
 baseline \citep{korznikov2026random}. A modern straight-through JumpReLU did not settle at L0 $=128$ in a pilot and was
 not run.
 
@@ -77,7 +81,7 @@ Reconstruction is measured on held-out OWT tokens. Behaviour is measured by spli
 layer at every non-BOS position (Eq.~\ref{eq:dce}), together with an identity splice that must change nothing, a
 norm-matched random-error splice and a mean-ablation splice. Information is measured with frozen and re-fitted readers
 on validation statements, with isotropic-noise and PCA references (Eq.~\ref{eq:gaps}). Causal preservation is measured
-at sites selected on training prompts and confirmed on validation prompts by patching 200 matched-norm random vectors
+at sites selected on training prompts and confirmed on validation prompts by patching 200 norm-matched random vectors
 per cell, synonym swaps and neutral swaps as controls (Eqs.~\ref{eq:restoration}--\ref{eq:decomp}).
 
 \subsection{Statistics}\label{sec:stats}
@@ -91,17 +95,25 @@ regressions with layer and architecture effects and Freedman--Lane permutation w
 by the Holm procedure within pre-registered families and by Benjamini--Hochberg (BH) across SAEs; a fine-tuning
 criterion is applied per cell without correction, which we state wherever it matters.
 
-One design limitation affects the two cross-model splicing analyses. Their $p$-values come from 1{,}000 bootstrap
-resamples, $p=2\min(\text{tail})+1/1000$, so the smallest attainable value is about 0.002. Holm's procedure over 159
-cells multiplies the smallest $p$ by 159, so no cell can reach 0.05 whatever the effect size (the smallest adjusted
-value is 0.159). For those analyses the pre-registered Holm labels carry no evidential weight in either direction, and
-we report the uncorrected interval verdicts as descriptive. Minimum detectable effects of the GPT-2 design (two-sided
+One design limitation affects the two cross-model splicing analyses. Their $p$-values come from 1{,}000 document
+bootstrap resamples, $p=\min\bigl(1,\,2\min(\hat{P}(d^{*}\le0),\hat{P}(d^{*}\ge0))+1/1000\bigr)$, so the smallest attainable
+value is 0.001. Holm's procedure within the 159-cell GPT-2 families multiplies the smallest $p$ by 159, so no GPT-2 cell
+can reach 0.05 whatever the effect size (the smallest adjusted value is 0.159). The pre-registered Holm labels of the
+GPT-2 families therefore carry no evidential weight in either direction, and we report their uncorrected interval
+verdicts as descriptive. The Gemma families contain 26 or 6 cells, so their smallest adjusted value is 0.026 or 0.006
+and their Holm labels are attainable. A post hoc re-analysis with 200{,}000 resamples is reported in
+\ref{app:stats}; it does not change any pre-registered classification. Minimum detectable effects of the GPT-2 design (two-sided
 $\alpha=0.05$, power 0.80) are 0.030--0.048 AUROC for one SAE's truth gap, about 0.05--0.09 AUROC between SAE
 families, and 0.013--0.107 for one SAE's causal preservation share, depending on the site (\ref{app:stats}).
 
 \subsection{Evidence levels, pre-registration and held-out evaluation}\label{sec:evidence}
 
-Each result carries one evidence label. \evlabel{test}: a held-out split evaluated once under a written protocol.
+The project began with pipeline and exploratory experiments that were not pre-registered, including the base-SAE
+training and reconstruction table and the first splicing evaluation; the first layer-6 fine-tuning pilots had written
+plans and criteria but not the full protocol described below. The analyses reported
+here as findings come mainly from the later measurement and improvement phases, which began with the within-layer
+reanalysis. Each result carries one evidence label. \evlabel{test}: a held-out split evaluated once under a written
+protocol.
 \evlabel{confirmed test}: a pre-registered comparison first seen on validation data and confirmed in one pre-registered
 held-out evaluation. \evlabel{validation}: a pre-registered analysis on validation data, which were also used to compare
 methods, so effect sizes may be optimistic. \evlabel{exploratory}: not pre-registered, or diagnostic. Where held-out
@@ -109,5 +121,8 @@ rows had been scored before for a different quantity we say that they were \emph
 within-layer reanalysis onwards, hypotheses, criteria, script hashes and checkpoint hashes were written before each
 run, and test splits were never used for training, tuning or method selection. The truth test split had been scored
 for the base SAEs before the confirmatory pass, so truth results on it are reported as previously exposed; the RepE-LM
-test split was evaluated exactly once. \ref{app:leakage} lists every exposure, and Table~\ref{tab:evidence}
-gives the label and result folder of every experiment.
+test split was evaluated exactly once. The base reconstruction table uses the OWT test split but was produced before this discipline began, so it is a
+test measurement, not a confirmatory one. Most findings are therefore validation findings; the held-out evaluations
+are the confirmatory OWT and truth test pass, the RepE-LM test, the held-out PCA comparison and the fresh-city test.
+\ref{app:leakage} lists every exposure, Table~\ref{tab:findings} summarises the evidence for each principal finding,
+and Table~\ref{tab:evidence} gives the label and result folder of every experiment.

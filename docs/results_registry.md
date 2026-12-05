@@ -179,3 +179,9 @@ The 2026-11-04 professor-review corrections are cited from their dataset folders
 | C4 GPT-2 GoT causal truth-direction test (Dhruv Rai) | **TEST, pre-registered (single pass; TEST rows previously scored for probe AUROC only)**: C1 raw truth directions not distinguishable from random (null within a 1 %-dose sensitivity, not proof of no effect); C2 0/108 on rebuilt SAEs. Cross-model contrast with XC-2 descriptive only (D56) | `results/geometry_of_truth/causal_truth_steering/` (§65) |
 | Rebuild reproducibility check, 108 in-house SAEs | CONFIRMED (metric-equivalent: EV within 0.0013, L0 within 1.19; checkpoints not byte-identical) | `results/openwebtext/rebuild_reproducibility_check/` |
 
+
+## 2026-12-01 additions (manuscript revision)
+| Result | Status | Location |
+|---|---|---|
+| XB_H1 post hoc 200,000-resample bootstrap: 128-token GPT-2 Holm-supported 287/318 (frozen 0/318 was a resolution artefact); Gemma unchanged; no uncorrected verdict changed | EXPLORATORY (post hoc sensitivity; not pre-registered; does not change XB/A4 classifications) | `results/cross_model/posthoc_xb_highres_bootstrap/` |
+| Manuscript numerical corrections (R4 17.4 %/17.0 %; R5 caption 0.93; error-term AUROC 0.61; S5 0.31 and 0.20; bootstrap floor 0.001; R2 linear decay) | wording corrections of existing results; underlying results unchanged | `research_paper/verification/NUMERICAL_VERIFICATION_REPORT.md` |
