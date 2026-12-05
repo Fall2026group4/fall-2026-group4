@@ -1922,3 +1922,15 @@ result); the report labels every result it reports.
   structured-error row as validation with a descriptive test measurement, and adds principal-findings rows for XF (P1, P2)
   and XC-3. No value, classification, figure or table removed; the 17.4 % vs 17.7 % item remains open for the instructor.
   Rebuilt: 103 pages, 0 errors, 0 warnings, 0 overfull boxes; ledger 334/334; citations 44/44.
+
+## 73. Splice Lab presentation demo (2026-12-05). Status: IN PROGRESS (deliverable, not an experiment)
+* **What:** an interactive demonstration of behavioural faithfulness (live GPT-2 SAE splicing with identity and
+  norm-matched random-error controls) embedded in verified, precomputed results for the other three properties.
+  Branch `demo/splice-lab` (worktree of this repository, from `origin/main` e28dcd3). Plan:
+  `docs/2026-12-05_DEMO_FRONTEND_BACKEND_PDF_PLAN.md`; tracker: `splice_lab/PROGRESS.md`.
+* **Evidence status:** no new scientific claim. The backend must reproduce existing validation results (Phase 0,
+  R2/R4 ladder, IMP-L) before it may serve outputs; all displayed research numbers come from committed result files.
+* **Phase 0 finding (verification design):** two independent research evaluations of the same 27 base SAEs agree to
+  |ΔΔCE| <= 2.3e-5 and |ΔKL| <= 5e-6, so the backend-reproduction tolerance is set to 1e-4 (tighter than the plan's 5e-4).
+  The single-draw norm-matched random-error ΔCE differs between those runs by up to 25 % at L1 (different draws), so the
+  live control averages several draws.

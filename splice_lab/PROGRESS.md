@@ -1,0 +1,102 @@
+# Splice Lab: progress tracker, decisions and recovery notes
+
+This is the single tracker for the SAE Faithfulness Splice Lab: the live demo backend, the presentation frontend and
+the research-explanation PDF.
+
+* **Approved plan:** `docs/2026-12-05_DEMO_FRONTEND_BACKEND_PDF_PLAN.md`.
+* **Run instructions:** `splice_lab/README.md`.
+* **Branch:** `demo/splice-lab`, created from `origin/main` at e28dcd3.
+* **Worktree:** `~/sae-project/splice-lab`, a git worktree of the same repository. The shared `sae-research`
+  checkout and its uncommitted work are untouched.
+
+## Resume here
+
+1. `tmux attach -t sae-demo`. The windows are listed in `splice_lab/README.md`.
+2. Read the "Status" table below. The first phase that is not DONE is the current one.
+3. Continue from the "Next steps" line of that phase.
+4. Never redo a phase marked DONE unless its acceptance criteria have changed.
+
+## Status
+
+| Phase | Status | Commit | Acceptance criteria |
+|---|---|---|---|
+| 0 Preparation | DONE | (this commit) | Branch and worktree exist. Isolated venv imports fastapi, uvicorn, torch and transformer_lens. Artifacts located. Reference files identified. Plan inconsistencies resolved (below). |
+| 1 Backend | pending | | Endpoints work on real checkpoints. No mock data. Unit tests pass. |
+| 2 Verification | pending | | Every critical gate passes on validation rows only. Report written. Server refuses to serve unverified outputs. Fallback recorded and reproduced. |
+| 3 Design system | pending | | Tokens (type, colour, spacing) and base components defined. Contrast ≥ WCAG AA. |
+| 4 Frontend | pending | | Six sections. Every number comes from a backend response or the verified export. |
+| 5 Integration | pending | | Selectors map to catalog entries. LIVE / PRECOMPUTED / RECORDED states. Error and offline states. |
+| 6 End-to-end | pending | | Browser-tested with screenshots. No console errors. Works through the SSH tunnel. Fallback works. |
+| 7 PDF | pending | | All numbers asserted against sources. Same conclusions as the site. |
+
+## Environment (Phase 0)
+
+* **GPU:** NVIDIA A10G, 23 GB. **RAM:** 15 GB. **CPU:** 4 vCPU. **Disk:** about 123 GB free.
+* **Isolated venv:** `~/sae-project/splice-lab-venv`.
+  * Created with `--without-pip`, because `ensurepip` is not installed system-wide.
+  * A `.pth` file adds the research venv's site-packages read-only. This gives torch 2.14.1+cu130,
+    transformer-lens 3.9.0, transformers 5.21.0, numpy and pandas.
+  * Only `fastapi 0.165.2`, `starlette 1.10.0`, `annotated_doc 0.0.7` and `uvicorn 0.40.0` are installed, into the
+    new venv only. The research venv was not modified.
+  * Reproduce with the commands in `splice_lab/README.md`.
+* **Artifacts.**
+  * Checkpoints and activation caches are gitignored. They live in the original checkout
+    `~/sae-project/fall-2026-group4`.
+  * The backend reads them through `SPLICE_LAB_ARTIFACT_ROOT`, read-only.
+  * The model weights for GPT-2 (snapshot 607a30d) are in `~/.cache/huggingface`.
+* **Licensing** (`docs/checkpoint_release/LICENSING.md`).
+  * The OWT-only checkpoints (base, R2, R4) are cleared.
+  * Checkpoints fine-tuned on GoT statements (IMP-L Method A / output-KL) are held back.
+  * Consequence: no checkpoint is ever committed or exposed publicly. The backend stays local.
+
+## Reference results used for verification
+
+| Served family | Reference file(s) | Notes |
+|---|---|---|
+| Base (L1/3/8/11 × 3 architectures × 3 seeds) | `results/openwebtext/spliced_evaluation/per_run.csv` (Phase 0) | Same `owt_eval` and `noise_like_error`. 100 OWT validation sequences, 12,600 predictions. |
+| R2 scaled (L1/8/11) | `results/openwebtext/r2_scaled_saes/ladder/ladder_layer{L}_r2_resjb.csv` | Ladder script imports the same `owt_eval`. |
+| R4 KL / MSE control (L8/11) | `results/openwebtext/r4_kl_finetune/ladder/ladder_layer{L}_r4.csv` | Same as above. |
+| IMP-L (L3/8: OWT-only, Method A, output-KL) | `results/geometry_of_truth/multilayer_finetune/per_sae_layer{3,8}.csv` (`splice_owt_delta_ce`, `splice_owt_kl`) | No top-1 column. |
+
+## Plan inconsistencies resolved in Phase 0
+
+1. **Tolerance for G9 (backend vs research behaviour).**
+   * The plan proposed 5e-4.
+   * Phase 0 compared two independent research evaluations of the same 27 base SAEs: Phase-0 `per_run.csv`
+     against the ladder's `ladder_layer{1,8,11}_old.csv`.
+   * They agree to max |ΔΔCE| = 2.3e-5 and max |ΔKL| = 5e-6. Top-1 differs by at most one prediction in 12,600
+     (7.9e-5).
+   * **The tolerance is tightened to 1e-4 nats for ΔCE and KL, and 3/12,600 (2.4e-4) for top-1.** That is about 4 ×
+     the observed run-to-run GPU nondeterminism.
+2. **Random-error control variability.**
+   * For the same SAE, the two research runs used different random draws.
+   * Their random-error ΔCE differs by up to 25 % at L1 (0.00991 vs 0.00776). It differs much less at L8/L11
+     (≤ 7 %).
+   * So a single draw is unreliable at early layers, even over 12,600 tokens. The live control therefore averages
+     n draws and shows the range.
+   * G10 checks exact reproduction under the Phase-0 seeding. G11 checks the multi-draw mean.
+3. **"Method A 4/9" vs "5/9 cells".** These are not inconsistent:
+   * 5/9 is consistent against the base SAE (`t_impl_readers`);
+   * 4/9 is consistent against both the base and the OWT-only control (`t_impl_summary`, the manuscript text).
+   * The site and PDF state which comparison they mean.
+4. **Manuscript version.**
+   * `origin/main` has the final manuscript (PR #64).
+   * Its sections are a lightly condensed edit of the recovered build audited for the plan. All `tables/*.tex` are
+     byte-identical.
+   * The plan's numbers stand. Citations use `research_paper/Latex/` on this branch.
+5. **The plan's §7.2 truth-preference row averages the three architectures.** In the site it is shown per
+   architecture, or not at all. The site does not use it, because it is not one of the four properties.
+
+## Decisions log
+
+| Date | Decision | Rationale |
+|---|---|---|
+| 2026-12-05 | Worktree of the same repository instead of switching the shared checkout | The `sae-research` checkout has about 90 uncommitted research files and may be used by other sessions. A worktree isolates the demo without touching them. |
+| 2026-12-05 | Branch from `origin/main` (contains `sae-research`) | Main has every final-week result, including the A4 per-document data and the final manuscript. |
+| 2026-12-05 | Venv with `.pth` reuse instead of a full new venv | Avoids a second 5 GB torch install. The research venv stays untouched. |
+| 2026-12-05 | Tolerances tightened from 5e-4 to 1e-4 | Evidence in inconsistency 1 above. |
+
+## Next steps
+
+Phase 1: implement `splice_lab/backend/` (catalog, service, server) reusing `Splicer`, `owt_eval`,
+`noise_like_error` and `load_sae`.
