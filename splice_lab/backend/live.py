@@ -1,20 +1,21 @@
-"""Live next-token inference for the playground: any prompt, without vs with the SAE, GPT-2 Small and Gemma-2-2B.
+"""Live next-token inference for the playground: any prompt, one prediction per SAE architecture (ReLU, TopK, JumpReLU).
 
-Fixed configurations (the same as data/demo_*.json and splice_lab/README.md):
-* GPT-2 Small: TransformerLens ``gpt2-small``, ``blocks.8.hook_resid_pre``, in-house TopK SAE ``L8/base/topk/s42``.
-  The research ``Splicer`` and ``sae_fn`` (scripts/shared/spliced_reconstruction_evaluation.py) do the splicing, and
-  the checkpoint is loaded through ``SpliceService.sae`` (SHA-256 checked against catalog.json).
-* Gemma-2-2B: HF model at the M6-pinned revision, float32 (TF32 off; M6 used bf16, see PROGRESS.md), eager attention, ``use_cache=False``, strict determinism;
-  layer-12 ``resid_post`` (output of ``model.layers[12]``); Gemma Scope ``layer_12/width_16k/average_l0_82`` loaded with
-  ``pile_splicing.JumpReLUSAE`` (params.npz SHA-256 must equal M6 gates.json V5), spliced with ``LayerSplice``.
-In both models the reconstruction replaces every non-BOS position (research protocol); BOS is never replaced.
+Fixed configurations (audit: splice_lab/PROGRESS.md, "Three-architecture playground"):
+* GPT-2 Small: TransformerLens ``gpt2-small``, ``blocks.8.hook_resid_pre``; in-house SAEs ``L8/base/{relu,topk,jumprelu}/s42``
+  (width 3,072, seed 42, 15k steps; OWT-validation L0 134.9 / 128 / 132.5, matched within 10 % of 128). Splicing uses the
+  research ``Splicer`` and ``sae_fn``; checkpoints load through ``SpliceService.sae`` (SHA-256 checked against catalog.json).
+* Gemma-2-2B: HF model at the M6-pinned revision, float32 (TF32 off; M6 used bf16, see PROGRESS.md), eager attention,
+  ``use_cache=False``, strict determinism; layer-12 ``resid_post``; Gemma Scope ``layer_12/width_16k/average_l0_82``
+  (JumpReLU; params.npz SHA-256 = M6 gates.json V5) via ``pile_splicing.JumpReLUSAE`` and ``LayerSplice``.
+  No ReLU or TopK SAE exists for Gemma-2-2B in this project: those are reported as unavailable, never computed.
+In every case the reconstruction replaces every non-BOS position (research protocol); BOS is never replaced.
 
-Per request: one tokenisation shared by the original, SAE and identity passes. The identity pass must reproduce the
-original final-position output (GPT-2 <= 1e-5, Gemma bit-identical), otherwise the request fails. All metrics refer to
-the final position, i.e. the distribution that is displayed:
-* KL(p_without || p_with) over the full vocabulary, float64 from the float32 log-softmax;
-* confidence change = p_with(t) - p_without(t) for t = the original top token;
-* reconstruction cosine(x, x_hat) and relative error ||x - x_hat||^2 / ||x||^2 of the activation at the last token.
+Per request: one tokenisation shared by all passes; one original pass; one identity pass that must reproduce the original
+final-position output (GPT-2 <= 1e-5, Gemma bit-identical); one spliced pass per SAE. Metrics per SAE:
+* at the final position (the prediction shown): KL(p_original || p_SAE) over the full vocabulary (float64 from the float32
+  log-softmax), top token preserved, confidence change = p_SAE(t) - p_original(t) for t = the original top token;
+* over all replaced tokens of the prompt (``faithfulness_metrics.reconstruction_metrics``): mean cosine, normalized error
+  (``relative_sq_error`` = ||x - x_hat||^2 / ||x||^2) and L0 (mean active features per token).
 Inputs longer than the research context (GPT-2 127, Gemma 1023 prompt tokens) are refused, never truncated.
 """
 from __future__ import annotations
@@ -23,6 +24,7 @@ import os
 
 os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')      # strict determinism (as M6); before CUDA init
 
+import csv  # noqa: E402
 import hashlib  # noqa: E402
 import json  # noqa: E402
 import threading  # noqa: E402
@@ -36,14 +38,17 @@ from splice_lab.backend.config import REPO  # noqa: E402
 
 TOP = 5
 MAX_CHARS = 4000
-GPT2_SAE = 'L8/base/topk/s42'
+ARCHS = ('relu', 'topk', 'jumprelu')
+GPT2_SAES = {a: f'L8/base/{a}/s42' for a in ARCHS}
 GEMMA_LAYER = 12
 M6 = REPO / 'results/gemma2_pile/gemma_scope_splicing'
+GPT2_REF = REPO / 'results/openwebtext/spliced_evaluation/per_run.csv'
 LIVE_REPORT = REPO / 'splice_lab/data/live_verification.json'
 LIVE_CODE = [Path(__file__), REPO / 'splice_lab/backend/service.py', REPO / 'splice_lab/backend/config.py',
              REPO / 'splice_lab/backend/catalog.py', REPO / 'splice_lab/data/catalog.json',
-             REPO / 'scripts/shared/spliced_reconstruction_evaluation.py', REPO / 'src/evaluation/pile_splicing.py',
-             REPO / 'src/evaluation/faithfulness_metrics.py', M6 / 'preregistration.json', M6 / 'gates.json']
+             REPO / 'scripts/shared/spliced_reconstruction_evaluation.py', REPO / 'scripts/openwebtext/03_training_sae.py',
+             REPO / 'src/evaluation/pile_splicing.py', REPO / 'src/evaluation/faithfulness_metrics.py',
+             M6 / 'preregistration.json', M6 / 'gates.json']
 
 
 class InputError(ValueError):
@@ -82,36 +87,28 @@ def clean(text) -> str:
     return text
 
 
-def result(model, ids, decode, lp_o, lp_s, x, x_hat, x_all, x_hat_all, t0):
-    """Common response from final-position log-probs (float32 [V]) and activations at the last token / all replaced."""
+def top_list(p, decode):
+    return [{'token': decode(i), 'token_id': i, 'p': float(p[i])} for i in p.topk(TOP).indices.tolist()]
+
+
+def sae_result(arch, lp_o, lp_s, x_all, x_hat_all, l0, decode):
+    """One SAE: final-position prediction and behaviour metrics, reconstruction metrics over all replaced tokens."""
+    from src.evaluation import faithfulness_metrics as fm
     lo, ls = lp_o.double(), lp_s.double()
     po, ps_ = lo.exp(), ls.exp()
-    kl = float((po * (lo - ls)).sum())
-    i_o, i_s = int(po.argmax()), int(ps_.argmax())
-    top_o, top_s = po.topk(TOP).indices.tolist(), ps_.topk(TOP).indices.tolist()
-    union = list(dict.fromkeys(top_o + top_s))
-    union.sort(key=lambda i: -float(po[i]))
-    x, x_hat = x.double(), x_hat.double()
-    xa, xha = x_all.double(), x_hat_all.double()
-    cos_all = torch.nn.functional.cosine_similarity(xa, xha, dim=-1)
-    rel_all = ((xa - xha).pow(2).sum(-1) / xa.pow(2).sum(-1))
+    i_o = int(po.argmax())
+    rec = fm.reconstruction_metrics(x_all.double().cpu(), x_hat_all.double().cpu(), l0.cpu())
     return {
-        'model': model,
-        'n_tokens': len(ids) - 1,
-        'tokens': [decode(i) for i in ids[1:]],
-        'without_sae': [{'token': decode(i), 'token_id': i, 'p': float(po[i])} for i in top_o],
-        'with_sae': [{'token': decode(i), 'token_id': i, 'p': float(ps_[i])} for i in top_s],
-        'union': [{'token': decode(i), 'token_id': i, 'p_without': float(po[i]), 'p_with': float(ps_[i])} for i in union],
+        'arch': arch, 'available': True,
+        'top': top_list(ps_, decode),
         'metrics': {
-            'same_top_token': i_o == i_s,
+            'kl': float((po * (lo - ls)).sum()),
+            'same_top_token': int(ps_.argmax()) == i_o,
             'confidence_change': float(ps_[i_o] - po[i_o]),
-            'kl': kl,
-            'cosine': float(torch.nn.functional.cosine_similarity(x, x_hat, dim=0)),
-            'relative_error': float((x - x_hat).pow(2).sum() / x.pow(2).sum()),
+            'cosine': rec['cosine'],
+            'normalized_error': rec['relative_sq_error'],
+            'l0': rec['l0'],
         },
-        'all_positions': {'n_replaced': int(xa.shape[0]), 'cosine_mean': float(cos_all.mean()),
-                          'relative_error_mean': float(rel_all.mean())},
-        'elapsed_ms': round(1000 * (time.perf_counter() - t0), 1),
     }
 
 
@@ -124,36 +121,48 @@ class GPT2Live:
         ok, info = verification_status(self.svc.code_hash)
         if not ok:
             raise RuntimeError(f'GPT-2 splicing code not verified (gates G1-G17): {info}')
-        self.entry = self.svc.entry(GPT2_SAE)
-        self.layer = self.entry['layer']
-        self.sae = self.svc.sae(GPT2_SAE)                       # SHA-256 checked against catalog.json
+        self.entries = {a: self.svc.entry(i) for a, i in GPT2_SAES.items()}
+        layers = {e['layer'] for e in self.entries.values()}
+        if len(layers) != 1:
+            raise RuntimeError('GPT-2 SAEs are not at the same layer')
+        self.layer = layers.pop()
+        self.saes = {a: self.svc.sae(i) for a, i in GPT2_SAES.items()}   # SHA-256 checked against catalog.json
         self.model, self.sp, self.rs = self.svc.model, self.svc.sp, self.svc.rs
         self.decode = lambda i: self.model.tokenizer.decode([int(i)])  # noqa: E731
-        self.identity = {'sae_id': GPT2_SAE, 'checkpoint': self.entry['path'], 'sha256': self.entry['sha256'],
-                         'hook': f'blocks.{self.layer}.hook_resid_pre', 'model': 'gpt2-small (TransformerLens)'}
+        rows = {r['checkpoint_sha256']: r for r in csv.DictReader(open(GPT2_REF)) if r['intervention'] == 'sae_reconstruction'}
+        self.info = {a: {'available': True, 'sae_id': GPT2_SAES[a], 'checkpoint': e['path'], 'sha256': e['sha256'],
+                         'width': e['d_sae'], 'layer': self.layer,
+                         'heldout': {'top1_agreement': float(rows[e['sha256']]['owt__top1_agreement']),
+                                     'n_predictions': int(rows[e['sha256']]['owt__n_predictions']),
+                                     'l0': float(rows[e['sha256']]['owt_val_recon__l0']),
+                                     'data': 'OpenWebText validation', 'ev': 'validation'}}
+                     for a, e in self.entries.items()}
 
     def tokenize(self, text):
         ids = self.model.to_tokens(clean(text), prepend_bos=True, truncate=False, move_to_device=False)[0].tolist()
         if len(ids) - 1 > self.max_tokens:
             raise InputError(f'prompt has {len(ids) - 1} tokens; GPT-2 accepts at most {self.max_tokens} '
-                             '(the context length the SAE was trained on)')
+                             '(the context length the SAEs were trained on)')
         return ids
 
     @torch.inference_mode()
     def predict(self, text):
-        t0 = time.perf_counter()
         ids = self.tokenize(text)
         toks, lens = self.rs.pad([ids], ids[0])
         sp, L = self.sp, self.layer
         lp_o = sp.logprobs(toks, lens)[0, -1]
-        lp_s = sp.logprobs(toks, lens, L, self.rs.sae_fn(self.sae), 'all')[0, -1]
         lp_i = sp.logprobs(toks, lens, L, lambda v: v.clone(), 'all')[0, -1]
         d_id = float((lp_i - lp_o).abs().max())
         if d_id > 1e-5:
             raise RuntimeError(f'identity control changed the output (max |dlogp| {d_id:.2e})')
         x_all = sp.resid(toks, L)[0, 1:]                        # every replaced (non-BOS) position
-        x_hat_all = self.sae(x_all)[0]
-        return result(self.key, ids, self.decode, lp_o, lp_s, x_all[-1], x_hat_all[-1], x_all, x_hat_all, t0)
+        out = []
+        for a in ARCHS:
+            sae = self.saes[a]
+            lp_s = sp.logprobs(toks, lens, L, self.rs.sae_fn(sae), 'all')[0, -1]
+            x_hat_all, z, _ = sae(x_all)
+            out.append(sae_result(a, lp_o, lp_s, x_all, x_hat_all, (z > 0).sum(-1), self.decode))
+        return ids, lp_o, out
 
 
 class GemmaLive:
@@ -184,9 +193,16 @@ class GemmaLive:
         self.hook = ps.LayerSplice(self.model.model.layers[GEMMA_LAYER])
         self.device = device
         self.decode = lambda i: self.tok.decode([int(i)])  # noqa: E731
-        self.identity = {'sae_id': name, 'hf_repo': cfg['sae']['hf_repo'], 'hf_revision': cfg['sae']['hf_revision'],
-                         'params_npz_sha256': digest, 'model_revision': cfg['model']['revision'],
-                         'hook': f'model.layers[{GEMMA_LAYER}] output (resid_post)', 'dtype': 'float32'}
+        summ = [r for r in csv.DictReader(open(M6 / 'summary_by_layer.csv')) if r['layer'] == str(GEMMA_LAYER)][0]
+        none = {'available': False, 'reason': 'No ReLU or TopK SAE exists for Gemma-2-2B in this project'}
+        self.info = {
+            'relu': none, 'topk': none,
+            'jumprelu': {'available': True, 'sae_id': name, 'hf_repo': cfg['sae']['hf_repo'], 'hf_revision': cfg['sae']['hf_revision'],
+                         'params_npz_sha256': digest, 'width': int(cfg['sae']['d_sae']), 'layer': GEMMA_LAYER,
+                         'model_revision': cfg['model']['revision'], 'dtype': 'float32',
+                         'heldout': {'top1_agreement': float(summ['top1_agreement_sae']), 'n_predictions': int(summ['n_predictions']),
+                                     'l0': float(summ['l0']), 'data': 'Pile validation (M6, bf16)', 'ev': 'validation'}},
+        }
 
     def tokenize(self, text):
         ids = [self.tok.bos_token_id] + self.tok.encode(clean(text), add_special_tokens=False)
@@ -200,7 +216,6 @@ class GemmaLive:
             return self.model(input_ids=ids, attention_mask=torch.ones_like(ids), use_cache=False).logits
 
     def predict(self, text):
-        t0 = time.perf_counter()
         ids_l = self.tokenize(text)
         ids = torch.tensor([ids_l], device=self.device)
         mask = self.ps.splice_mask(torch.ones_like(ids))
@@ -209,18 +224,18 @@ class GemmaLive:
             h.set(None)
             lo = self._run(ids)[0, -1]
             x_all = h.captured[0, 1:]
-            h.set(lambda v: self.sae(v.float())[0], mask)
-            ls = self._run(ids)[0, -1]
             h.set(lambda v: v, mask)
             li = self._run(ids)[0, -1]
+            h.set(lambda v: self.sae(v.float())[0], mask)
+            ls = self._run(ids)[0, -1]
         finally:
             h.set(None)
         if not torch.equal(li, lo):
             raise RuntimeError('identity splice changed the output')
         with torch.inference_mode():
-            x_hat_all = self.sae(x_all.float())[0]
-        return result(self.key, ids_l, self.decode, lo.float().log_softmax(-1), ls.float().log_softmax(-1),
-                      x_all[-1].float(), x_hat_all[-1], x_all.float(), x_hat_all, t0)
+            x_hat_all, l0 = self.sae(x_all.float())
+        lp_o = lo.float().log_softmax(-1)
+        return ids_l, lp_o, [sae_result('jumprelu', lp_o, ls.float().log_softmax(-1), x_all.float(), x_hat_all, l0, self.decode)]
 
 
 class Live:
@@ -245,7 +260,22 @@ class Live:
                 self.status[key], self.errors[key] = 'error', f'{type(exc).__name__}: {exc}'
 
     def predict(self, key, text):
+        """Response: original top token (for the comparison), and one entry per architecture in ARCHS order;
+        architectures without a checkpoint for this model are {'arch', 'available': False, 'reason'}."""
         if self.status.get(key) != 'ready':
             raise RuntimeError(f'{key} is {self.status.get(key, "unknown")}')
+        m = self.models[key]
+        t0 = time.perf_counter()
         with self.lock:
-            return self.models[key].predict(text)
+            ids, lp_o, rows = m.predict(text)
+        by_arch = {r['arch']: r for r in rows}
+        po = lp_o.double().exp()
+        i_o = int(po.argmax())
+        return {
+            'model': key,
+            'n_tokens': len(ids) - 1,
+            'tokens': [m.decode(i) for i in ids[1:]],
+            'original_top': {'token': m.decode(i_o), 'token_id': i_o, 'p': float(po[i_o])},
+            'saes': [by_arch.get(a) or {'arch': a, 'available': False, 'reason': m.info[a]['reason']} for a in ARCHS],
+            'elapsed_ms': round(1000 * (time.perf_counter() - t0), 1),
+        }

@@ -1,7 +1,7 @@
 """Playground API (FastAPI) on 127.0.0.1:8000; the Vite site proxies /api to it.
 
     GET  /api/health    model status (loading / ready / error), token limits, held-out reference numbers
-    POST /api/predict   {"model": "gpt2" | "gemma", "text": "..."} -> live prediction without vs with the SAE
+    POST /api/predict   {"model": "gpt2" | "gemma", "text": "..."} -> live prediction per SAE (ReLU, TopK, JumpReLU)
 
 Both models load once in a background thread at start-up (GPT-2 first) and stay resident, so the port opens at once.
 /api/predict answers 503 unless data/live_verification.json passed for exactly the running code (live_code_hash).
@@ -38,17 +38,15 @@ def verification():
 VERIFIED = verification()
 
 
-def reference(f):
-    r = json.loads((DATA / f).read_text())['reference']
-    return {'top1_agreement': r['top1_agreement'], 'n_predictions': r['n_predictions'], 'data': r['data'], 'ev': r['ev']}
+LABELS = {'gpt2': 'GPT-2 Small', 'gemma': 'Gemma-2-2B'}
+LIMITS = {'gpt2': lv.GPT2Live.max_tokens, 'gemma': lv.GemmaLive.max_tokens}
+PUBLIC = ('available', 'width', 'layer', 'heldout', 'reason')
 
 
-MODELS = {
-    'gpt2': {'label': 'GPT-2 Small', 'max_tokens': lv.GPT2Live.max_tokens, 'layer': 8, 'sae': 'TopK SAE',
-             'reference': reference('demo_gpt2.json')},
-    'gemma': {'label': 'Gemma-2-2B', 'max_tokens': lv.GemmaLive.max_tokens, 'layer': lv.GEMMA_LAYER, 'sae': 'JumpReLU SAE',
-              'reference': reference('demo_gemma.json')},
-}
+def saes(key):
+    """Per-architecture public info (no paths or hashes) once the model has loaded."""
+    m = LIVE.models.get(key)
+    return None if m is None else [{'arch': a, **{k: v for k, v in m.info[a].items() if k in PUBLIC}} for a in lv.ARCHS]
 
 
 @asynccontextmanager
@@ -68,7 +66,7 @@ class PredictRequest(BaseModel):
 @app.get('/api/health')
 def health():
     return {'verified': VERIFIED[0], 'max_chars': lv.MAX_CHARS,
-            'models': {k: {**v, 'status': LIVE.status[k]} for k, v in MODELS.items()}}
+            'models': {k: {'label': LABELS[k], 'max_tokens': LIMITS[k], 'status': LIVE.status[k], 'saes': saes(k)} for k in LABELS}}
 
 
 @app.post('/api/predict')
@@ -77,10 +75,10 @@ def predict(req: PredictRequest):
         raise HTTPException(503, f'live inference is not verified for this code ({VERIFIED[1]})')
     status = LIVE.status[req.model]
     if status == 'loading':
-        raise HTTPException(503, f'{MODELS[req.model]["label"]} is still loading')
+        raise HTTPException(503, f'{LABELS[req.model]} is still loading')
     if status != 'ready':
         log.error('%s failed to load: %s', req.model, LIVE.errors.get(req.model))
-        raise HTTPException(503, f'{MODELS[req.model]["label"]} is unavailable')
+        raise HTTPException(503, f'{LABELS[req.model]} is unavailable')
     try:
         r = LIVE.predict(req.model, req.text)
     except lv.InputError as exc:
@@ -88,7 +86,8 @@ def predict(req: PredictRequest):
     except Exception:                                              # noqa: BLE001
         log.exception('inference failed')
         raise HTTPException(500, 'inference failed; please try again') from None
-    for side in ('without_sae', 'with_sae', 'union'):
-        for t in r[side]:
+    r['original_top'].pop('token_id', None)
+    for s_ in r['saes']:
+        for t in s_.get('top', []):
             t.pop('token_id', None)
     return r

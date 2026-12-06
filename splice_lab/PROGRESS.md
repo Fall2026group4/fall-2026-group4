@@ -716,3 +716,7 @@ the same layer with matched sparsity, and do not invent unavailable architecture
 * **L3:** independent recomputation for all four SAEs on the 12 arbitrary prompts: HF GPT-2 plus hand-written ReLU,
   TopK and JumpReLU forwards, and Gemma as before. Every metric must agree within 1e-4, and L0 exactly.
 * **L4–L8:** as before, applied per SAE.
+
+**Before the first run:** the L3 L0 criterion is |ΔL0| ≤ 0.05 features per token, not "exactly". The independent path
+computes pre-activations with different arithmetic, so a feature lying exactly at 0 (ReLU) or at its threshold could
+flip.
