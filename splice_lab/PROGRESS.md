@@ -556,3 +556,67 @@ identically after the token union was added; max |dp| between the two builds is 
 
 **Next:** the user reviews http://localhost:5173 through the forwarded port. Pushing or merging needs approval. The
 `@reboot` crontab is still open.
+
+## Live playground (2026-12-06): plan, written before implementation. Supersedes the static two-model page
+
+**Request.** The user types any prompt. Both models run live, and each tab compares "Without SAE" and "With SAE" side by
+side, with five per-input metrics. The visual style of the static page stays. Precomputed results are never shown for
+custom input.
+
+**Audit.**
+* GPU: A10G, 23 GB, idle. Host RAM: 15 GB.
+* GPT-2 (TransformerLens) needs about 0.5 GB. Gemma-2-2B bf16 needs about 5.2 GB, and the Gemma Scope 16k SAE in fp32
+  about 0.3 GB.
+* **Decision:** both models are loaded at start-up (GPT-2 first, so it is usable within seconds) and stay resident. No
+  model switching is needed. One GPU lock serialises requests.
+
+**Backend** (`splice_lab/backend/live.py` and `server.py`; FastAPI on 127.0.0.1:8000; Vite proxies `/api`).
+* **Configurations fixed** as on the static page:
+  * GPT-2 `L8/base/topk/s42`, through the research `Splicer` and `sae_fn`, with the checkpoint SHA checked by
+    `SpliceService.sae`.
+  * Gemma layer 12, Gemma Scope 16k/82, through the M6 code (`JumpReLUSAE`, `LayerSplice`, pinned revisions, npz SHA =
+    M6 V5, strict determinism).
+* `service.py` is **not** modified (verification hash unchanged). `live.py` calls the same research functions directly,
+  because `SpliceService.splice` requires at least 2 prompt tokens and runs random-control passes the playground does
+  not show.
+* **Per request:**
+  * tokenise once (BOS + text; trailing whitespace removed);
+  * the original, SAE and identity passes share the same token tensor;
+  * the identity pass must leave the final-position output unchanged (GPT-2 ≤ 1e-5, Gemma bit-identical), otherwise
+    error 500;
+  * the SAE replaces every non-BOS position, as in the research.
+* **Limits:** research context lengths, GPT-2 ≤ 127 and Gemma ≤ 1023 prompt tokens, plus at most 4,000 characters.
+  Longer input is refused with a message, never truncated.
+* **Metrics**, all at the final position (the one shown):
+  * top token same (yes/no);
+  * confidence change = p_with(original top token) − p_without(same token), in percentage points;
+  * KL(p_without ‖ p_with) over the full vocabulary, float64 from float32 log-softmax;
+  * reconstruction cosine(x, x̂);
+  * relative error ‖x − x̂‖² / ‖x‖², for the activation x at the last prompt token.
+  * The same reconstruction metrics averaged over all replaced positions are returned for the documentation, not shown.
+* **KL inconsistency resolved by design:** the KL shown is the KL of exactly the distribution shown. The previous
+  headline used the teacher-forced positions 1..T−2.
+* **Guard:** `/api/predict` answers 503 unless `data/live_verification.json` passed for the current hash of `live.py`
+  and the research code. It also needs the GPT-2 G1–G17 report to stay valid.
+
+**Verification** (`scripts/verify_live.py`, before the frontend is connected), with these gates:
+
+| Gate | Check |
+|---|---|
+| L1 | Checkpoint identities: GPT-2 SHA = catalog; Gemma npz SHA = M6 V5; model revisions pinned |
+| L2 | Live = verified recordings (`demo_*.json`) for all 16 prompts × 2 models: same top-5 tokens in the same order; \|dp\| and \|dKL\| ≤ 1e-5 (GPT-2) / 1e-4 (Gemma) |
+| L3 | Independent recomputation on 12 arbitrary prompts written before the run (single token, code, German, digits, emoji, near-limit long inputs). GPT-2: HF + hand-written SAE + fp64. Gemma: layer-13 pre-hook + hand-written JumpReLU. Top-5 tokens, probabilities, KL, cosine and relative error within 1e-4 (GPT-2) / 1e-3 (Gemma; KL 1e-3 absolute) |
+| L4 | Intervention positions: every non-BOS position replaced, BOS untouched (checked on the captured activations) |
+| L5 | Repeatability: three repeats of each prompt are bit-identical |
+| L6 | Input handling: empty, whitespace-only and over-limit input are refused; trailing whitespace is handled identically |
+| L7 | Latency (warm p50/p95 per model) and peak GPU memory are recorded |
+| L8 | fp32 check for Gemma on the arbitrary prompts: the top token without and with the SAE is unchanged in float32 (reported; a mismatch is listed as a precision limitation, not hidden) |
+
+**Frontend.** Same visual identity:
+* title, tabs, a chat-style input with a Predict button (Enter submits, Shift+Enter adds a newline) and suggested
+  prompts;
+* the two prediction panels, the comparison bars and a compact metrics row with hover tooltips;
+* a held-out line, labelled separately ("Held-out (validation)").
+
+There is a subtle loading state, and errors are shown inline. The prompt sidebar and static data import are removed.
+The browser test checks the page against the API response, and the API against L2/L3.
