@@ -677,3 +677,42 @@ Behaviour:
 the recording.
 
 **Next:** the user reviews the page. Pushing or merging needs approval. The `@reboot` crontab is still open.
+
+## Three-architecture playground (2026-12-06): plan, written before implementation
+
+**Request.** Replace the "Without SAE" panel with three panels: ReLU, TopK and JumpReLU SAE. Each shows its live
+prediction and top five tokens. Below them sits a compact comparison: KL, cosine, normalized error, L0, top-token
+preserved and confidence change. The original model runs internally but has no panel. Use comparable checkpoints at
+the same layer with matched sparsity, and do not invent unavailable architectures.
+
+**Checkpoint audit.**
+* **GPT-2 Small, layer 8 (`blocks.8.hook_resid_pre`)**, seed 42, width 3,072, 15k steps, base protocol: all three
+  exist in `catalog.json` and are verified by G1–G17. L0 on OWT validation (`per_run.csv`, `matched_10pct = True` for
+  all three):
+  * ReLU 134.9;
+  * TopK 128;
+  * JumpReLU 132.5.
+  * Held-out top-1: ReLU 0.722, TopK 0.782, JumpReLU 0.779.
+* **Gemma-2-2B:** the research used only Gemma Scope JumpReLU SAEs (M6, R3, XB). No ReLU or TopK SAE for Gemma exists in
+  the research or in the local cache, and none was ever trained. The Gemma tab therefore shows the JumpReLU panel
+  (`layer_12/width_16k/average_l0_82`) live, and the ReLU and TopK panels as "not available for Gemma-2-2B". No numbers
+  are shown for them.
+
+**Metrics per SAE:**
+* At the final position (the prediction shown): KL(original ‖ SAE), top token preserved, and confidence change
+  (p_SAE − p_original of the original top token).
+* Over all replaced tokens of the prompt, using `faithfulness_metrics.reconstruction_metrics`:
+  * mean cosine;
+  * normalized error = the research `relative_sq_error`, ‖x − x̂‖² / ‖x‖²;
+  * L0, the mean number of active features per token.
+* The research `nmse` normalises by variance around a dataset mean, which a single prompt cannot estimate, so it is not
+  used per prompt.
+* The held-out top-1 for each SAE is shown separately and labelled as not the user's input.
+
+**Verification** (the gates are revised; the previous report is moved to `live_verification_v1_superseded.json`):
+* **L1:** identities of all four SAEs.
+* **L2:** each live GPT-2 SAE equals the verified `SpliceService.splice` (final-position top-5 and KL, ≤ 1e-5) on the 16
+  recording prompts. TopK and Gemma are also compared with the recordings, as before.
+* **L3:** independent recomputation for all four SAEs on the 12 arbitrary prompts: HF GPT-2 plus hand-written ReLU,
+  TopK and JumpReLU forwards, and Gemma as before. Every metric must agree within 1e-4, and L0 exactly.
+* **L4–L8:** as before, applied per SAE.
