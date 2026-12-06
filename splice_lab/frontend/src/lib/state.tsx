@@ -57,11 +57,13 @@ export function AppState({ children }: { children: ReactNode }) {
       });
   }, []);
 
+  // Poll every 2 s until the backend is up and verified (so the chip turns LIVE soon after a cold start), then every 8 s.
+  const backendLive = health?.status === 'ok' && !!health.verified;
   useEffect(() => {
     poll();
-    const t = setInterval(poll, 8000);
+    const t = setInterval(poll, backendLive ? 8000 : 2000);
     return () => clearInterval(t);
-  }, [poll]);
+  }, [poll, backendLive]);
 
   const mode: Mode = useMemo(() => {
     if (!forceRecorded && health?.status === 'ok' && health.verified) return 'live';

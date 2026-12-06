@@ -528,6 +528,9 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
 ## 2026-12-05 (presentation deliverable: Splice Lab demo, branch `demo/splice-lab`)
 * DONE (2026-12-05; all phases 0–7 complete, see `splice_lab/PROGRESS.md`). Optional follow-ups: rehearse the
   presentation through the laptop SSH tunnel; decide whether to merge `demo/splice-lab` (needs the user's approval).
+* OPEN (2026-12-06): add the `@reboot` crontab entry for `splice_lab/scripts/start_tmux.sh`. Without it the demo must be
+  started by hand after every instance reboot or stop/start. Command: `splice_lab/README.md`, "Start automatically after
+  a reboot".
 * (approved 2026-12-05): live GPT-2 splicing demo (FastAPI backend reusing `Splicer`/`owt_eval`/
   `noise_like_error`/`load_sae`), verification gate against Phase 0 / ladder / IMP-L results, presentation frontend
   (layers L1/L3/L8/L11; Gemma precomputed only) and a research-explanation PDF. Plan:

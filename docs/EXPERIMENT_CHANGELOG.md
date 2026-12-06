@@ -881,3 +881,14 @@ presigned links, credentials, private download scripts, bucket locations or chec
 * **Modified:** `docs/RESEARCH_PROGRESS.md` (§73), `docs/RESEARCH_ROADMAP.md` and this file, for status tracking.
 * **Not changed:** research scripts, results, checkpoints and the original website. No checkpoint or activation cache
   is committed.
+
+## 2026-12-06: Splice Lab startup fix (branch `demo/splice-lab`; no result or verified computation changed)
+* **Modified:**
+  * `splice_lab/backend/server.py`: background service load, so the port opens at once and health reports `starting`.
+  * `splice_lab/frontend/src/lib/state.tsx`: poll health every 2 s until live, then every 8 s.
+  * `splice_lab/frontend/src/sections/SpliceLab.tsx`: shows "backend is loading GPT-2" while starting.
+  * **Reason:** after a reboot the site was unreachable, and during startup it misreported the backend status.
+* **Added:** `splice_lab/scripts/start_tmux.sh`, an idempotent tmux launcher meant for `@reboot` cron.
+* **Modified for documentation:** `splice_lab/PROGRESS.md`, `splice_lab/README.md`, `docs/RESEARCH_PROGRESS.md` (§73),
+  `docs/RESEARCH_ROADMAP.md` and this file.
+* **Unchanged:** `service.py` and every file in the verification hash. `verification_report.json` is still valid.

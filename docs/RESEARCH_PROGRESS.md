@@ -1948,3 +1948,22 @@ result); the report labels every result it reports.
     traceability checks pass, including cross-checks against the manuscript tables.
   * **Labels:** Gemma post-manuscript results (M4-G, XC-2, XC-3) are shown separately and labelled as such.
   * **Evidence status:** no new scientific claim.
+* **Fix (2026-12-06): site not loading after an instance reboot.** Evidence status: engineering fix, no scientific
+  change.
+  * **Root cause:** the instance rebooted at 13:47 and the tmux session with both servers did not survive. VS Code
+    port forwarding then failed with `ECONNREFUSED 127.0.0.1:5173` (VS Code server log, 13:56–13:58).
+  * **Secondary cause:** during a cold start the backend kept its port closed for about 25 s (imports plus model
+    load), so the site showed "backend unreachable" instead of "starting".
+  * **Fix:**
+    * `server.py` now loads the service in a background thread. `server.py` is not part of the verification hash,
+      and the hash and verification are unchanged.
+    * The site polls health every 2 s until LIVE, and says "backend is loading GPT-2".
+    * New launcher `splice_lab/scripts/start_tmux.sh`.
+  * **Measured, cold page cache:**
+    * The backend port opens at 6.4 s, reporting `starting` (before: 25.3 s with the port closed). Verified at 26.7 s.
+    * The page renders in about 0.4 s, whether or not the backend is up.
+    * LIVE at 16.3 s after opening the page during a cold start.
+    * Splice latency: about 0.11 s warm, 0.25–0.66 s on an SAE's first use.
+    * Browser suite 21/21; backend unit tests 10/10; vitest 6/6.
+  * **Not done:** the `@reboot` crontab entry for automatic start was not installed (permission denied); the user has
+    to add it.

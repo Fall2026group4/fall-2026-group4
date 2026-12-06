@@ -166,7 +166,7 @@ function Metrics({ r }: { r: SpliceResult }) {
 }
 
 export function SpliceLab() {
-  const { catalog, research, mode, fallback, sel, setSel, prompt, setPrompt } = useApp();
+  const { catalog, research, mode, fallback, sel, setSel, prompt, setPrompt, health, forceRecorded } = useApp();
   const refs = useVerifiedRefs();
   const [draft, setDraft] = useState(prompt);
   const [positions, setPositions] = useState<'all_non_bos' | 'final'>('all_non_bos');
@@ -224,7 +224,11 @@ export function SpliceLab() {
       <div className="card grid gap-5 p-5">
         <div className="grid gap-2">
           <label htmlFor="prompt" className="eyebrow">
-            Prompt {mode === 'recorded' && '· recorded prompts only (backend not live)'}
+            Prompt{' '}
+            {mode === 'recorded' &&
+              (!forceRecorded && health?.status === 'starting'
+                ? '· recorded prompts only (backend is loading GPT-2; switches to live automatically)'
+                : '· recorded prompts only (backend not live)')}
           </label>
           {mode === 'recorded' && fallback ? (
             <select id="prompt" className="field" value={prompt} onChange={(e) => { setPrompt(e.target.value); setDraft(e.target.value); }}>

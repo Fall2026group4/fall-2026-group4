@@ -271,3 +271,48 @@ Recording and serving:
 All phases are DONE. The servers run in tmux `sae-demo`: the backend on 127.0.0.1:8000 and the site on 127.0.0.1:5173.
 Run, stop and restart instructions are in `splice_lab/README.md`. Nothing has been merged into `main`; that needs the
 user's approval.
+
+## Startup fix (2026-12-06)
+
+**Symptom.** The site took a long time to open, and then did not load at all.
+
+**Root cause (confirmed).**
+* The instance rebooted at 2026-12-06 13:47, and the tmux session `sae-demo` died with it. Nothing listened on 5173 or
+  8000.
+* The VS Code server log shows `Failed to connect tunnel to localhost:5173: ECONNREFUSED` at 13:56–13:58.
+
+**Ruled out.**
+* Frontend bundle size: 198 kB JS, 63 kB gzipped.
+* Rendering blocked by the backend: the page renders in about 0.3 s with the backend down.
+* Repeated model loads: GPT-2 is loaded once per process.
+* Proxy configuration.
+
+**Secondary issue.** `lifespan` loaded the service before uvicorn bound its port. During a cold start (25.3 s) the
+site therefore said "backend unreachable", never "starting".
+
+**Changes.**
+* `server.py` loads the service in a daemon thread, and the service module is imported lazily.
+  * `server.py` is not in `service.CODE_FILES`, so the code hash (`2cb7dc3b…`) and the verification report are
+    unchanged.
+  * The `/v1/next-token` 503 lock is unchanged.
+* The site polls `/v1/health` every 2 s until LIVE, and the Splice Lab prompt label says "backend is loading GPT-2;
+  switches to live automatically".
+* New `scripts/start_tmux.sh` launcher. It is idempotent and suitable for `@reboot` cron. The crontab entry was **not**
+  installed (permission denied); see README.
+
+**Measurements (A10G; page cache dropped to simulate a reboot).**
+
+| Quantity | Before | After |
+|---|---|---|
+| Backend port open | 25.3 s (closed until model loaded) | 6.4 s, reports `starting` |
+| Backend ok and verified | 25.3 s | 26.7 s |
+| Site start (`tsc` + build + preview) | 8.1 s | 8–9 s |
+| Page sections rendered, backend up | 0.34 s | 0.41 s |
+| Page sections rendered, backend down or starting | 0.24 s (said "unreachable") | 0.41 s (says "starting") |
+| LIVE after opening the page during a cold start | next 8 s poll after the port opens | 16.3 s after page open, by a 2 s poll |
+| `/v1/health`, `/v1/catalog` through the proxy | — | 3.5 ms, 4.9 ms |
+| `/v1/next-token` on an SAE's first use | — | 0.25–0.66 s |
+| `/v1/next-token` warm | p95 133 ms (G14) | about 0.11 s |
+
+**Tests:** backend unit tests 10/10, vitest 6/6 and `tsc` clean. Browser suite `e2e.mjs` 21/21, with live KL 0.0910 and
+ΔCE 0.3976 identical to the verified recording.

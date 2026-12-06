@@ -30,6 +30,19 @@ splice_lab/
 
 ## Run (tmux session `sae-demo`)
 
+**One command:** `~/sae-project/splice-lab/splice_lab/scripts/start_tmux.sh` creates the session and starts both servers.
+It does nothing if the session already exists.
+* The page renders at once.
+* The backend reports `starting` for about 25 s after a cold boot, then turns LIVE by itself.
+
+**Start automatically after a reboot or EC2 stop/start.** tmux does not survive either. Add this once:
+
+```bash
+(crontab -l 2>/dev/null; echo '@reboot $HOME/sae-project/splice-lab/splice_lab/scripts/start_tmux.sh >> $HOME/sae-project/splice-lab/splice_lab/logs/start_tmux.log 2>&1') | crontab -
+```
+
+To start the two servers by hand instead:
+
 ```bash
 tmux attach -t sae-demo                    # windows: implementation, backend, frontend, verification, logs
 # backend window:
