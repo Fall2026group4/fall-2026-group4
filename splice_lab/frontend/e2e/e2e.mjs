@@ -3,7 +3,9 @@
 // Checks: only the intended controls; three SAE panels (ReLU, TopK, JumpReLU) and no Without-SAE panel; typed prompts
 // (Enter) and suggestions run live inference; every panel token, probability and comparison cell equals a direct
 // /api/predict call for the same text; the GPT-2 TopK panel equals the verified recording; Gemma ReLU/TopK unavailable; tab switch reruns on the other model; repeated calls identical; input errors shown inline; no console
-// errors or unexpected failed requests; no horizontal overflow at 1280 and 390 px. Writes screenshots to outDir.
+// errors or unexpected failed requests; no horizontal overflow at 1280 and 390 px. Paragraph mode: toggle and lengths,
+// streamed text grows before completion, every card, the reference and every metric cell equal a direct /api/generate
+// call, context cut and EOS reported, Stop, labelled recorded fallback when live generation fails. Writes screenshots.
 import fs from 'node:fs';
 import puppeteer from 'puppeteer-core';
 
@@ -29,6 +31,14 @@ const small = (x) => {
   const sup = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
   return `${m}×10${e.replace('+', '').split('').map((c) => sup[c] ?? c).join('')}`;
 };
+const pct0 = (x) => `${(100 * x).toFixed(0)}%`;
+const gen = async (model, text, max_new) => {
+  const r = await fetch(`${BASE}/api/generate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, text, max_new }) });
+  const blocks = (await r.text()).trim().split('\n\n');
+  const last = blocks.at(-1);
+  return { status: r.status, done: /^event: done/.test(last) ? JSON.parse(last.split('\ndata: ')[1]) : null };
+};
+const REC_GEN = load('generation_recordings.json');
 const api = async (model, text) => {
   const r = await fetch(`${BASE}/api/predict`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, text }) });
   return { status: r.status, body: await r.json() };
@@ -39,10 +49,14 @@ try {
   const page = await browser.newPage();
   const errors = [];
   const failed = [];
-  page.on('console', (m) => m.type() === 'error' && !/422/.test(m.text()) && errors.push(m.text()));
+  let blocked = 0;                                   // requests aborted on purpose (recorded-fallback check)
+  page.on('console', (m) => m.type() === 'error' && !/422/.test(m.text()) && !(blocked > 0 && /net::ERR_FAILED/.test(m.text()) && blocked--) && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('requestfailed', (r) => failed.push(r.url()));
-  page.on('response', (r) => r.status() >= 400 && !(r.status() === 422 && r.url().endsWith('/api/predict')) && failed.push(`${r.status()} ${r.url()}`));
+  page.on('response', (r) => r.status() >= 400 && !(r.status() === 422 && /\/api\/(predict|generate)$/.test(r.url())) && failed.push(`${r.status()} ${r.url()}`));
+  let blockGenerate = false;
+  await page.setRequestInterception(true);
+  page.on('request', (req) => (blockGenerate && req.url().endsWith('/api/generate') ? (blocked++, req.abort()) : req.continue()));
 
   const settled = async () => {
     await page.waitForFunction(() => {
@@ -100,8 +114,9 @@ try {
     other: document.querySelectorAll('select, input, a[href]').length,
     textareas: document.querySelectorAll('textarea').length,
   }));
-  check('controls: tabs, one input, Predict, suggestions only',
-    ctrl.other === 0 && ctrl.textareas === 1 && ctrl.buttons.every((b) => ['tab', 'predict', 'suggestion'].includes(b)), ctrl.buttons.join(','));
+  check('controls: tabs, one input, mode toggle, Predict, suggestions only',
+    ctrl.other === 0 && ctrl.textareas === 1 && ctrl.buttons.every((b) => ['tab', 'predict', 'suggestion', 'radio'].includes(b))
+    && ctrl.buttons.filter((b) => b === 'radio').length === 2, ctrl.buttons.join(','));
   const body = await page.$eval('body', (b) => b.innerText);
   check('no LIVE badges, recordings or technical selectors', !/\bLIVE\b|recording|checkpoint|\bseed\b|methodology/i.test(body));
 
@@ -149,6 +164,97 @@ try {
     const sug = await page.$eval('[data-testid=input]', (el) => el.value);
     check(`${model}: suggestion fills the input and runs`, matches(await shown(), (await api(model, sug)).body), sug);
     await page.screenshot({ path: `${OUT}/desktop_${model}.png`, fullPage: true });
+  }
+
+  // ------------------------------------------------------------------------------------------ paragraph mode
+  const radio = (group, label) => page.evaluate((g, l) => [...document.querySelectorAll(`[data-testid=${g}] [role=radio]`)].find((b) => b.textContent === l).click(), group, label);
+  const genShown = () => page.evaluate(() => {
+    const t = (sel) => document.querySelector(sel)?.textContent ?? null;
+    const out = { status: t('[data-testid=status]'), btn: t('[data-testid=predict]'), ref: t('[data-testid=reference-text]'), recorded: !!document.querySelector('[data-testid=recorded]'), cards: {}, cells: {} };
+    for (const a of ['relu', 'topk', 'jumprelu']) {
+      const c = document.querySelector(`[data-testid=gen-panel-${a}]`);
+      out.cards[a] = c ? { text: c.querySelector('[data-testid=gen-text]')?.textContent ?? null, unavailable: !!c.querySelector('[data-testid=unavailable]') } : null;
+      for (const row of ['prefix', 'rep', 'kl', 'top1', 'nll', 'cos', 'err', 'l0']) out.cells[`${row}-${a}`] = t(`[data-testid=seq-cell-${row}-${a}]`);
+    }
+    return out;
+  });
+  const genDone = async (timeout = 60000) => page.waitForFunction(() => document.querySelector('[data-testid=predict]')?.textContent === 'Generate'
+    && document.querySelector('[data-testid=gen-results]') && !/…/.test(document.querySelector('[data-testid=seq-comparison]')?.textContent ?? '…'), { timeout });
+  const genMatches = (v, d, prompt) => {
+    const P = prompt.trimEnd();
+    let ok = v.ref === P + d.streams.original.text;
+    for (const a of ['relu', 'topk', 'jumprelu']) {
+      const s = d.streams[a], t = d.teacher_forced[a], c = v.cards[a];
+      if (!s) { ok = ok && c.unavailable && ['prefix', 'kl', 'top1'].every((k) => v.cells[`${k}-${a}`] === '—'); continue; }
+      ok = ok && !c.unavailable && c.text === P + s.text
+        && v.cells[`prefix-${a}`] === `${s.identical_prefix} / ${s.n_generated}`
+        && v.cells[`rep-${a}`] === (s.repeated_4gram_rate == null ? '—' : pct0(s.repeated_4gram_rate))
+        && v.cells[`kl-${a}`] === small(t.kl) && v.cells[`top1-${a}`] === pct(t.top1_agreement)
+        && v.cells[`nll-${a}`] === (t.nll_increase < 0 ? `−${small(-t.nll_increase)}` : small(t.nll_increase))
+        && v.cells[`cos-${a}`] === t.cosine.toFixed(3) && v.cells[`err-${a}`] === small(t.normalized_error) && v.cells[`l0-${a}`] === t.l0.toFixed(1);
+    }
+    return ok;
+  };
+  await (await page.$$('[role=tab]'))[0].click();
+  await settled();
+  await radio('mode', 'Full paragraph');
+  const lens = await page.$$eval('[data-testid=length] [role=radio]', (bs) => bs.map((b) => b.textContent));
+  check('paragraph toggle: lengths 64/128/256 and Generate', lens.join(',') === '64,128,256' && (await genShown()).btn === 'Generate', lens.join(','));
+  {
+    await radio('length', '128');
+    await typeAndEnter('The cat sat on the');
+    const lengths = [];
+    for (let i = 0; i < 40 && lengths.length < 4; i += 1) {
+      const v = await genShown();
+      if (v.btn === 'Stop' && v.ref) lengths.push(v.ref.length);
+      await new Promise((r) => setTimeout(r, 400));
+    }
+    check('GPT-2: text streams in while generating (Stop shown)', lengths.length >= 3 && lengths.at(-1) > lengths[0], lengths.join(' → '));
+    await genDone();
+    const v = await genShown();
+    const d = (await gen('gpt2', 'The cat sat on the', 128)).done;
+    check('GPT-2 paragraph: reference, three cards and all metric cells equal a direct /api/generate call', genMatches(v, d, 'The cat sat on the'), v.status);
+    check('GPT-2: context limit reported (prompt + generated <= 127)', d.context_cut && d.n_prompt + d.budget === 127 && /context limit/.test(v.status), v.status);
+    await page.screenshot({ path: `${OUT}/desktop_paragraph_gpt2.png`, fullPage: true });
+  }
+  {
+    await (await page.$$('[role=tab]'))[1].click();
+    await radio('length', '256');
+    const text = 'After the long winter, the farmers finally';
+    await typeAndEnter(text);
+    await genDone(90000);
+    const v = await genShown();
+    const d = (await gen('gemma', text, 256)).done;
+    check('Gemma paragraph (256): reference, JumpReLU card and metrics equal a direct /api/generate call; ReLU/TopK unavailable',
+      genMatches(v, d, text) && v.cards.relu.unavailable && v.cards.topk.unavailable, `${d.streams.original.n_generated}/${d.streams.jumprelu.n_generated} tokens`);
+    await page.screenshot({ path: `${OUT}/desktop_paragraph_gemma.png`, fullPage: true });
+    await typeAndEnter('Once upon a time');
+    await page.waitForFunction(() => document.querySelector('[data-testid=predict]')?.textContent === 'Stop', { timeout: 10000 });
+    await new Promise((r) => setTimeout(r, 1200));
+    await page.click('[data-testid=predict]');
+    await page.waitForFunction(() => /Stopped after/.test(document.querySelector('[data-testid=status]')?.textContent ?? ''), { timeout: 10000 });
+    check('Stop ends a running generation', (await genShown()).btn === 'Generate', (await genShown()).status);
+  }
+  {
+    await (await page.$$('[role=tab]'))[0].click();
+    await radio('length', '64');
+    blockGenerate = true;
+    await typeAndEnter('The cat sat on the');
+    await page.waitForSelector('[data-testid=recorded]', { timeout: 15000 });
+    blockGenerate = false;
+    const v = await genShown();
+    const e = REC_GEN.entries.find((x) => x.model === 'gpt2' && x.text === 'The cat sat on the' && x.max_new === 64).result;
+    check('live failure: labelled recorded output equal to the recording', v.recorded && genMatches(v, e, 'The cat sat on the') && /Recorded output \(not live\)/.test(v.status), v.status);
+    failed.splice(0, failed.length, ...failed.filter((u) => !u.endsWith('/api/generate')));       // the blocked request
+    await page.setViewport({ width: 390, height: 844 });
+    await new Promise((r) => setTimeout(r, 150));
+    check('paragraph mode: no horizontal overflow at 390 px', !(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));
+    await page.screenshot({ path: `${OUT}/mobile_paragraph.png`, fullPage: false });
+    await page.setViewport({ width: 1440, height: 900 });
+    await typeAndEnter('a' + ' a'.repeat(126));
+    await page.waitForSelector('[data-testid=error]', { timeout: 15000 });
+    check('paragraph: prompt with no room left refused with a message', /context/.test(await page.$eval('[data-testid=error]', (n) => n.textContent)));
+    await radio('mode', 'Next token');
   }
 
   // Errors

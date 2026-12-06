@@ -4,7 +4,10 @@ A single-page playground (React + Vite + Tailwind, dark theme). The visitor type
 Gemma-2-2B predicts the next token with each SAE's reconstruction spliced in. There are three panels (**ReLU, TopK and
 JumpReLU SAE**), each with its top token and five alternatives, plus a comparison table: top token preserved,
 confidence change, KL, cosine, normalized error, L0 and held-out top-1. The original model runs internally as the
-reference and has no panel. Everything is computed live for the submitted text. Progress, decisions and deviations are
+reference and has no panel. A **Full paragraph** mode (toggle in the input box; 64 / 128 / 256 new tokens) streams a
+greedy continuation by the original model (shown as the reference) and by each SAE into the same three cards, with
+free-running and teacher-forced sequence metrics (see "Paragraph generation" below). Everything is computed live for
+the submitted text; a labelled recorded output is shown only if live generation fails. Progress, decisions and deviations are
 in `splice_lab/PROGRESS.md`.
 
 ```
@@ -111,6 +114,8 @@ passed for `gen_code_hash()`.
 | G6 teacher-forced metrics vs independent code; first position = next-token KL | max diff 1.1e-6 (GPT-2), 1.3e-7 (Gemma) |
 | G7 repeatability | bit-identical |
 | G8 latency (A10G, warm), 256 requested | GPT-2 4 streams × 122 tokens 10.4 s (84 ms/step); Gemma 2 streams × 256 tokens 15.4 s (60–73 ms/step); +0.3 / +1.5 GB peak; 27/27 runs completed |
+
+**Tests:** vitest 14/14, backend 21/21, browser 29/29 (`e2e/e2e.mjs`, paragraph checks included).
 
 **Fallback:** `scripts/build_generation_recordings.py` → `data/generation_recordings.json` (5 suggested prompts × 3
 lengths × 2 models, recorded with the verified code). The page shows them only when live generation is unavailable,

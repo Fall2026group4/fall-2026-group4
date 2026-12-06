@@ -528,11 +528,12 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
 ## 2026-12-05 (presentation deliverable: Splice Lab demo, branch `demo/splice-lab`)
 * DONE (2026-12-05; all phases 0–7 complete, see `splice_lab/PROGRESS.md`). Optional follow-ups: rehearse the
   presentation through the laptop SSH tunnel; decide whether to merge `demo/splice-lab` (needs the user's approval).
-* IN PROGRESS (2026-12-06, branch `demo/paragraph-gen` from 683b1db, local only): paragraph generation in the
+* DONE (2026-12-06, branch `demo/paragraph-gen` from 683b1db, local commits only): paragraph generation in the
   playground (greedy, 64/128/256 new tokens, SAE spliced at every non-BOS position with KV cache, streamed;
   free-running vs teacher-forced metrics kept apart; both models live; recorded fallback). Gates G1–G8 before the
   frontend. Also carries the startup fix (no predictions while a model is loading; request timeouts). Plan:
-  `splice_lab/PROGRESS.md`, "Paragraph generation". OPEN: user review; push or merge only with approval.
+  `splice_lab/PROGRESS.md`, "Paragraph generation". Gates G1–G8 passed (run 2; Deviation 1); browser 29/29.
+  OPEN: user review; push or merge only with approval. NOT STARTED (by request): causal steering in the playground.
 * DONE (2026-12-06, local commits only): three-architecture playground (ReLU / TopK / JumpReLU panels; GPT-2 L8
   matched-L0 checkpoints; Gemma JumpReLU only, the others not available). Gates L1–L8 passed. OPEN: user review; push
   or merge only with approval. Supersedes the next item.

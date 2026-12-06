@@ -969,3 +969,14 @@ presigned links, credentials, private download scripts, bucket locations or chec
 * **Modified:** `splice_lab/backend/server.py` (`POST /api/generate`, generation status in `/api/health`, shared
   readiness check); `splice_lab/README.md`; `splice_lab/PROGRESS.md` (runs 1–2, Deviation 1).
 
+## 2026-12-06: Splice Lab paragraph generation, commit 3: frontend (branch `demo/paragraph-gen`; no research result changed)
+* **Added:** `splice_lab/frontend/src/Paragraph.tsx` (reference, cards, sequence table), `src/shared.tsx` (architecture
+  identity, tooltip label, dots and segmented control moved out of `App.tsx`), `src/lib/recordings.ts`;
+  screenshots `desktop_paragraph_gpt2.png`, `desktop_paragraph_gemma.png`, `mobile_paragraph.png`.
+* **Modified:** `src/App.tsx` (mode toggle, lengths, Generate/Stop, paragraph view; next-token unchanged),
+  `src/lib/api.ts` (streamed `generate` with idle timeout and Stop), `src/lib/types.ts`, `vite.config.ts` (dev server
+  may read `../data` for the recordings), `src/test/ui.test.tsx` (6 tests), `e2e/e2e.mjs` (paragraph checks; 29/29),
+  regenerated screenshots and `e2e_results.json`; `splice_lab/README.md`, `splice_lab/PROGRESS.md` (outcome);
+  `docs/RESEARCH_DECISIONS.md`, `docs/RESEARCH_ROADMAP.md`, `docs/RESEARCH_PROGRESS.md` (§74).
+* **Not applicable:** results registry, experiment manifest and checkpoint registry (no research result, no checkpoint).
+

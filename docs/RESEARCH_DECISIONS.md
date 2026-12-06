@@ -789,3 +789,16 @@ Each entry: decision, date, reason, alternatives considered, consequence, and th
     before for another quantity: M5, PCA-CM-T, XC-2, XC-3 GPT-2, C4).
   * No claim that training scale matters more than architecture: no controlled comparison tests it.
 
+## Splice Lab paragraph generation (2026-12-06; deliverable, no research claim)
+* **Base:** branch `demo/paragraph-gen` from 683b1db (the three-architecture playground the user identified), with the
+  user's approval; `demo/splice-lab` untouched. Local commits only.
+* **Both models live** (user decision). Gemma at 256 tokens takes ~15 s, so no reduced mode was needed.
+* **Greedy decoding only**, identical for every stream, so differences come from the SAE and not from sampling.
+* **Context limits include generated tokens** (GPT-2 127, the SAEs' training context; Gemma 1023). GPT-2 budgets of
+  128/256 are cut and reported, never extended beyond the validated context.
+* **Metrics:** free-running (descriptive) and teacher-forced on the original continuation (same prefixes) are reported
+  separately; distributions after different generated prefixes are never compared. Paragraphs are not evidence of
+  truth-information or causal preservation.
+* **Deviation 1** (after verification run 1): a GPT-2 log-prob gap above tolerance with identical tokens is accepted
+  only at steps with a demonstrated SAE feature-set difference (TopK near-tie). Run 1 report kept.
+

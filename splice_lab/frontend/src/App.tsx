@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { ApiError, getHealth, predict } from './lib/api';
+import { Aborted, ApiError, generate, getHealth, predict, type GenEvent } from './lib/api';
 import { pct, pp, small, tok } from './lib/format';
-import type { Arch, Health, Metrics, ModelKey, Prediction, SaeInfo, SaeResult } from './lib/types';
+import { recorded } from './lib/recordings';
+import type { Arch, GenLength, Health, Metrics, ModelKey, Prediction, SaeInfo, SaeResult } from './lib/types';
+import { ParagraphCard, Reference, SequenceTable, type GenRun } from './Paragraph';
+import { ARCH, ARCHS, Dots, Label, Segmented } from './shared';
 
 const TABS: { key: ModelKey; label: string }[] = [
   { key: 'gpt2', label: 'GPT-2 Small' },
   { key: 'gemma', label: 'Gemma-2-2B' },
 ];
 
-const ARCH: Record<Arch, { label: string; text: string; bar: string; border: string }> = {
-  relu: { label: 'ReLU SAE', text: 'text-relu', bar: 'bg-relu', border: 'border-relu/40' },
-  topk: { label: 'TopK SAE', text: 'text-topk', bar: 'bg-topk', border: 'border-topk/40' },
-  jumprelu: { label: 'JumpReLU SAE', text: 'text-jump', bar: 'bg-jump', border: 'border-jump/40' },
-};
-const ARCHS: Arch[] = ['relu', 'topk', 'jumprelu'];
+type Mode = 'token' | 'paragraph';
+const MODES: { value: Mode; label: string }[] = [{ value: 'token', label: 'Next token' }, { value: 'paragraph', label: 'Full paragraph' }];
+const LENGTHS: { value: GenLength; label: string }[] = [{ value: 64, label: '64' }, { value: 128, label: '128' }, { value: 256, label: '256' }];
 
 const SUGGESTIONS = [
   'The cat sat on the',
@@ -56,21 +56,6 @@ function Panel({ s, model }: { s: SaeResult; model: string }) {
         ))}
       </ul>
     </section>
-  );
-}
-
-function Label({ children, tip, id }: { children: ReactNode; tip: string; id: string }) {
-  return (
-    <span className="group relative inline-block cursor-help" tabIndex={0} aria-describedby={`tip-${id}`} title={tip}>
-      <span className="border-b border-dotted border-line2">{children}</span>
-      <span
-        id={`tip-${id}`}
-        role="tooltip"
-        className="pointer-events-none absolute bottom-full left-0 z-10 mb-2 hidden w-64 max-w-[70vw] rounded border border-line2 bg-s2 px-3 py-2 text-left text-xs font-normal normal-case tracking-normal text-mute shadow-lg group-hover:block group-focus:block"
-      >
-        {tip}
-      </span>
-    </span>
   );
 }
 
@@ -139,14 +124,6 @@ function Comparison({ r, saes }: { r: Prediction; saes: SaeInfo[] | null }) {
   );
 }
 
-function Dots() {
-  return (
-    <span className="inline-flex gap-1" aria-hidden>
-      {[0, 1, 2].map((i) => <span key={i} className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" style={{ animationDelay: `${i * 150}ms` }} />)}
-    </span>
-  );
-}
-
 export function App() {
   const [model, setModel] = useState<ModelKey>('gpt2');
   const [text, setText] = useState(SUGGESTIONS[0]);
@@ -158,6 +135,12 @@ export function App() {
   const [submitted, setSubmitted] = useState<string | null>(null);
   const reqId = useRef(0);
   const box = useRef<HTMLTextAreaElement>(null);
+  // Paragraph mode
+  const [mode, setMode] = useState<Mode>('token');
+  const [length, setLength] = useState<GenLength>(128);
+  const [gens, setGens] = useState<Partial<Record<ModelKey, GenRun>>>({});
+  const [genBusy, setGenBusy] = useState(false);
+  const genCtrl = useRef<AbortController | null>(null);
 
   // Poll health until both models are ready (or failed).
   useEffect(() => {
@@ -185,6 +168,7 @@ export function App() {
   // process can take ~50 s instead of ~0.2 s.
   const loadingOther = health ? Object.values(health.models).find((m) => m !== info && m.status === 'loading') : undefined;
   const ready = !!health?.verified && info?.status === 'ready' && !loadingOther;
+  const genReady = ready && !!health?.generation?.verified;
 
   const run = useCallback(async (m: ModelKey, t: string) => {
     if (!t.trim()) { setError('Type a prompt first.'); return; }
@@ -205,15 +189,73 @@ export function App() {
     }
   }, []);
 
+  /** Live paragraph generation, streamed into the cards; a recorded output only if live generation fails. */
+  const runGenerate = useCallback(async (m: ModelKey, t: string, n: GenLength, live: boolean) => {
+    if (!t.trim()) { setError('Type a prompt first.'); return; }
+    genCtrl.current?.abort();
+    setError(null);
+    setSubmitted(t);
+    const rec = recorded(m, t, n);
+    const showRecording = () => {
+      if (!rec) return false;
+      const texts = Object.fromEntries(Object.entries(rec.streams).map(([k, v]) => [k, v!.text]));
+      setGens((g) => ({ ...g, [m]: { text: t.trimEnd(), maxNew: n, start: null, texts, steps: rec.budget, done: rec, recorded: true, stopped: false } }));
+      return true;
+    };
+    if (!live) { showRecording(); return; }
+    const ctrl = new AbortController();
+    genCtrl.current = ctrl;
+    setGenBusy(true);
+    setGens((g) => ({ ...g, [m]: { text: t.trimEnd(), maxNew: n, start: null, texts: {}, steps: 0, done: null, recorded: false, stopped: false } }));
+    const apply = (e: GenEvent) => setGens((g) => {
+      const cur = g[m];
+      if (!cur || ctrl.signal.aborted) return g;
+      if (e.kind === 'start') return { ...g, [m]: { ...cur, start: e.data } };
+      if (e.kind === 'done') return { ...g, [m]: { ...cur, done: e.data, texts: Object.fromEntries(Object.entries(e.data.streams).map(([k, v]) => [k, v!.text])) } };
+      const texts = { ...cur.texts };
+      for (const [k, d] of Object.entries(e.data.deltas)) {
+        const name = k as keyof typeof texts;
+        texts[name] = (texts[name] ?? '').slice(0, d!.at) + d!.text;
+      }
+      return { ...g, [m]: { ...cur, texts, steps: e.data.i + 1 } };
+    });
+    try {
+      await generate(m, t, n, apply, ctrl.signal);
+    } catch (e) {
+      if (e instanceof Aborted) {
+        setGens((g) => (g[m] ? { ...g, [m]: { ...g[m]!, stopped: true } } : g));
+      } else if (!showRecording()) {
+        setError(e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
+      } else {
+        setError(`${e instanceof ApiError ? e.message : 'Live generation failed.'} Showing a recorded output instead.`);
+      }
+    } finally {
+      if (genCtrl.current === ctrl) { genCtrl.current = null; setGenBusy(false); }
+    }
+  }, []);
+
+  // A tab or mode switch stops a running generation.
+  useEffect(() => () => genCtrl.current?.abort(), [model, mode]);
+
   // First prediction as soon as the model is ready; on a tab switch, rerun the last submitted prompt on the new model.
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || mode !== 'token') return;
     const target = submitted ?? text;
     if (runs[model]?.text !== target) run(model, target);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, model]);
+  }, [ready, model, mode]);
 
-  const submit = () => { if (ready && !busy) run(model, text); };
+  const canRecord = !genReady && !!recorded(model, text, length);
+  const submit = () => {
+    if (mode === 'token') { if (ready && !busy) run(model, text); return; }
+    if (genBusy) { genCtrl.current?.abort(); return; }
+    if (genReady || canRecord) runGenerate(model, text, length, genReady);
+  };
+  const pick = (s: string) => {
+    setText(s);
+    if (mode === 'token') { if (ready && !busy) run(model, s); return; }
+    if (!genBusy && (genReady || recorded(model, s, length))) runGenerate(model, s, length, genReady);
+  };
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); }
   };
@@ -236,7 +278,9 @@ export function App() {
   const current = runs[model];
   const r = current?.result;
   const stale = !!r && (busy || current.text !== text);
-  const status = offline
+  const g = gens[model];
+  const gStale = !!g && !genBusy && (g.text !== text.trimEnd() || g.maxNew !== length);
+  const baseStatus = offline
     ? 'Inference server unavailable'
     : !health ? 'Connecting…'
     : !health.verified ? 'Inference is not verified for this code'
@@ -244,6 +288,25 @@ export function App() {
     : info?.status === 'error' ? `${info.label} is unavailable`
     : loadingOther ? `Loading ${loadingOther.label}…`
     : null;
+  const status = mode === 'token' ? baseStatus
+    : baseStatus ? (canRecord ? `${baseStatus} · recorded output available` : baseStatus)
+    : health && !health.generation?.verified ? 'Generation is not verified for this code'
+    : null;
+  const genStatus = () => {
+    if (!g || gStale) return 'Enter to generate · Shift+Enter for a new line';
+    if (g.recorded) return 'Recorded output (not live)';
+    const budget = g.done?.budget ?? g.start?.budget;
+    const cut = (g.done ?? g.start)?.context_cut ? ' · context limit' : '';
+    if (genBusy) return budget ? `Generating ${g.steps} / ${budget}${cut}` : 'Starting…';
+    if (g.stopped) return `Stopped after ${g.steps} tokens`;
+    if (g.done) return `${g.done.budget}${cut ? ` of ${g.done.requested}` : ''} new tokens${cut} · ${((g.done.timing.prefill_ms + g.done.timing.decode_ms) / 1000).toFixed(1)} s`;
+    return '';
+  };
+  // Full explanation of a context cut (shown on hover; the status line itself stays short).
+  const cutTitle = mode === 'paragraph' && (g?.done ?? g?.start)?.context_cut
+    ? `${info?.label} works within ${health?.generation?.limits[model]} tokens (prompt + generated), the context its SAEs were trained on.`
+    : undefined;
+  const avail = Object.fromEntries(ARCHS.map((a) => [a, !!info?.saes?.find((s) => s.arch === a)?.available || !!g?.done?.streams[a]])) as Record<Arch, boolean>;
   const label = TABS.find((t) => t.key === model)!.label;
 
   return (
@@ -288,17 +351,21 @@ export function App() {
               className="block w-full resize-none bg-transparent px-2 py-2 text-xl text-fg placeholder:text-faint focus:outline-none"
               data-testid="input"
             />
-            <div className="mt-2 flex items-center justify-between gap-3 px-2">
-              <p className="min-w-0 truncate text-xs text-faint" data-testid="status" aria-live="polite">
-                {status ?? (r && !stale ? `${r.n_tokens} token${r.n_tokens === 1 ? '' : 's'} · ${Math.round(r.elapsed_ms)} ms` : 'Enter to predict · Shift+Enter for a new line')}
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 px-2">
+              <Segmented label="Mode" value={mode} options={MODES} onChange={setMode} testid="mode" />
+              {mode === 'paragraph' && <Segmented label="New tokens" value={length} options={LENGTHS} onChange={setLength} testid="length" />}
+              <p className="min-w-0 flex-1 truncate text-xs text-faint" data-testid="status" aria-live="polite" title={cutTitle}>
+                {mode === 'token'
+                  ? status ?? (r && !stale ? `${r.n_tokens} token${r.n_tokens === 1 ? '' : 's'} · ${Math.round(r.elapsed_ms)} ms` : 'Enter to predict · Shift+Enter for a new line')
+                  : status ?? genStatus()}
               </p>
               <button
                 type="submit"
-                disabled={!ready || busy}
+                disabled={mode === 'token' ? !ready || busy : !(genReady || canRecord || genBusy)}
                 data-testid="predict"
-                className="flex h-9 min-w-[6.5rem] items-center justify-center gap-2 rounded-lg bg-sae px-4 text-sm font-semibold text-bg transition-opacity disabled:opacity-40"
+                className="ml-auto flex h-9 min-w-[6.5rem] items-center justify-center gap-2 rounded-lg bg-sae px-4 text-sm font-semibold text-bg transition-opacity disabled:opacity-40"
               >
-                {busy ? <Dots /> : 'Predict'}
+                {mode === 'token' ? (busy ? <Dots /> : 'Predict') : genBusy ? 'Stop' : 'Generate'}
               </button>
             </div>
           </form>
@@ -309,7 +376,7 @@ export function App() {
                 key={s}
                 type="button"
                 data-testid="suggestion"
-                onClick={() => { setText(s); if (ready && !busy) run(model, s); }}
+                onClick={() => pick(s)}
                 className="max-w-full truncate rounded-full border border-line px-3 py-1 text-xs text-mute transition-colors hover:border-line2 hover:text-fg"
               >
                 {s}
@@ -320,7 +387,17 @@ export function App() {
           {error && <p role="alert" className="mt-4 text-sm text-bad" data-testid="error">{error}</p>}
         </div>
 
-        {r ? (
+        {mode === 'paragraph' ? (
+          g ? (
+            <div className={`mt-8 grid gap-4 transition-opacity duration-200 ${gStale ? 'opacity-50' : ''}`} data-testid="gen-results" aria-busy={genBusy}>
+              <Reference run={g} streaming={genBusy} />
+              <div className="grid gap-4 md:grid-cols-3">
+                {ARCHS.map((a) => <ParagraphCard key={a} arch={a} available={avail[a]} model={label} run={g} streaming={genBusy} />)}
+              </div>
+              <SequenceTable run={g} available={avail} saes={info?.saes ?? null} />
+            </div>
+          ) : null
+        ) : r ? (
           <div className={`mt-8 grid gap-4 transition-opacity duration-200 ${stale ? 'opacity-50' : ''}`} data-testid="results" aria-busy={busy}>
             <div className="grid gap-4 md:grid-cols-3">
               {r.saes.map((s) => <Panel key={s.arch} s={s} model={label} />)}

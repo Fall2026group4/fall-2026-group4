@@ -1,16 +1,16 @@
 {
  "base": "http://127.0.0.1:5173",
- "date": "2026-12-06T15:23:15.601Z",
+ "date": "2026-12-06T22:44:43.234Z",
  "results": [
   {
    "name": "page loads",
    "ok": true,
-   "detail": "53 ms"
+   "detail": "187 ms"
   },
   {
    "name": "first prediction appears without user action",
    "ok": true,
-   "detail": "247 ms after navigation"
+   "detail": "399 ms after navigation"
   },
   {
    "name": "exactly two model tabs",
@@ -18,9 +18,9 @@
    "detail": "GPT-2 Small | Gemma-2-2B"
   },
   {
-   "name": "controls: tabs, one input, Predict, suggestions only",
+   "name": "controls: tabs, one input, mode toggle, Predict, suggestions only",
    "ok": true,
-   "detail": "tab,tab,predict,suggestion,suggestion,suggestion,suggestion,suggestion"
+   "detail": "tab,tab,radio,radio,predict,suggestion,suggestion,suggestion,suggestion,suggestion"
   },
   {
    "name": "no LIVE badges, recordings or technical selectors",
@@ -71,6 +71,51 @@
    "name": "gemma: suggestion fills the input and runs",
    "ok": true,
    "detail": "Water freezes at zero degrees"
+  },
+  {
+   "name": "paragraph toggle: lengths 64/128/256 and Generate",
+   "ok": true,
+   "detail": "64,128,256"
+  },
+  {
+   "name": "GPT-2: text streams in while generating (Stop shown)",
+   "ok": true,
+   "detail": "18 → 31 → 46 → 57"
+  },
+  {
+   "name": "GPT-2 paragraph: reference, three cards and all metric cells equal a direct /api/generate call",
+   "ok": true,
+   "detail": "122 of 128 new tokens · context limit · 11.0 s"
+  },
+  {
+   "name": "GPT-2: context limit reported (prompt + generated <= 127)",
+   "ok": true,
+   "detail": "122 of 128 new tokens · context limit · 11.0 s"
+  },
+  {
+   "name": "Gemma paragraph (256): reference, JumpReLU card and metrics equal a direct /api/generate call; ReLU/TopK unavailable",
+   "ok": true,
+   "detail": "256/256 tokens"
+  },
+  {
+   "name": "Stop ends a running generation",
+   "ok": true,
+   "detail": "Stopped after 14 tokens"
+  },
+  {
+   "name": "live failure: labelled recorded output equal to the recording",
+   "ok": true,
+   "detail": "Recorded output (not live)"
+  },
+  {
+   "name": "paragraph mode: no horizontal overflow at 390 px",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "paragraph: prompt with no room left refused with a message",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "over-limit prompt refused with a clear message",

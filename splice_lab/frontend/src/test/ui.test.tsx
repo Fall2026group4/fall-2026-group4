@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { App } from '../App';
 import { pct, pp, small, tok } from '../lib/format';
-import type { Health, Metrics, Prediction } from '../lib/types';
+import type { Generation, Health, Metrics, Prediction } from '../lib/types';
+import { recorded } from '../lib/recordings';
 
 describe('formatting', () => {
   it('shows tokens readably', () => {
@@ -23,9 +24,10 @@ describe('formatting', () => {
 });
 
 const heldout = (top1: number) => ({ top1_agreement: top1, n_predictions: 12600, l0: 130, data: 'OWT', ev: 'validation' });
-const health = (status: 'ready' | 'loading' = 'ready', verified = true): Health => ({
+const health = (status: 'ready' | 'loading' = 'ready', verified = true, genVerified = true): Health => ({
   verified,
   max_chars: 4000,
+  generation: { verified: genVerified, lengths: [64, 128, 256], limits: { gpt2: 127, gemma: 1023 }, decoding: 'greedy' },
   models: {
     gpt2: { label: 'GPT-2 Small', max_tokens: 127, status, saes: [
       { arch: 'relu', available: true, width: 3072, layer: 8, heldout: heldout(0.7222) },
@@ -147,3 +149,124 @@ describe('playground', () => {
     expect(screen.getByTestId('predict')).toBeDisabled();
   });
 });
+
+// ------------------------------------------------------------------------------------------- paragraph mode
+const tf = (kl: number) => ({ n_positions: 3, kl, kl_first: kl, top1_agreement: 0.6667, nll_increase: 0.25, cosine: 0.93, normalized_error: 0.12, l0: 128 });
+const generation = (model: 'gpt2' | 'gemma', n: number, cut = false): Generation => ({
+  model, n_prompt: 5, requested: n, budget: cut ? 3 : n, context_cut: cut, limit: model === 'gpt2' ? 127 : 1023, decoding: 'greedy',
+  streams: {
+    original: { text: ' floor of the room', n_generated: 4, stop: 'length', identical_prefix: 4, identical_all: true, repeated_4gram_rate: 0 },
+    ...(model === 'gpt2'
+      ? { relu: { text: ' floor of a house', n_generated: 4, stop: 'length', identical_prefix: 2, identical_all: false, repeated_4gram_rate: 0 },
+          topk: { text: ' floor of the room', n_generated: 4, stop: 'length', identical_prefix: 4, identical_all: true, repeated_4gram_rate: 0 } }
+      : {}),
+    jumprelu: { text: ' mat.', n_generated: 2, stop: 'eos', identical_prefix: 0, identical_all: false, repeated_4gram_rate: null },
+  },
+  teacher_forced: model === 'gpt2' ? { relu: tf(0.2), topk: tf(0.1), jumprelu: tf(0.05) } : { jumprelu: tf(0.3) },
+  timing: { prefill_ms: 80, decode_ms: 920, ms_per_token: 20, metrics_ms: 100 },
+});
+
+function sseBody(model: 'gpt2' | 'gemma', n: number, cut = false) {
+  const g = generation(model, n, cut);
+  const names = Object.keys(g.streams);
+  const ev = (k: string, d: unknown) => `event: ${k}\ndata: ${JSON.stringify(d)}\n\n`;
+  let out = ev('start', { n_prompt: 5, budget: g.budget, requested: n, context_cut: cut, streams: names, prefill_ms: 80 });
+  out += ev('step', { i: 0, deltas: Object.fromEntries(names.map((k) => [k, { at: 0, text: g.streams[k as 'original']!.text.slice(0, 3) }])) });
+  out += ev('step', { i: 1, deltas: Object.fromEntries(names.map((k) => [k, { at: 3, text: g.streams[k as 'original']!.text.slice(3) }])) });
+  return out + ev('done', g);
+}
+
+function mockGen(h: Health = health(), opts: { fail?: boolean; cut?: boolean } = {}) {
+  const gens: { model: string; text: string; max_new: number }[] = [];
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+    if (url === '/api/health') return new Response(JSON.stringify(h));
+    const body = JSON.parse(String(init?.body));
+    if (url === '/api/generate') {
+      gens.push(body);
+      if (opts.fail) throw new TypeError('network');
+      return new Response(sseBody(body.model, body.max_new, opts.cut), { headers: { 'Content-Type': 'text/event-stream' } });
+    }
+    return new Response(JSON.stringify(prediction(body.model, body.text)));
+  }));
+  return gens;
+}
+
+async function toParagraph() {
+  render(<App />);
+  await screen.findAllByTestId('top-token');
+  await act(async () => { fireEvent.click(within(screen.getByTestId('mode')).getByText('Full paragraph')); });
+}
+
+describe('paragraph mode', () => {
+  it('toggle shows 64/128/256 and Generate, and does not start a generation by itself', async () => {
+    const gens = mockGen();
+    await toParagraph();
+    expect(within(screen.getByTestId('length')).getAllByRole('radio').map((b) => b.textContent)).toEqual(['64', '128', '256']);
+    expect(screen.getByTestId('predict')).toHaveTextContent('Generate');
+    expect(gens).toHaveLength(0);
+    await act(async () => { fireEvent.click(within(screen.getByTestId('mode')).getByText('Next token')); });
+    expect(screen.getByTestId('predict')).toHaveTextContent('Predict');
+    expect(screen.getAllByTestId('top-token')).toHaveLength(3);
+  });
+
+  it('generates, streams the paragraphs into the cards and shows both metric groups', async () => {
+    const gens = mockGen();
+    await toParagraph();
+    await act(async () => { fireEvent.click(within(screen.getByTestId('length')).getByText('64')); });
+    await act(async () => { fireEvent.click(screen.getByTestId('predict')); });
+    await waitFor(() => expect(screen.getByTestId('seq-cell-kl-topk')).toHaveTextContent('0.1'));
+    expect(gens.at(-1)).toEqual({ model: 'gpt2', text: 'The cat sat on the', max_new: 64 });
+    expect(screen.getByTestId('reference-text')).toHaveTextContent('The cat sat on the floor of the room');
+    expect(within(screen.getByTestId('gen-panel-relu')).getByTestId('gen-text')).toHaveTextContent('The cat sat on the floor of a house');
+    expect(within(screen.getByTestId('gen-panel-relu')).getByTestId('gen-meta')).toHaveTextContent('Same for 2 tokens');
+    expect(within(screen.getByTestId('gen-panel-topk')).getByTestId('gen-meta')).toHaveTextContent('Same as original');
+    expect(screen.getByTestId('seq-cell-prefix-relu')).toHaveTextContent('2 / 4');
+    expect(screen.getByTestId('seq-cell-top1-jumprelu')).toHaveTextContent('66.7%');
+    expect(screen.getByTestId('seq-cell-nll-relu')).toHaveTextContent('0.25');
+    expect(screen.getByTestId('group-free')).toHaveTextContent('Free-running');
+    expect(screen.getByTestId('group-tf')).toHaveTextContent('Teacher-forced on the original paragraph');
+    expect(screen.getByTestId('status')).toHaveTextContent('64 new tokens · 1.0 s');
+    expect(screen.queryByTestId('recorded')).toBeNull();
+  });
+
+  it('Gemma: ReLU and TopK cards unavailable; EOS shown', async () => {
+    mockGen();
+    await toParagraph();
+    await act(async () => { fireEvent.click(screen.getAllByRole('tab')[1]); });
+    await act(async () => { fireEvent.click(screen.getByTestId('predict')); });
+    await waitFor(() => expect(screen.getByTestId('seq-cell-kl-jumprelu')).toHaveTextContent('0.3'));
+    expect(screen.getAllByTestId('unavailable')).toHaveLength(2);
+    expect(screen.getByTestId('seq-cell-kl-relu')).toHaveTextContent('—');
+    expect(screen.getByTestId('gen-panel-jumprelu')).toHaveTextContent('2 tokens · end of text');
+  });
+
+  it('reports a context cut', async () => {
+    mockGen(health(), { cut: true });
+    await toParagraph();
+    await act(async () => { fireEvent.click(screen.getByTestId('predict')); });
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('3 of 128 new tokens · context limit'));
+    expect(screen.getByTestId('status')).toHaveAttribute('title', expect.stringContaining('127 tokens (prompt + generated)'));
+  });
+
+  it('falls back to a labelled recording when live generation fails', async () => {
+    mockGen(health(), { fail: true });
+    await toParagraph();
+    await act(async () => { fireEvent.click(screen.getByTestId('predict')); });
+    const rec = recorded('gpt2', 'The cat sat on the', 128)!;
+    await waitFor(() => expect(screen.getByTestId('recorded')).toHaveTextContent('Recorded output (not live)'));
+    expect(screen.getByTestId('reference-text')).toHaveTextContent(rec.streams.original!.text.replace(/\s+/g, ' ').trim().slice(0, 40));
+    expect(screen.getByTestId('error')).toHaveTextContent('Showing a recorded output instead');
+  });
+
+  it('without verified generation, only recorded prompts can be shown', async () => {
+    const gens = mockGen(health('ready', true, false));
+    await toParagraph();
+    expect(screen.getByTestId('status')).toHaveTextContent('Generation is not verified');
+    await act(async () => { fireEvent.click(screen.getByTestId('predict')); });
+    expect(gens).toHaveLength(0);
+    expect(await screen.findByTestId('recorded')).toBeInTheDocument();
+    fireEvent.change(screen.getByTestId('input'), { target: { value: 'An unrecorded prompt' } });
+    expect(screen.getByTestId('predict')).toBeDisabled();
+  });
+});
+

@@ -853,3 +853,42 @@ succeeded after the allocator freed its cache (27/27 runs completed). The produc
 position's logits (peak +1.5 GB).
 **Recordings:** 30 entries (`data/generation_recordings.json`), built after run 2 with the verified code.
 
+### Outcome (2026-12-06). Status: DONE (local commits only; not pushed, merged or deployed)
+
+**Frontend** (after the backend gates passed):
+* Inside the input box: a compact Next token / Full paragraph toggle and, in paragraph mode, 64 / 128 / 256; Predict
+  becomes Generate, and Stop while a generation streams. Next-token mode, its panels and table are unchanged.
+* The original model's paragraph is the reference (compact, scrolls when long); the three existing cards show each SAE's
+  paragraph as it streams. Text identical to the original is muted, a bar in the architecture colour marks the first
+  difference, and the card header says how many tokens matched.
+* Sequence table with two labelled groups: Free-running (same as original, repeated 4-grams) and Teacher-forced on the
+  original paragraph (KL, top-1, NLL increase, cosine, normalized error, L0), plus the held-out row. One line states
+  greedy decoding and that paragraphs are illustrative.
+* Status line: progress while streaming; "N of M new tokens · context limit" when GPT-2's 127-token context cuts the
+  budget (full explanation on hover); "Recorded output (not live)" for the fallback.
+* Fallback: if a live generation fails (server unreachable, error, 30 s without an event) or generation is not
+  verified, a recorded output is shown for the suggested prompts, labelled, with the reason.
+* Modules: `src/Paragraph.tsx` (reference, cards, table), `src/shared.tsx` (architecture identity, label, controls),
+  `src/lib/api.ts` (`generate`: streamed POST, idle timeout, Stop), `src/lib/recordings.ts`.
+
+**Tests:** vitest 14/14 (6 new); backend 21/21 (9 new); browser 29/29 against the live servers (new: streaming
+observed before completion; every card, the reference and every metric cell equal a direct `/api/generate` call for
+GPT-2 at 128 and Gemma at 256; context limit; Stop; labelled fallback on a blocked request; no-room refusal; 390 px).
+`src/tests`: 289 passed, 8 pre-existing failures (identical on `demo/splice-lab`).
+
+**Example** ("The cat sat on the", GPT-2, 128 requested → 122 by the context limit): ReLU, TopK and JumpReLU keep the
+original's first 3, 5 and 1 tokens; teacher-forced KL 0.134 / 0.071 / 0.076, top-1 87.7 % / 93.4 % / 90.2 %. One prompt;
+not evidence about architectures.
+
+**Limitations.**
+* GPT-2 paragraphs are at most 127 − prompt tokens (the SAEs' training context); longer GPT-2 budgets are not offered
+  beyond it.
+* Greedy decoding repeats itself, especially for GPT-2 (repeated 4-grams 67–87 % in the example); this is a property of
+  greedy decoding of these models, shown by the original model too (77 %).
+* Free-running texts diverge after a few tokens, so free-running metrics are descriptive; the teacher-forced group is
+  the comparison.
+* One GPU lock serialises forward passes; two simultaneous visitors share the throughput.
+
+**Next steps:** user review in the browser; push or merge only with approval; causal steering not started (out of
+scope for this request).
+

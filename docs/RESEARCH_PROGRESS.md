@@ -2007,7 +2007,7 @@ result); the report labels every result it reports.
   * **Gates L1–L8 passed:** each GPT-2 SAE equals the verified `SpliceService` (≤ 1.3e-7), and independent paths agree
     within 6e-5.
 
-## 74. Splice Lab paragraph generation (2026-12-06). Status: IN PROGRESS (deliverable, not an experiment)
+## 74. Splice Lab paragraph generation (2026-12-06). Status: DONE, local commits only (deliverable, not an experiment)
 
 * **Branch:** `demo/paragraph-gen`, created from 683b1db (the three-architecture playground the user identified as
   their version) with the user's approval; `demo/splice-lab` is untouched. Local commits only.
@@ -2021,4 +2021,9 @@ result); the report labels every result it reports.
 * **Backend verified (2026-12-06):** gates G1–G8 passed on run 2 (run 1 failed one pre-registered log-prob tolerance on
   GPT-2 TopK, traced to a TopK feature-set near-tie; Deviation 1, stated as made after the result). 4,491 generated
   tokens identical with and without the KV cache. Gemma 256 tokens in 15.4 s, GPT-2 122 tokens in 10.4 s.
+* **Frontend (2026-12-06):** Next token / Full paragraph toggle with 64/128/256, streamed paragraphs in the existing
+  cards, the original model's paragraph as reference, free-running and teacher-forced metric groups, labelled recorded
+  fallback. Tests: vitest 14/14, backend 21/21, browser 29/29 (every card and metric equals a direct API call).
+* **Limitations:** GPT-2 paragraphs stop at its 127-token context; greedy decoding is repetitive (the original model
+  too); free-running metrics are descriptive only. Not pushed or merged.
 
