@@ -1,15 +1,17 @@
 # SAE Faithfulness playground: run, verify, rebuild
 
-A single-page playground (React + Vite + Tailwind, dark theme). The visitor types any prompt; GPT-2 Small or Gemma-2-2B
-predicts the next token **without** and **with** the SAE reconstruction spliced in. The page shows the top five tokens on
-each side, a probability comparison and five per-input metrics. Every result is computed live for the submitted text.
-Progress, decisions and deviations are in `splice_lab/PROGRESS.md`.
+A single-page playground (React + Vite + Tailwind, dark theme). The visitor types any prompt, and GPT-2 Small or
+Gemma-2-2B predicts the next token with each SAE's reconstruction spliced in. There are three panels (**ReLU, TopK and
+JumpReLU SAE**), each with its top token and five alternatives, plus a comparison table: top token preserved,
+confidence change, KL, cosine, normalized error, L0 and held-out top-1. The original model runs internally as the
+reference and has no panel. Everything is computed live for the submitted text. Progress, decisions and deviations are
+in `splice_lab/PROGRESS.md`.
 
 ```
 splice_lab/
   backend/   live.py (inference), server.py (FastAPI), service.py (verified GPT-2 splicing, gates G1–G17), tests
   scripts/   verify_live.py (gates L1–L8), build_demo_data.py (verified recordings), run_*.sh, start_tmux.sh
-  data/      live_verification.json, demo_gpt2.json / demo_gemma.json (recordings + held-out references), catalog
+  data/      live_verification.json, demo_gpt2.json / demo_gemma.json (recordings used by gate L2), catalog
   frontend/  the page; e2e/e2e.mjs browser test against the running API
 ```
 
@@ -33,28 +35,32 @@ tmux does not survive a reboot. To start the playground automatically, add this 
 | | GPT-2 Small | Gemma-2-2B |
 |---|---|---|
 | Site | `blocks.8.hook_resid_pre` (TransformerLens) | layer-12 `resid_post` (output of `model.layers[12]`) |
-| SAE | in-house TopK `L8/base/topk/s42`, 3,072 features, k = 128; checkpoint SHA-256 = `catalog.json` | Gemma Scope `layer_12/width_16k/average_l0_82` (the M6 SAE); `params.npz` SHA-256 = M6 gates V5 |
+| ReLU | in-house `L8/base/relu/s42`, OWT-val L0 134.9, held-out top-1 0.722 | **not available**: no such SAE exists in the project |
+| TopK | in-house `L8/base/topk/s42`, L0 128, top-1 0.782 | **not available** |
+| JumpReLU | in-house `L8/base/jumprelu/s42`, L0 132.5, top-1 0.779 | Gemma Scope `layer_12/width_16k/average_l0_82` (the M6 SAE); top-1 0.857 (M6, bf16) |
+| Comparability | same layer, width 3,072, seed 42, 15k steps; L0 matched within 10 % of 128 (`per_run.csv` `matched_10pct`) | one SAE |
+| Identity | checkpoint SHA-256 = `catalog.json` | `params.npz` SHA-256 = M6 gates V5 |
 | Code | research `Splicer` + `sae_fn` | M6 `JumpReLUSAE` + `LayerSplice`, pinned revisions, strict determinism |
-| Precision | float32 | **float32**, TF32 off (M6 used bf16; see below) |
-| Prompt limit | 127 tokens (SAE training context) | 1,023 tokens (M6 context) |
-| Held-out line | top-1 agreement 0.782, 12,600 OWT validation predictions | 0.857, 253,632 Pile validation predictions (M6, bf16) |
+| Precision | float32 | float32, TF32 off (M6 used bf16; see below) |
+| Prompt limit | 127 tokens | 1,023 tokens |
 
 **Every request:**
-* The text is tokenised once (BOS + text, with trailing whitespace removed). The original, SAE and identity passes all
-  use that token tensor.
-* The SAE replaces every non-BOS position.
-* The identity pass must reproduce the original output, otherwise the request fails.
+* One tokenisation (BOS + text, trailing whitespace removed) is shared by all passes: original, identity (must
+  reproduce the original), and one spliced pass per SAE.
+* Every non-BOS position is replaced.
 * Over-limit input is refused, never truncated.
 
-**Metrics,** all at the final position, the one displayed:
-* **Prediction:** whether the top token is the same.
-* **Confidence change:** p_with(original top token) − p_without, in percentage points.
-* **KL divergence:** KL(without ‖ with) over the full vocabulary, in nats (float64 from the float32 log-softmax).
-* **Recon. cosine:** cos(x, x̂) for the activation at the last token.
-* **Recon. error:** ‖x − x̂‖² / ‖x‖² for the same activation.
-
-The earlier KL inconsistency, where the headline used teacher-forced positions 1..T−2 while the bars showed the final
-position, cannot recur: the KL shown is the KL of the distribution shown.
+**Metrics.**
+* At the final position (the prediction shown):
+  * **KL(original ‖ SAE)** over the full vocabulary, in nats;
+  * **top token preserved**;
+  * **confidence change** = p_SAE − p_original of the original top token, in percentage points.
+* Over all replaced tokens of the prompt (`faithfulness_metrics.reconstruction_metrics`):
+  * **cosine** (mean);
+  * **normalized error** = `relative_sq_error`, ‖x − x̂‖² / ‖x‖²;
+  * **L0** (mean active features).
+* The research `nmse` divides by the variance around a dataset mean, which one prompt cannot estimate, so it is not
+  used per prompt.
 
 ## Verification (`scripts/verify_live.py` → `data/live_verification.json`)
 
@@ -63,17 +69,17 @@ position, cannot recur: the KL shown is the KL of the distribution shown.
 
 | Gate | Result (2026-12-06, A10G) |
 |---|---|
-| L1 checkpoint identities | pass |
-| L2 live = verified recordings, 16 prompts × 2 | GPT-2 max \|dp\| 6e-8. Gemma: float32 live vs bf16 recordings, same top tokens on all, \|dp\| ≤ 0.026 |
-| L3 independent recomputation, 12 arbitrary prompts | all within 1e-4 (GPT-2: HF + hand-written SAE; Gemma: layer-13 pre-hook + hand-written JumpReLU) |
-| L4 intervention positions | BOS unchanged; every other position equals the SAE output |
+| L1 identities and comparability | all 4 SAEs; GPT-2 same layer, width, seed and method, L0 matched; Gemma ReLU and TopK unavailable |
+| L2 live = verified computation | each GPT-2 SAE equals `SpliceService.splice` (≤ 1.3e-7); TopK and Gemma equal the recordings (Gemma fp32 vs bf16 recordings: same top tokens, \|dp\| ≤ 0.03) |
+| L3 independent recomputation, 12 arbitrary prompts | HF GPT-2 + hand-written ReLU, TopK and JumpReLU; Gemma layer-13 pre-hook + hand-written JumpReLU. Every metric ≤ 6e-5; L0 exact |
+| L4 intervention positions | per SAE: BOS unchanged, every other position equals that SAE's output |
 | L5 repeated requests | bit-identical |
 | L6 input handling | empty, whitespace-only and over-limit input refused; trailing whitespace handled identically |
-| L7 latency and memory | GPT-2 about 83 ms; Gemma 108–173 ms (676 ms at 1,023 tokens). 10.7 GB resident, 14.1 GB peak |
+| L7 latency and memory | GPT-2 (3 SAEs) about 130 ms; Gemma 109–175 ms (0.7 s at 1,023 tokens). 10.7 GB resident, 14.5 GB peak |
 | L8 float32 research reproduction | the R3 fp32 reference (8 Pile documents) is reproduced to 1.2e-6 relative, top-1 exact |
 
 **Precision.** In bf16, the M6 setting, Gemma's logits produced exact ties, and the top token differed from float32 on 2
-of 12 arbitrary prompts. That report is kept as `data/live_verification_bf16_superseded.json`. The playground therefore
+of 12 arbitrary prompts. That report is kept as `data/live_verification_bf16_superseded.json`; the single-SAE report is `live_verification_v1_superseded.json`. The playground therefore
 serves Gemma in float32. The held-out line is M6's bf16 result; R3 found bf16 within ±0.005 of fp32 on ΔCE and KL.
 
 ## Tests and rebuild
@@ -82,7 +88,7 @@ serves Gemma in float32. The held-out line is M6's bf16 result; R3 found bf16 wi
 source splice_lab/.env; export SPLICE_LAB_ARTIFACT_ROOT
 $SPLICE_LAB_VENV/bin/python -m pytest -q splice_lab/backend/tests          # 12 tests
 $SPLICE_LAB_VENV/bin/python splice_lab/scripts/verify_live.py              # API stopped; refuses to overwrite the report
-cd splice_lab/frontend && npx vitest run && node e2e/e2e.mjs http://127.0.0.1:5173 ../screenshots   # 8 + 17 checks
+cd splice_lab/frontend && npx vitest run && node e2e/e2e.mjs http://127.0.0.1:5173 ../screenshots   # 8 + 20 checks
 ```
 
 After any change to `live.py` or the research code, move the old report aside and run `verify_live.py` again; until then

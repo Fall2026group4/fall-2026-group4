@@ -1,8 +1,8 @@
 // End-to-end browser test of the live playground (system Chrome through puppeteer-core), against the running API.
 //   node e2e/e2e.mjs [baseUrl] [outDir]
-// Checks: only the intended controls; typed prompts (Enter) and suggestions run live inference; every displayed token,
-// probability and metric equals a direct /api/predict call for the same text; a suggested prompt equals the verified
-// recording; tab switch reruns on the other model; repeated calls identical; input errors shown inline; no console
+// Checks: only the intended controls; three SAE panels (ReLU, TopK, JumpReLU) and no Without-SAE panel; typed prompts
+// (Enter) and suggestions run live inference; every panel token, probability and comparison cell equals a direct
+// /api/predict call for the same text; the GPT-2 TopK panel equals the verified recording; Gemma ReLU/TopK unavailable; tab switch reruns on the other model; repeated calls identical; input errors shown inline; no console
 // errors or unexpected failed requests; no horizontal overflow at 1280 and 390 px. Writes screenshots to outDir.
 import fs from 'node:fs';
 import puppeteer from 'puppeteer-core';
@@ -51,23 +51,29 @@ try {
       return res && !res.classList.contains('opacity-50') && / ms$/.test(s);
     }, { timeout: 30000 });
   };
-  const shown = () => page.evaluate(() => ({
-    tops: [...document.querySelectorAll('[data-testid=top-token]')].map((n) => n.textContent),
-    w: document.querySelector('[data-testid=panel-without]').textContent,
-    s: document.querySelector('[data-testid=panel-with]').textContent,
-    rows: [...document.querySelectorAll('[data-testid=shift-row]')].map((r) => r.textContent),
-    metrics: Object.fromEntries([...document.querySelectorAll('[data-testid^=metric-]:not([data-testid=metric-value])')].map((m) => [m.dataset.testid.slice(7), m.querySelector('[data-testid=metric-value]').textContent])),
-    status: document.querySelector('[data-testid=status]').textContent,
-  }));
+  const shown = () => page.evaluate(() => {
+    const txt = (sel) => document.querySelector(sel)?.textContent ?? null;
+    const out = { status: txt('[data-testid=status]'), original: txt('[data-testid=original]'), panels: {}, cells: {} };
+    for (const a of ['relu', 'topk', 'jumprelu']) {
+      const p = document.querySelector(`[data-testid=panel-${a}]`);
+      out.panels[a] = p ? { text: p.textContent, top: p.querySelector('[data-testid=top-token]')?.textContent ?? null,
+        unavailable: !!p.querySelector('[data-testid=unavailable]') } : null;
+      for (const row of ['same', 'conf', 'kl', 'cos', 'err', 'l0', 'heldout']) out.cells[`${row}-${a}`] = txt(`[data-testid=cell-${row}-${a}]`);
+    }
+    return out;
+  });
   const matches = (v, r) => {
-    const m = r.metrics;
-    return v.tops[0] === tok(r.without_sae[0].token) && v.tops[1] === tok(r.with_sae[0].token)
-      && r.without_sae.every((t) => v.w.includes(tok(t.token)) && v.w.includes(pct(t.p)))
-      && r.with_sae.every((t) => v.s.includes(tok(t.token)) && v.s.includes(pct(t.p)))
-      && v.rows.length === r.union.length && r.union.every((t, j) => v.rows[j].startsWith(tok(t.token)) && v.rows[j].endsWith(pp(t.p_with - t.p_without)))
-      && v.metrics.same === (m.same_top_token ? 'Preserved' : 'Changed') && v.metrics.conf === `${pp(m.confidence_change)} pp`
-      && v.metrics.kl === small(m.kl) && v.metrics.cos === m.cosine.toFixed(3) && v.metrics.err === small(m.relative_error)
-      && v.status.startsWith(`${r.n_tokens} token`);
+    let ok = v.status.startsWith(`${r.n_tokens} token`) && v.original.includes(tok(r.original_top.token)) && v.original.includes(pct(r.original_top.p));
+    for (const s of r.saes) {
+      const P = v.panels[s.arch];
+      if (!s.available) { ok = ok && P.unavailable && ['same', 'conf', 'kl', 'cos', 'err', 'l0'].every((k) => v.cells[`${k}-${s.arch}`] === '—'); continue; }
+      const m = s.metrics;
+      ok = ok && !P.unavailable && P.top === tok(s.top[0].token) && s.top.every((t) => P.text.includes(tok(t.token)) && P.text.includes(pct(t.p)))
+        && v.cells[`same-${s.arch}`] === (m.same_top_token ? 'Yes' : 'No') && v.cells[`conf-${s.arch}`] === `${pp(m.confidence_change)} pp`
+        && v.cells[`kl-${s.arch}`] === small(m.kl) && v.cells[`cos-${s.arch}`] === m.cosine.toFixed(3)
+        && v.cells[`err-${s.arch}`] === small(m.normalized_error) && v.cells[`l0-${s.arch}`] === m.l0.toFixed(1);
+    }
+    return ok;
   };
   const typeAndEnter = async (text) => {
     await page.$eval('[data-testid=input]', (el) => { el.focus(); el.select(); });
@@ -99,13 +105,18 @@ try {
   const body = await page.$eval('body', (b) => b.innerText);
   check('no LIVE badges, recordings or technical selectors', !/\bLIVE\b|recording|checkpoint|\bseed\b|methodology/i.test(body));
 
-  // Suggested prompt (auto-run on load) equals the verified recording (GPT-2: same code and precision)
+  // Suggested prompt (auto-run on load): TopK panel and original top token equal the verified recording
   {
     const v = await shown();
     const e = REC.gpt2.examples.find((x) => x.prompt === 'The cat sat on the');
-    const ok = v.tops[0] === tok(e.without_sae[0].token) && v.tops[1] === tok(e.with_sae[0].token)
-      && e.without_sae.every((t) => v.w.includes(pct(t.p))) && e.with_sae.every((t) => v.s.includes(pct(t.p)));
-    check('GPT-2 suggested prompt equals the verified recording', ok, v.tops.join(' / '));
+    const ok = v.panels.topk.top === tok(e.with_sae[0].token) && e.with_sae.every((t) => v.panels.topk.text.includes(pct(t.p)))
+      && v.original.includes(tok(e.without_sae[0].token)) && v.original.includes(pct(e.without_sae[0].p));
+    check('GPT-2 TopK panel equals the verified recording', ok, `${v.panels.topk.top}; ${v.original}`);
+    const h = await (await fetch(`${BASE}/api/health`)).json();
+    const held = h.models.gpt2.saes.every((s) => v.cells[`heldout-${s.arch}`] === pct(s.heldout.top1_agreement));
+    check('three GPT-2 panels and held-out row shown', ['relu', 'topk', 'jumprelu'].every((a) => v.panels[a] && !v.panels[a].unavailable) && held,
+      ['relu', 'topk', 'jumprelu'].map((a) => v.cells[`heldout-${a}`]).join(' / '));
+    check('no Without-SAE panel', !(await page.$('[data-testid=panel-without]')) && !/Without SAE/.test(await page.$eval('body', (b) => b.innerText)));
   }
 
   const CUSTOM = ['My favourite food is', 'def add(a, b):\n    return', 'Die Hauptstadt von Italien ist', 'After the long winter, the farmers finally'];
@@ -116,7 +127,10 @@ try {
       const v = await shown();
       const last = await page.$eval('[data-testid=input]', (el) => el.value);   // last submitted prompt (a suggestion)
       const r = (await api('gemma', last)).body;
-      check('tab switch reruns the last prompt on Gemma', matches(v, r), v.tops.join(' / '));
+      check('tab switch reruns the last prompt on Gemma', matches(v, r), v.panels.jumprelu.top);
+      check('Gemma: ReLU and TopK shown as not available, JumpReLU live',
+        v.panels.relu.unavailable && v.panels.topk.unavailable && !v.panels.jumprelu.unavailable
+        && !r.saes[0].available && !r.saes[1].available && r.saes[2].available);
     }
     let n = 0;
     for (const text of CUSTOM) {
@@ -145,6 +159,7 @@ try {
   const err = await page.$eval('[data-testid=error]', (n) => n.textContent);
   check('over-limit prompt refused with a clear message', /at most 127/.test(err), err);
   check('no stale result shown after an error', (await page.$('[data-testid=results]')) === null);
+  await page.screenshot({ path: `${OUT}/error_gpt2.png` });
 
   await page.setViewport({ width: 1280, height: 800 });
   check('no horizontal overflow at 1280 px', !(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));

@@ -16,6 +16,9 @@ export default {
       // data roles
       orig: '#ededf0',      // the original model
       sae: '#c8f560',       // the model with the SAE spliced in (15.6:1)
+      relu: '#7cc4ff',      // ReLU SAE (10.5:1)
+      topk: '#c8f560',      // TopK SAE (15.6:1)
+      jump: '#c9a2ff',      // JumpReLU SAE (9.5:1)
       // outcome roles
       good: '#6fe0a8',      // improved / prediction preserved
       bad: '#ff8f7d',       // worse / prediction changed

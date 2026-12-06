@@ -528,10 +528,12 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
 ## 2026-12-05 (presentation deliverable: Splice Lab demo, branch `demo/splice-lab`)
 * DONE (2026-12-05; all phases 0–7 complete, see `splice_lab/PROGRESS.md`). Optional follow-ups: rehearse the
   presentation through the laptop SSH tunnel; decide whether to merge `demo/splice-lab` (needs the user's approval).
-* IN PROGRESS (2026-12-06): three-architecture playground (ReLU / TopK / JumpReLU panels; GPT-2 L8 matched-L0
-  checkpoints; Gemma JumpReLU only, the others not available). Plan: `splice_lab/PROGRESS.md`, "Three-architecture
-  playground".
-* DONE (2026-12-06, local commits only): live interactive playground (any prompt, GPT-2 and Gemma, without vs with
+* DONE (2026-12-06, local commits only): three-architecture playground (ReLU / TopK / JumpReLU panels; GPT-2 L8
+  matched-L0 checkpoints; Gemma JumpReLU only, the others not available). Gates L1–L8 passed. OPEN: user review; push
+  or merge only with approval. Supersedes the next item.
+* OPEN (optional, needs a decision): Gemma-2-2B has no ReLU or TopK SAE in this project. Comparing all three on Gemma
+  would need in-house training at layer 12 at matched L0 (a new pre-registered experiment), or a vetted public release.
+* SUPERSEDED (2026-12-06): live interactive playground (any prompt, GPT-2 and Gemma, without vs with
   SAE, per-input metrics). Gates L1–L8 passed; Gemma served in float32. See `splice_lab/PROGRESS.md`, "Live
   playground". OPEN: user review; push or merge of `demo/splice-lab` only with approval. Supersedes the next item.
 * SUPERSEDED (2026-12-06): two-model interactive demo (GPT-2 / Gemma, without vs with SAE, verified

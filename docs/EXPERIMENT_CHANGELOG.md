@@ -932,3 +932,18 @@ presigned links, credentials, private download scripts, bucket locations or chec
 * **Unchanged:** `service.py` and the G1–G17 verification; the recordings `demo_*.json`, now used by gate L2 and for the
   held-out references; all research results, the manuscript and `website/`.
 
+## 2026-12-06: Splice Lab three-architecture playground (branch `demo/splice-lab`; no research result changed)
+* **Modified:**
+  * `splice_lab/backend/live.py`: ReLU, TopK and JumpReLU per model; Gemma ReLU and TopK reported unavailable;
+  * `server.py`: per-architecture health info;
+  * `scripts/verify_live.py`: gates per SAE, with L2 against `SpliceService`;
+  * frontend: `App.tsx` (three panels and the comparison table), `lib/types.ts`, `tailwind.config.js` (architecture
+    accents), tests, `e2e.mjs`;
+  * `splice_lab/README.md` and `PROGRESS.md`;
+  * `docs/RESEARCH_PROGRESS.md` (§73) and `docs/RESEARCH_ROADMAP.md`.
+  * **Reason:** the user asked for a comparison of SAE architectures instead of a without/with view.
+* **Added:**
+  * `data/live_verification.json` (new);
+  * `data/live_verification_v1_superseded.json`: the previous single-SAE report, kept.
+* **Removed from the page:** the "Without SAE" panel and the probability-comparison panel.
+

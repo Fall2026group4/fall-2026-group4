@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { App } from '../App';
 import { pct, pp, small, tok } from '../lib/format';
-import type { Health, Prediction } from '../lib/types';
+import type { Health, Metrics, Prediction } from '../lib/types';
 
 describe('formatting', () => {
   it('shows tokens readably', () => {
@@ -22,23 +22,35 @@ describe('formatting', () => {
   });
 });
 
+const heldout = (top1: number) => ({ top1_agreement: top1, n_predictions: 12600, l0: 130, data: 'OWT', ev: 'validation' });
 const health = (status: 'ready' | 'loading' = 'ready', verified = true): Health => ({
   verified,
   max_chars: 4000,
   models: {
-    gpt2: { label: 'GPT-2 Small', max_tokens: 127, layer: 8, sae: 'TopK SAE', status, reference: { top1_agreement: 0.78167, n_predictions: 12600, data: 'OWT', ev: 'validation' } },
-    gemma: { label: 'Gemma-2-2B', max_tokens: 1023, layer: 12, sae: 'JumpReLU SAE', status, reference: { top1_agreement: 0.8567, n_predictions: 253632, data: 'Pile', ev: 'validation' } },
+    gpt2: { label: 'GPT-2 Small', max_tokens: 127, status, saes: [
+      { arch: 'relu', available: true, width: 3072, layer: 8, heldout: heldout(0.7222) },
+      { arch: 'topk', available: true, width: 3072, layer: 8, heldout: heldout(0.7817) },
+      { arch: 'jumprelu', available: true, width: 3072, layer: 8, heldout: heldout(0.7785) }] },
+    gemma: { label: 'Gemma-2-2B', max_tokens: 1023, status, saes: [
+      { arch: 'relu', available: false, reason: 'none' },
+      { arch: 'topk', available: false, reason: 'none' },
+      { arch: 'jumprelu', available: true, width: 16384, layer: 12, heldout: heldout(0.8567) }] },
   },
 });
 
+const top = (first: string) => [{ token: first, p: 0.1246 }, { token: ' table', p: 0.0837 }, { token: ' roof', p: 0.0494 }, { token: ' bed', p: 0.0442 }, { token: ' chair', p: 0.042 }];
+const metrics = (same: boolean, kl: number): Metrics => ({ kl, same_top_token: same, confidence_change: -0.0541, cosine: 0.9123, normalized_error: 0.1734, l0: 131.25 });
 const prediction = (model: 'gpt2' | 'gemma', text: string): Prediction => ({
   model,
   n_tokens: text.split(' ').length,
   tokens: text.split(' '),
-  without_sae: [{ token: ' window', p: 0.1246 }, { token: ' table', p: 0.0837 }, { token: ' roof', p: 0.0494 }, { token: ' floor', p: 0.0442 }, { token: ' chair', p: 0.042 }],
-  with_sae: [{ token: model === 'gemma' ? ' floor' : ' window', p: 0.1001 }, { token: ' bed', p: 0.0553 }, { token: ' table', p: 0.0528 }, { token: ' sofa', p: 0.0489 }, { token: ' roof', p: 0.03 }],
-  union: [{ token: ' window', p_without: 0.1246, p_with: 0.0705 }, { token: ' floor', p_without: 0.0442, p_with: 0.1001 }],
-  metrics: { same_top_token: model !== 'gemma', confidence_change: -0.0541, kl: 0.00042, cosine: 0.9123, relative_error: 0.1734 },
+  original_top: { token: ' window', p: 0.2 },
+  saes: model === 'gpt2'
+    ? [{ arch: 'relu', available: true, top: top(' floor'), metrics: metrics(false, 0.12) },
+       { arch: 'topk', available: true, top: top(' window'), metrics: metrics(true, 0.00042) },
+       { arch: 'jumprelu', available: true, top: top(' window'), metrics: metrics(true, 0.05) }]
+    : [{ arch: 'relu', available: false, reason: 'none' }, { arch: 'topk', available: false, reason: 'none' },
+       { arch: 'jumprelu', available: true, top: top(' floor'), metrics: metrics(false, 0.3) }],
   elapsed_ms: 101,
 });
 
@@ -69,7 +81,7 @@ describe('playground', () => {
     expect(document.body.textContent).not.toMatch(/\bLIVE\b|seed|checkpoint|recording/i);
   });
 
-  it('predicts the typed text on Enter and shows both sides and the metrics', async () => {
+  it('predicts the typed text on Enter and shows three SAE panels and the comparison', async () => {
     const calls = mockApi();
     render(<App />);
     await screen.findAllByTestId('top-token');
@@ -77,12 +89,18 @@ describe('playground', () => {
     fireEvent.change(box, { target: { value: 'My own prompt about the' } });
     await act(async () => { fireEvent.keyDown(box, { key: 'Enter' }); });
     await waitFor(() => expect(calls.at(-1)).toEqual({ model: 'gpt2', text: 'My own prompt about the' }));
-    expect(within(screen.getByTestId('panel-without')).getAllByText('12.5%')).toHaveLength(2);
-    expect(within(screen.getByTestId('metric-same')).getByText('Preserved')).toBeInTheDocument();
-    expect(within(screen.getByTestId('metric-conf')).getByText('−5.4 pp')).toBeInTheDocument();
-    expect(within(screen.getByTestId('metric-kl')).getByText('4.2×10⁻⁴')).toBeInTheDocument();
-    expect(within(screen.getByTestId('metric-cos')).getByText('0.912')).toBeInTheDocument();
-    expect(screen.getAllByTestId('shift-row')).toHaveLength(2);
+    expect(screen.queryByTestId('panel-without')).toBeNull();
+    expect(screen.getAllByTestId('top-token').map((n) => n.textContent)).toEqual(['floor', 'window', 'window']);
+    expect(within(screen.getByTestId('panel-relu')).getAllByText('12.5%')).toHaveLength(2);
+    expect(screen.getByTestId('original')).toHaveTextContent('window 20.0%');
+    expect(screen.getByTestId('cell-same-relu')).toHaveTextContent('No');
+    expect(screen.getByTestId('cell-same-topk')).toHaveTextContent('Yes');
+    expect(screen.getByTestId('cell-conf-topk')).toHaveTextContent('−5.4 pp');
+    expect(screen.getByTestId('cell-kl-topk')).toHaveTextContent('4.2×10⁻⁴');
+    expect(screen.getByTestId('cell-cos-jumprelu')).toHaveTextContent('0.912');
+    expect(screen.getByTestId('cell-err-jumprelu')).toHaveTextContent('0.173');
+    expect(screen.getByTestId('cell-l0-relu')).toHaveTextContent('131.3');
+    expect(screen.getByTestId('cell-heldout-relu')).toHaveTextContent('72.2%');
   });
 
   it('Shift+Enter does not submit', async () => {
@@ -100,8 +118,11 @@ describe('playground', () => {
     await screen.findAllByTestId('top-token');
     await act(async () => { fireEvent.click(screen.getAllByRole('tab')[1]); });
     await waitFor(() => expect(calls.at(-1)).toEqual({ model: 'gemma', text: 'The cat sat on the' }));
-    expect(within(screen.getByTestId('metric-same')).getByText('Changed')).toBeInTheDocument();
-    expect(screen.getByTestId('heldout').textContent).toContain('85.7%');
+    expect(screen.getAllByTestId('unavailable').map((n) => n.textContent)).toEqual(['Not available for Gemma-2-2B', 'Not available for Gemma-2-2B']);
+    expect(screen.getByTestId('cell-kl-relu')).toHaveTextContent('—');
+    expect(screen.getByTestId('cell-heldout-topk')).toHaveTextContent('—');
+    expect(screen.getByTestId('cell-heldout-jumprelu')).toHaveTextContent('85.7%');
+    expect(screen.getAllByTestId('top-token').map((n) => n.textContent)).toEqual(['floor']);
   });
 
   it('shows API errors inline', async () => {

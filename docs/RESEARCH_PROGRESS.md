@@ -1998,3 +1998,11 @@ result); the report labels every result it reports.
     token differed from float32 on 2 of 12 arbitrary prompts, and shown probabilities differed by up to 1.2 percentage
     points. For per-prompt displays, bf16 is not precise enough to call near-ties; aggregate metrics are unaffected
     (R3 Q0b).
+* **Replaced again (2026-12-06): three-architecture playground.** Evidence status: deliverable; no new scientific claim.
+  * **Panels:** one per SAE architecture. GPT-2 uses the L8 base s42 ReLU, TopK and JumpReLU SAEs: same layer, width
+    and seed, with L0 134.9 / 128 / 132.5, matched within 10 %. Gemma has only Gemma Scope JumpReLU; ReLU and TopK are
+    shown as not available, because none exists in the project.
+  * **Comparison table:** KL, top token preserved and confidence change at the final position; cosine, normalized error
+    (`relative_sq_error`) and L0 over the prompt; held-out top-1 in a separate row.
+  * **Gates L1–L8 passed:** each GPT-2 SAE equals the verified `SpliceService` (≤ 1.3e-7), and independent paths agree
+    within 6e-5.

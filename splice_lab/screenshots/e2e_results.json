@@ -1,16 +1,16 @@
 {
  "base": "http://127.0.0.1:5173",
- "date": "2026-12-06T15:07:24.234Z",
+ "date": "2026-12-06T15:23:15.601Z",
  "results": [
   {
    "name": "page loads",
    "ok": true,
-   "detail": "50 ms"
+   "detail": "53 ms"
   },
   {
    "name": "first prediction appears without user action",
    "ok": true,
-   "detail": "228 ms after navigation"
+   "detail": "247 ms after navigation"
   },
   {
    "name": "exactly two model tabs",
@@ -28,9 +28,19 @@
    "detail": ""
   },
   {
-   "name": "GPT-2 suggested prompt equals the verified recording",
+   "name": "GPT-2 TopK panel equals the verified recording",
    "ok": true,
-   "detail": "floor / floor"
+   "detail": "floor; Original model: floor 8.7%"
+  },
+  {
+   "name": "three GPT-2 panels and held-out row shown",
+   "ok": true,
+   "detail": "72.2% / 78.2% / 77.9%"
+  },
+  {
+   "name": "no Without-SAE panel",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "gpt2: typed prompts show exactly the live API result (and repeat identically)",
@@ -45,7 +55,12 @@
   {
    "name": "tab switch reruns the last prompt on Gemma",
    "ok": true,
-   "detail": "Celsius / Celsius"
+   "detail": "Celsius"
+  },
+  {
+   "name": "Gemma: ReLU and TopK shown as not available, JumpReLU live",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "gemma: typed prompts show exactly the live API result (and repeat identically)",
@@ -60,7 +75,7 @@
   {
    "name": "over-limit prompt refused with a clear message",
    "ok": true,
-   "detail": "prompt has 300 tokens; GPT-2 accepts at most 127 (the context length the SAE was trained on)"
+   "detail": "prompt has 300 tokens; GPT-2 accepts at most 127 (the context length the SAEs were trained on)"
   },
   {
    "name": "no stale result shown after an error",

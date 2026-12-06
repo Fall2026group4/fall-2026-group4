@@ -720,3 +720,36 @@ the same layer with matched sparsity, and do not invent unavailable architecture
 **Before the first run:** the L3 L0 criterion is |ΔL0| ≤ 0.05 features per token, not "exactly". The independent path
 computes pre-activations with different arithmetic, so a feature lying exactly at 0 (ReLU) or at its threshold could
 flip.
+
+### Outcome (2026-12-06). Status: DONE (local commits only; not pushed, merged or deployed)
+
+**Backend** (commit f085bc7): all gates L1–L8 passed (README table).
+* Each GPT-2 SAE equals the verified `SpliceService` to 1.3e-7.
+* Independent paths agree within 6e-5, with L0 exact.
+* Latency: GPT-2 about 130 ms for three SAEs.
+
+**Frontend.**
+* The "Without SAE" panel and the probability-comparison panel are removed.
+* There are three architecture panels (accent colours ReLU blue, TopK lime, JumpReLU violet, all ≥ 9:1 contrast).
+  Gemma's ReLU and TopK panels read "Not available for Gemma-2-2B", and their table cells show "—".
+* A comparison table below the panels shows:
+  * the original model's top token;
+  * six per-input metric rows with tooltips;
+  * a separate held-out top-1 row.
+* The table fits at 390 px.
+* The input, suggestions, tabs, loading and error behaviour are unchanged.
+
+**Tests:**
+* vitest 8/8.
+* Browser 20/20: every panel token, probability and table cell equals a direct `/api/predict` call for typed and
+  suggested prompts on both models; the TopK panel equals the verified recording; the Gemma unavailable panels show;
+  no Without-SAE panel; no overflow.
+* Backend 12/12.
+
+**Example** ("Water freezes at zero degrees", GPT-2): the original model predicts "Celsius" (25.6 %).
+* ReLU: "." (KL 1.02, L0 168).
+* TopK: "of" (KL 0.56, L0 128).
+* JumpReLU: "Celsius" (KL 0.41, L0 175).
+
+This is a single prompt and is not evidence about architectures; the held-out row is the evidence.
+
