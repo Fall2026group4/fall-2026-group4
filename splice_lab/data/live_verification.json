@@ -1,0 +1,4174 @@
+{
+ "generated_utc": "2026-12-06T15:00:32Z",
+ "live_code_hash": "525947be76ff29400f5e22c82fcadef6f3e0f1369295a7d3f1b598ef4bf150ff",
+ "passed": true,
+ "critical_gates": [
+  "L1 checkpoint identities",
+  "L2 live equals verified recordings",
+  "L3 independent recomputation (arbitrary prompts)",
+  "L4 every non-BOS position replaced, BOS untouched",
+  "L5 repeated requests bit-identical",
+  "L6 input handling",
+  "L8 float32 reproduction of the R3 fp32 reference"
+ ],
+ "environment": {
+  "torch": "2.14.1+cu130",
+  "gpu": "NVIDIA A10G"
+ },
+ "gates": {
+  "L1 checkpoint identities": {
+   "pass": true,
+   "gpt2": {
+    "sae_id": "L8/base/topk/s42",
+    "checkpoint": "results/openwebtext/convergence/layer_8/topk_l0_128_uninterrupted_seed42/checkpoint_step_15000.pt",
+    "sha256": "c22c6cb205017f87250dbdc2c5612833676e3b2a86a3392952e0c61f72677456",
+    "hook": "blocks.8.hook_resid_pre",
+    "model": "gpt2-small (TransformerLens)"
+   },
+   "gemma": {
+    "sae_id": "layer_12/width_16k/average_l0_82",
+    "hf_repo": "google/gemma-scope-2b-pt-res",
+    "hf_revision": "fd571b47c1c64851e9b1989792367b9babb4af63",
+    "params_npz_sha256": "afae57c7fdfe6faace4b97d9fe9a184deb08bda8852a4c40b308cf6c72ed8384",
+    "model_revision": "c5ebcd40d208330abc697524c919956e692655cf",
+    "hook": "model.layers[12] output (resid_post)",
+    "dtype": "float32"
+   }
+  },
+  "L2 live equals verified recordings": {
+   "pass": true,
+   "gpt2": {
+    "n": 16,
+    "max_dp": 6.181081702028024e-08,
+    "max_dkl": 9.499694469949915e-08,
+    "failed": [],
+    "tol": 1e-05
+   },
+   "gemma": {
+    "n": 16,
+    "max_dp": 0.026091446900717297,
+    "max_dkl": 0.012502393681287,
+    "failed": [],
+    "tol": 0.03
+   }
+  },
+  "L3 independent recomputation (arbitrary prompts)": {
+   "pass": true,
+   "passed": {
+    "gpt2": 11,
+    "gemma": 12
+   },
+   "run": {
+    "gpt2": 11,
+    "gemma": 12
+   },
+   "tol": {
+    "gpt2": 0.0001,
+    "gemma": 0.0001
+   },
+   "rows": {
+    "gpt2": [
+     {
+      "prompt": "I",
+      "n_tokens": 1,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 1.0241880304545647e-06,
+      "d_kl": 2.506482548840505e-07,
+      "d_cosine": 1.0553365958898553e-09,
+      "d_relative_error": 2.205620070264147e-09,
+      "ok": true
+     },
+     {
+      "prompt": "Hello, my name is",
+      "n_tokens": 5,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 1.2456917850359184e-07,
+      "d_kl": 1.1132048650941417e-07,
+      "d_cosine": 1.0826350149706343e-08,
+      "d_relative_error": 1.7448365946526323e-08,
+      "ok": true
+     },
+     {
+      "prompt": "def fibonacci(n):\n    if n <",
+      "n_tokens": 14,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 4.916930932019614e-06,
+      "d_kl": 8.664969634364361e-06,
+      "d_cosine": 3.009934745890064e-09,
+      "d_relative_error": 4.929255226215901e-09,
+      "ok": true
+     },
+     {
+      "prompt": "The quick brown fox jumps over the lazy",
+      "n_tokens": 8,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 4.396261303746263e-07,
+      "d_kl": 1.2400221824915292e-06,
+      "d_cosine": 6.179281974993955e-09,
+      "d_relative_error": 1.1198170793425e-08,
+      "ok": true
+     },
+     {
+      "prompt": "Der Hauptbahnhof in München ist",
+      "n_tokens": 12,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 1.4956185020592594e-06,
+      "d_kl": 3.239324489090478e-06,
+      "d_cosine": 1.5285083643234998e-08,
+      "d_relative_error": 2.7013380893281536e-08,
+      "ok": true
+     },
+     {
+      "prompt": "2 + 2 =",
+      "n_tokens": 4,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 1.53334240452635e-06,
+      "d_kl": 2.6355709814573913e-07,
+      "d_cosine": 1.8369613830060416e-08,
+      "d_relative_error": 3.442843030110332e-08,
+      "ok": true
+     },
+     {
+      "prompt": "Emojis like 🙂 are",
+      "n_tokens": 7,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 7.814090100845272e-07,
+      "d_kl": 2.3184355784494626e-07,
+      "d_cosine": 1.6362041721507126e-09,
+      "d_relative_error": 2.7660688878272666e-09,
+      "ok": true
+     },
+     {
+      "prompt": "In conclusion, the results of the experiment suggest that",
+      "n_tokens": 10,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 7.022777010756709e-07,
+      "d_kl": 1.88046583117496e-07,
+      "d_cosine": 1.8279146085653508e-08,
+      "d_relative_error": 3.5535662065711016e-08,
+      "ok": true
+     },
+     {
+      "prompt": "The weather today is   ",
+      "n_tokens": 4,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 8.251496957031867e-07,
+      "d_kl": 5.773916958023984e-07,
+      "d_cosine": 1.8606780782803867e-08,
+      "d_relative_error": 3.658348901591779e-08,
+      "ok": true
+     },
+     {
+      "prompt": "My favourite colour is blue because",
+      "n_tokens": 6,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 6.005758014349105e-06,
+      "d_kl": 5.068660035023598e-07,
+      "d_cosine": 1.622680345647609e-08,
+      "d_relative_error": 3.1059653238241225e-08,
+      "ok": true
+     },
+     {
+      "prompt": "The committee met again on Tuesday to discuss the budget. Th",
+      "n_tokens": 117,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 5.8428177924285674e-05,
+      "d_kl": 9.454669766227608e-06,
+      "d_cosine": 1.1789141884932519e-08,
+      "d_relative_error": 2.2906689059465357e-08,
+      "ok": true
+     },
+     {
+      "prompt": "Researchers in the lab measured the temperature of the sampl",
+      "refused": "prompt has 589 tokens; GPT-2 accepts at most 127 (the context length the SAE was trained on)"
+     }
+    ],
+    "gemma": [
+     {
+      "prompt": "I",
+      "n_tokens": 1,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 0.0,
+      "d_kl": 0.0,
+      "d_cosine": 0.0,
+      "d_relative_error": 0.0,
+      "ok": true
+     },
+     {
+      "prompt": "Hello, my name is",
+      "n_tokens": 5,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 0.0,
+      "d_kl": 0.0,
+      "d_cosine": 0.0,
+      "d_relative_error": 0.0,
+      "ok": true
+     },
+     {
+      "prompt": "def fibonacci(n):\n    if n <",
+      "n_tokens": 10,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 0.0,
+      "d_kl": 0.0,
+      "d_cosine": 0.0,
+      "d_relative_error": 0.0,
+      "ok": true
+     },
+     {
+      "prompt": "The quick brown fox jumps over the lazy",
+      "n_tokens": 8,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 0.0,
+      "d_kl": 0.0,
+      "d_cosine": 0.0,
+      "d_relative_error": 0.0,
+      "ok": true
+     },
+     {
+      "prompt": "Der Hauptbahnhof in München ist",
+      "n_tokens": 6,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 0.0,
+      "d_kl": 0.0,
+      "d_cosine": 0.0,
+      "d_relative_error": 0.0,
+      "ok": true
+     },
+     {
+      "prompt": "2 + 2 =",
+      "n_tokens": 5,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 0.0,
+      "d_kl": 0.0,
+      "d_cosine": 0.0,
+      "d_relative_error": 0.0,
+      "ok": true
+     },
+     {
+      "prompt": "Emojis like 🙂 are",
+      "n_tokens": 5,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 0.0,
+      "d_kl": 0.0,
+      "d_cosine": 0.0,
+      "d_relative_error": 0.0,
+      "ok": true
+     },
+     {
+      "prompt": "In conclusion, the results of the experiment suggest that",
+      "n_tokens": 10,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 0.0,
+      "d_kl": 0.0,
+      "d_cosine": 0.0,
+      "d_relative_error": 0.0,
+      "ok": true
+     },
+     {
+      "prompt": "The weather today is   ",
+      "n_tokens": 4,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 0.0,
+      "d_kl": 0.0,
+      "d_cosine": 0.0,
+      "d_relative_error": 0.0,
+      "ok": true
+     },
+     {
+      "prompt": "My favourite colour is blue because",
+      "n_tokens": 6,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 0.0,
+      "d_kl": 0.0,
+      "d_cosine": 0.0,
+      "d_relative_error": 0.0,
+      "ok": true
+     },
+     {
+      "prompt": "The committee met again on Tuesday to discuss the budget. Th",
+      "n_tokens": 117,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 0.0,
+      "d_kl": 0.0,
+      "d_cosine": 0.0,
+      "d_relative_error": 0.0,
+      "ok": true
+     },
+     {
+      "prompt": "Researchers in the lab measured the temperature of the sampl",
+      "n_tokens": 589,
+      "top5_without_same": true,
+      "top5_with_same": true,
+      "max_dp": 0.0,
+      "d_kl": 0.0,
+      "d_cosine": 0.0,
+      "d_relative_error": 0.0,
+      "ok": true
+     }
+    ]
+   }
+  },
+  "L4 every non-BOS position replaced, BOS untouched": {
+   "pass": true,
+   "rows": [
+    {
+     "prompt": "I",
+     "model": "gpt2",
+     "bos_unchanged": true,
+     "n_replaced": 1,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 1
+    },
+    {
+     "prompt": "Hello, my name is",
+     "model": "gpt2",
+     "bos_unchanged": true,
+     "n_replaced": 5,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 5
+    },
+    {
+     "prompt": "def fibonacci(n):\n    if n <",
+     "model": "gpt2",
+     "bos_unchanged": true,
+     "n_replaced": 14,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 14
+    },
+    {
+     "prompt": "The quick brown fox jumps over the lazy",
+     "model": "gpt2",
+     "bos_unchanged": true,
+     "n_replaced": 8,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 8
+    },
+    {
+     "prompt": "Der Hauptbahnhof in München ist",
+     "model": "gpt2",
+     "bos_unchanged": true,
+     "n_replaced": 12,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 12
+    },
+    {
+     "prompt": "2 + 2 =",
+     "model": "gpt2",
+     "bos_unchanged": true,
+     "n_replaced": 4,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 4
+    },
+    {
+     "prompt": "Emojis like 🙂 are",
+     "model": "gpt2",
+     "bos_unchanged": true,
+     "n_replaced": 7,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 7
+    },
+    {
+     "prompt": "In conclusion, the results of the experi",
+     "model": "gpt2",
+     "bos_unchanged": true,
+     "n_replaced": 10,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 10
+    },
+    {
+     "prompt": "The weather today is   ",
+     "model": "gpt2",
+     "bos_unchanged": true,
+     "n_replaced": 4,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 4
+    },
+    {
+     "prompt": "My favourite colour is blue because",
+     "model": "gpt2",
+     "bos_unchanged": true,
+     "n_replaced": 6,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 6
+    },
+    {
+     "prompt": "The committee met again on Tuesday to di",
+     "model": "gpt2",
+     "bos_unchanged": true,
+     "n_replaced": 117,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 117
+    },
+    {
+     "prompt": "I",
+     "model": "gemma",
+     "bos_unchanged": true,
+     "n_replaced": 1,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 1
+    },
+    {
+     "prompt": "Hello, my name is",
+     "model": "gemma",
+     "bos_unchanged": true,
+     "n_replaced": 5,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 5
+    },
+    {
+     "prompt": "def fibonacci(n):\n    if n <",
+     "model": "gemma",
+     "bos_unchanged": true,
+     "n_replaced": 10,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 10
+    },
+    {
+     "prompt": "The quick brown fox jumps over the lazy",
+     "model": "gemma",
+     "bos_unchanged": true,
+     "n_replaced": 8,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 8
+    },
+    {
+     "prompt": "Der Hauptbahnhof in München ist",
+     "model": "gemma",
+     "bos_unchanged": true,
+     "n_replaced": 6,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 6
+    },
+    {
+     "prompt": "2 + 2 =",
+     "model": "gemma",
+     "bos_unchanged": true,
+     "n_replaced": 5,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 5
+    },
+    {
+     "prompt": "Emojis like 🙂 are",
+     "model": "gemma",
+     "bos_unchanged": true,
+     "n_replaced": 5,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 5
+    },
+    {
+     "prompt": "In conclusion, the results of the experi",
+     "model": "gemma",
+     "bos_unchanged": true,
+     "n_replaced": 10,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 10
+    },
+    {
+     "prompt": "The weather today is   ",
+     "model": "gemma",
+     "bos_unchanged": true,
+     "n_replaced": 4,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 4
+    },
+    {
+     "prompt": "My favourite colour is blue because",
+     "model": "gemma",
+     "bos_unchanged": true,
+     "n_replaced": 6,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 6
+    },
+    {
+     "prompt": "The committee met again on Tuesday to di",
+     "model": "gemma",
+     "bos_unchanged": true,
+     "n_replaced": 117,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 117
+    },
+    {
+     "prompt": "Researchers in the lab measured the temp",
+     "model": "gemma",
+     "bos_unchanged": true,
+     "n_replaced": 589,
+     "replaced_equal_sae_output": true,
+     "n_tokens": 589
+    }
+   ]
+  },
+  "L5 repeated requests bit-identical": {
+   "pass": true,
+   "n_prompts": 23,
+   "repeats": 3
+  },
+  "L6 input handling": {
+   "pass": true,
+   "gpt2:empty": "refused: prompt is empty",
+   "gpt2:whitespace": "refused: prompt is empty",
+   "gpt2:too_long": "refused: prompt is longer than 4,000 characters",
+   "gpt2:too_many_chars": "refused: prompt is longer than 4,000 characters",
+   "gpt2:trailing_whitespace_identical": true,
+   "gemma:empty": "refused: prompt is empty",
+   "gemma:whitespace": "refused: prompt is empty",
+   "gemma:too_long": "refused: prompt is longer than 4,000 characters",
+   "gemma:too_many_chars": "refused: prompt is longer than 4,000 characters",
+   "gemma:trailing_whitespace_identical": true
+  },
+  "L7 latency and memory recorded": {
+   "pass": true,
+   "gpt2:short": {
+    "p50_ms": 82.4,
+    "p95_ms": 83.3,
+    "n_tokens": 5
+   },
+   "gpt2:long": {
+    "p50_ms": 84.6,
+    "p95_ms": 86.1,
+    "n_tokens": 117
+   },
+   "gemma:short": {
+    "p50_ms": 107.7,
+    "p95_ms": 110.2,
+    "n_tokens": 5
+   },
+   "gemma:long": {
+    "p50_ms": 172.7,
+    "p95_ms": 174.0,
+    "n_tokens": 117
+   },
+   "gemma:max_len_prompt_ms": 675.6,
+   "load_seconds_both": 19.3,
+   "gpu_allocated_after_load_gb": 10.65,
+   "gpu_peak_allocated_gb": 13.43,
+   "gpu_peak_allocated_gb_incl_1024_token_docs": 14.11
+  },
+  "L8 float32 reproduction of the R3 fp32 reference": {
+   "pass": true,
+   "max_rel": 1.1668617099225287e-06,
+   "max_top1_diff": 0,
+   "src": "results/gemma2_pile/r3_gemma_scope_ladder/fp32_reference/per_doc_metrics.csv",
+   "rows": [
+    {
+     "rank": 0,
+     "n_pred": 1022,
+     "kl_sum": 115.37253109250014,
+     "kl_sum_r3_fp32": 115.37250776966903,
+     "ce_new_sum": 1952.5627967254622,
+     "ce_new_sum_r3_fp32": 1952.5629450793276,
+     "top1_agree": 865,
+     "top1_agree_r3_fp32": 865,
+     "max_rel": 2.021524152517884e-07,
+     "ok": true
+    },
+    {
+     "rank": 1,
+     "n_pred": 436,
+     "kl_sum": 46.10376950920181,
+     "kl_sum_r3_fp32": 46.1037442890738,
+     "ce_new_sum": 937.0225961392352,
+     "ce_new_sum_r3_fp32": 937.0225003620217,
+     "top1_agree": 364,
+     "top1_agree_r3_fp32": 364,
+     "max_rel": 5.470299300203152e-07,
+     "ok": true
+    },
+    {
+     "rank": 2,
+     "n_pred": 651,
+     "kl_sum": 38.99754755102549,
+     "kl_sum_r3_fp32": 38.99753919331215,
+     "ce_new_sum": 1177.9940446391065,
+     "ce_new_sum_r3_fp32": 1177.9939541371368,
+     "top1_agree": 566,
+     "top1_agree_r3_fp32": 566,
+     "max_rel": 2.1431386487691384e-07,
+     "ok": true
+    },
+    {
+     "rank": 3,
+     "n_pred": 152,
+     "kl_sum": 21.478328902448993,
+     "kl_sum_r3_fp32": 21.478353964717826,
+     "ce_new_sum": 414.0089976299205,
+     "ce_new_sum_r3_fp32": 414.0089408220374,
+     "top1_agree": 122,
+     "top1_agree_r3_fp32": 122,
+     "max_rel": 1.1668617099225287e-06,
+     "ok": true
+    },
+    {
+     "rank": 4,
+     "n_pred": 341,
+     "kl_sum": 25.54679947456316,
+     "kl_sum_r3_fp32": 25.546801226955722,
+     "ce_new_sum": 531.9429053606145,
+     "ce_new_sum_r3_fp32": 531.9429415313207,
+     "top1_agree": 297,
+     "top1_agree_r3_fp32": 297,
+     "max_rel": 6.859538104198037e-08,
+     "ok": true
+    },
+    {
+     "rank": 5,
+     "n_pred": 1022,
+     "kl_sum": 115.5371298645141,
+     "kl_sum_r3_fp32": 115.53716432722354,
+     "ce_new_sum": 2392.1247626035656,
+     "ce_new_sum_r3_fp32": 2392.124860246102,
+     "top1_agree": 849,
+     "top1_agree_r3_fp32": 849,
+     "max_rel": 2.9828245862173475e-07,
+     "ok": true
+    },
+    {
+     "rank": 6,
+     "n_pred": 69,
+     "kl_sum": 9.99405023654981,
+     "kl_sum_r3_fp32": 9.99404107947339,
+     "ce_new_sum": 184.75601356604602,
+     "ce_new_sum_r3_fp32": 184.75603140413295,
+     "top1_agree": 58,
+     "top1_agree_r3_fp32": 58,
+     "max_rel": 9.162536303009006e-07,
+     "ok": true
+    },
+    {
+     "rank": 7,
+     "n_pred": 153,
+     "kl_sum": 13.892849971249234,
+     "kl_sum_r3_fp32": 13.892857744445791,
+     "ce_new_sum": 422.2961936072679,
+     "ce_new_sum_r3_fp32": 422.2961509722518,
+     "top1_agree": 127,
+     "top1_agree_r3_fp32": 127,
+     "max_rel": 5.595102677835584e-07,
+     "ok": true
+    }
+   ]
+  }
+ },
+ "arbitrary_prompt_results": {
+  "gpt2": [
+   {
+    "prompt": "I",
+    "model": "gpt2",
+    "n_tokens": 1,
+    "tokens": [
+     "I"
+    ],
+    "without_sae": [
+     {
+      "token": "'m",
+      "token_id": 1101,
+      "p": 0.0933857511766643
+     },
+     {
+      "token": "'ve",
+      "token_id": 1053,
+      "p": 0.08814105982104983
+     },
+     {
+      "token": " have",
+      "token_id": 423,
+      "p": 0.06308878847038395
+     },
+     {
+      "token": " am",
+      "token_id": 716,
+      "p": 0.04735223141263161
+     },
+     {
+      "token": " was",
+      "token_id": 373,
+      "p": 0.046941946918574486
+     }
+    ],
+    "with_sae": [
+     {
+      "token": "'m",
+      "token_id": 1101,
+      "p": 0.09943276878043769
+     },
+     {
+      "token": "'ve",
+      "token_id": 1053,
+      "p": 0.07750348211615138
+     },
+     {
+      "token": " have",
+      "token_id": 423,
+      "p": 0.059570770227022986
+     },
+     {
+      "token": " was",
+      "token_id": 373,
+      "p": 0.04633716404209279
+     },
+     {
+      "token": " am",
+      "token_id": 716,
+      "p": 0.04564318598903845
+     }
+    ],
+    "union": [
+     {
+      "token": "'m",
+      "token_id": 1101,
+      "p_without": 0.0933857511766643,
+      "p_with": 0.09943276878043769
+     },
+     {
+      "token": "'ve",
+      "token_id": 1053,
+      "p_without": 0.08814105982104983,
+      "p_with": 0.07750348211615138
+     },
+     {
+      "token": " have",
+      "token_id": 423,
+      "p_without": 0.06308878847038395,
+      "p_with": 0.059570770227022986
+     },
+     {
+      "token": " am",
+      "token_id": 716,
+      "p_without": 0.04735223141263161,
+      "p_with": 0.04564318598903845
+     },
+     {
+      "token": " was",
+      "token_id": 373,
+      "p_without": 0.046941946918574486,
+      "p_with": 0.04633716404209279
+     }
+    ],
+    "metrics": {
+     "same_top_token": true,
+     "confidence_change": 0.006047017603773394,
+     "kl": 0.010600858775183904,
+     "cosine": 0.9931458105065559,
+     "relative_error": 0.01366573144389399
+    },
+    "all_positions": {
+     "n_replaced": 1,
+     "cosine_mean": 0.9931458105065559,
+     "relative_error_mean": 0.01366573144389399
+    }
+   },
+   {
+    "prompt": "Hello, my name is",
+    "model": "gpt2",
+    "n_tokens": 5,
+    "tokens": [
+     "Hello",
+     ",",
+     " my",
+     " name",
+     " is"
+    ],
+    "without_sae": [
+     {
+      "token": " John",
+      "token_id": 1757,
+      "p": 0.010740344115430525
+     },
+     {
+      "token": " David",
+      "token_id": 3271,
+      "p": 0.008911924679145538
+     },
+     {
+      "token": " Michael",
+      "token_id": 3899,
+      "p": 0.00802442384497403
+     },
+     {
+      "token": " Chris",
+      "token_id": 5180,
+      "p": 0.007827676549260644
+     },
+     {
+      "token": " Daniel",
+      "token_id": 7806,
+      "p": 0.007249739363748193
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " David",
+      "token_id": 3271,
+      "p": 0.009550063769740998
+     },
+     {
+      "token": " John",
+      "token_id": 1757,
+      "p": 0.009539550224735984
+     },
+     {
+      "token": " K",
+      "token_id": 509,
+      "p": 0.009089958934513344
+     },
+     {
+      "token": " J",
+      "token_id": 449,
+      "p": 0.007458949427795096
+     },
+     {
+      "token": " Michael",
+      "token_id": 3899,
+      "p": 0.0070644365503254695
+     }
+    ],
+    "union": [
+     {
+      "token": " John",
+      "token_id": 1757,
+      "p_without": 0.010740344115430525,
+      "p_with": 0.009539550224735984
+     },
+     {
+      "token": " David",
+      "token_id": 3271,
+      "p_without": 0.008911924679145538,
+      "p_with": 0.009550063769740998
+     },
+     {
+      "token": " Michael",
+      "token_id": 3899,
+      "p_without": 0.00802442384497403,
+      "p_with": 0.0070644365503254695
+     },
+     {
+      "token": " Chris",
+      "token_id": 5180,
+      "p_without": 0.007827676549260644,
+      "p_with": 0.006224131375562651
+     },
+     {
+      "token": " Daniel",
+      "token_id": 7806,
+      "p_without": 0.007249739363748193,
+      "p_with": 0.005800847877309448
+     },
+     {
+      "token": " K",
+      "token_id": 509,
+      "p_without": 0.007178505218303758,
+      "p_with": 0.009089958934513344
+     },
+     {
+      "token": " J",
+      "token_id": 449,
+      "p_without": 0.00710259075984037,
+      "p_with": 0.007458949427795096
+     }
+    ],
+    "metrics": {
+     "same_top_token": false,
+     "confidence_change": -0.001200793890694541,
+     "kl": 0.040147896564392715,
+     "cosine": 0.9346695068115923,
+     "relative_error": 0.12676413725161353
+    },
+    "all_positions": {
+     "n_replaced": 5,
+     "cosine_mean": 0.9434958837981724,
+     "relative_error_mean": 0.10993622955297964
+    }
+   },
+   {
+    "prompt": "def fibonacci(n):\n    if n <",
+    "model": "gpt2",
+    "n_tokens": 14,
+    "tokens": [
+     "def",
+     " fib",
+     "on",
+     "acci",
+     "(",
+     "n",
+     "):",
+     "\n",
+     " ",
+     " ",
+     " ",
+     " if",
+     " n",
+     " <"
+    ],
+    "without_sae": [
+     {
+      "token": " 0",
+      "token_id": 657,
+      "p": 0.22624545895235373
+     },
+     {
+      "token": " n",
+      "token_id": 299,
+      "p": 0.2014038908610331
+     },
+     {
+      "token": " 1",
+      "token_id": 352,
+      "p": 0.12976011969398277
+     },
+     {
+      "token": " 2",
+      "token_id": 362,
+      "p": 0.06538963747946064
+     },
+     {
+      "token": " 3",
+      "token_id": 513,
+      "p": 0.025017296393376895
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " n",
+      "token_id": 299,
+      "p": 0.12430373683740908
+     },
+     {
+      "token": " 1",
+      "token_id": 352,
+      "p": 0.06438518226996731
+     },
+     {
+      "token": " 10",
+      "token_id": 838,
+      "p": 0.04274408433586345
+     },
+     {
+      "token": " 0",
+      "token_id": 657,
+      "p": 0.042215371327909555
+     },
+     {
+      "token": " 2",
+      "token_id": 362,
+      "p": 0.03667825966110885
+     }
+    ],
+    "union": [
+     {
+      "token": " 0",
+      "token_id": 657,
+      "p_without": 0.22624545895235373,
+      "p_with": 0.042215371327909555
+     },
+     {
+      "token": " n",
+      "token_id": 299,
+      "p_without": 0.2014038908610331,
+      "p_with": 0.12430373683740908
+     },
+     {
+      "token": " 1",
+      "token_id": 352,
+      "p_without": 0.12976011969398277,
+      "p_with": 0.06438518226996731
+     },
+     {
+      "token": " 2",
+      "token_id": 362,
+      "p_without": 0.06538963747946064,
+      "p_with": 0.03667825966110885
+     },
+     {
+      "token": " 3",
+      "token_id": 513,
+      "p_without": 0.025017296393376895,
+      "p_with": 0.022823644334838803
+     },
+     {
+      "token": " 10",
+      "token_id": 838,
+      "p_without": 0.023233046096073746,
+      "p_with": 0.04274408433586345
+     }
+    ],
+    "metrics": {
+     "same_top_token": false,
+     "confidence_change": -0.18403008762444417,
+     "kl": 0.5225612692424655,
+     "cosine": 0.81683278544098,
+     "relative_error": 0.332784369149462
+    },
+    "all_positions": {
+     "n_replaced": 14,
+     "cosine_mean": 0.8732591614428356,
+     "relative_error_mean": 0.2376899337776968
+    }
+   },
+   {
+    "prompt": "The quick brown fox jumps over the lazy",
+    "model": "gpt2",
+    "n_tokens": 8,
+    "tokens": [
+     "The",
+     " quick",
+     " brown",
+     " fox",
+     " jumps",
+     " over",
+     " the",
+     " lazy"
+    ],
+    "without_sae": [
+     {
+      "token": ",",
+      "token_id": 11,
+      "p": 0.04223266641749035
+     },
+     {
+      "token": " fox",
+      "token_id": 21831,
+      "p": 0.03682776695679998
+     },
+     {
+      "token": " dog",
+      "token_id": 3290,
+      "p": 0.030535280441777345
+     },
+     {
+      "token": " brown",
+      "token_id": 7586,
+      "p": 0.026659570192275914
+     },
+     {
+      "token": " white",
+      "token_id": 2330,
+      "p": 0.025574692250644033
+     }
+    ],
+    "with_sae": [
+     {
+      "token": ",",
+      "token_id": 11,
+      "p": 0.08275144559337642
+     },
+     {
+      "token": " and",
+      "token_id": 290,
+      "p": 0.028203644779504492
+     },
+     {
+      "token": " white",
+      "token_id": 2330,
+      "p": 0.0226686418015608
+     },
+     {
+      "token": " fox",
+      "token_id": 21831,
+      "p": 0.02070825191664962
+     },
+     {
+      "token": " black",
+      "token_id": 2042,
+      "p": 0.017071189776711616
+     }
+    ],
+    "union": [
+     {
+      "token": ",",
+      "token_id": 11,
+      "p_without": 0.04223266641749035,
+      "p_with": 0.08275144559337642
+     },
+     {
+      "token": " fox",
+      "token_id": 21831,
+      "p_without": 0.03682776695679998,
+      "p_with": 0.02070825191664962
+     },
+     {
+      "token": " dog",
+      "token_id": 3290,
+      "p_without": 0.030535280441777345,
+      "p_with": 0.016537414225548268
+     },
+     {
+      "token": " brown",
+      "token_id": 7586,
+      "p_without": 0.026659570192275914,
+      "p_with": 0.008625398377653167
+     },
+     {
+      "token": " white",
+      "token_id": 2330,
+      "p_without": 0.025574692250644033,
+      "p_with": 0.0226686418015608
+     },
+     {
+      "token": " and",
+      "token_id": 290,
+      "p_without": 0.01797277696782446,
+      "p_with": 0.028203644779504492
+     },
+     {
+      "token": " black",
+      "token_id": 2042,
+      "p_without": 0.01796215319994549,
+      "p_with": 0.017071189776711616
+     }
+    ],
+    "metrics": {
+     "same_top_token": true,
+     "confidence_change": 0.040518779175886074,
+     "kl": 0.2287923685336925,
+     "cosine": 0.935892396450599,
+     "relative_error": 0.12416403351455184
+    },
+    "all_positions": {
+     "n_replaced": 8,
+     "cosine_mean": 0.9581853140268721,
+     "relative_error_mean": 0.08170534241486757
+    }
+   },
+   {
+    "prompt": "Der Hauptbahnhof in München ist",
+    "model": "gpt2",
+    "n_tokens": 12,
+    "tokens": [
+     "Der",
+     " Hau",
+     "pt",
+     "b",
+     "ahn",
+     "hof",
+     " in",
+     " Mü",
+     "n",
+     "chen",
+     " is",
+     "t"
+    ],
+    "without_sae": [
+     {
+      "token": " e",
+      "token_id": 304,
+      "p": 0.11456101994557842
+     },
+     {
+      "token": ",",
+      "token_id": 11,
+      "p": 0.0578832167449613
+     },
+     {
+      "token": " die",
+      "token_id": 4656,
+      "p": 0.03543736630932977
+     },
+     {
+      "token": " den",
+      "token_id": 2853,
+      "p": 0.03164158408248123
+     },
+     {
+      "token": " a",
+      "token_id": 257,
+      "p": 0.03023044054651963
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " e",
+      "token_id": 304,
+      "p": 0.0588614510511417
+     },
+     {
+      "token": " der",
+      "token_id": 4587,
+      "p": 0.04530822692943584
+     },
+     {
+      "token": ",",
+      "token_id": 11,
+      "p": 0.02620993916079845
+     },
+     {
+      "token": " �",
+      "token_id": 6184,
+      "p": 0.021211816736483098
+     },
+     {
+      "token": " die",
+      "token_id": 4656,
+      "p": 0.02113786673988485
+     }
+    ],
+    "union": [
+     {
+      "token": " e",
+      "token_id": 304,
+      "p_without": 0.11456101994557842,
+      "p_with": 0.0588614510511417
+     },
+     {
+      "token": ",",
+      "token_id": 11,
+      "p_without": 0.0578832167449613,
+      "p_with": 0.02620993916079845
+     },
+     {
+      "token": " die",
+      "token_id": 4656,
+      "p_without": 0.03543736630932977,
+      "p_with": 0.02113786673988485
+     },
+     {
+      "token": " den",
+      "token_id": 2853,
+      "p_without": 0.03164158408248123,
+      "p_with": 0.020542910965908316
+     },
+     {
+      "token": " a",
+      "token_id": 257,
+      "p_without": 0.03023044054651963,
+      "p_with": 0.012680098553855424
+     },
+     {
+      "token": " der",
+      "token_id": 4587,
+      "p_without": 0.02795890702491941,
+      "p_with": 0.04530822692943584
+     },
+     {
+      "token": " �",
+      "token_id": 6184,
+      "p_without": 0.019906353293913125,
+      "p_with": 0.021211816736483098
+     }
+    ],
+    "metrics": {
+     "same_top_token": true,
+     "confidence_change": -0.055699568894436724,
+     "kl": 0.19117724066559363,
+     "cosine": 0.9155602566698011,
+     "relative_error": 0.16275054686651702
+    },
+    "all_positions": {
+     "n_replaced": 12,
+     "cosine_mean": 0.9317669991141486,
+     "relative_error_mean": 0.13137654667961612
+    }
+   },
+   {
+    "prompt": "2 + 2 =",
+    "model": "gpt2",
+    "n_tokens": 4,
+    "tokens": [
+     "2",
+     " +",
+     " 2",
+     " ="
+    ],
+    "without_sae": [
+     {
+      "token": " 2",
+      "token_id": 362,
+      "p": 0.12269619742097235
+     },
+     {
+      "token": " 1",
+      "token_id": 352,
+      "p": 0.09525209817327139
+     },
+     {
+      "token": " 3",
+      "token_id": 513,
+      "p": 0.08935613563847429
+     },
+     {
+      "token": " 4",
+      "token_id": 604,
+      "p": 0.07629686303913373
+     },
+     {
+      "token": " 0",
+      "token_id": 657,
+      "p": 0.04878311840794121
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " 1",
+      "token_id": 352,
+      "p": 0.08356639292696591
+     },
+     {
+      "token": " 2",
+      "token_id": 362,
+      "p": 0.07328289042330091
+     },
+     {
+      "token": " 3",
+      "token_id": 513,
+      "p": 0.05315096863058619
+     },
+     {
+      "token": " 4",
+      "token_id": 604,
+      "p": 0.04825008134953906
+     },
+     {
+      "token": " 0",
+      "token_id": 657,
+      "p": 0.04726109883473809
+     }
+    ],
+    "union": [
+     {
+      "token": " 2",
+      "token_id": 362,
+      "p_without": 0.12269619742097235,
+      "p_with": 0.07328289042330091
+     },
+     {
+      "token": " 1",
+      "token_id": 352,
+      "p_without": 0.09525209817327139,
+      "p_with": 0.08356639292696591
+     },
+     {
+      "token": " 3",
+      "token_id": 513,
+      "p_without": 0.08935613563847429,
+      "p_with": 0.05315096863058619
+     },
+     {
+      "token": " 4",
+      "token_id": 604,
+      "p_without": 0.07629686303913373,
+      "p_with": 0.04825008134953906
+     },
+     {
+      "token": " 0",
+      "token_id": 657,
+      "p_without": 0.04878311840794121,
+      "p_with": 0.04726109883473809
+     }
+    ],
+    "metrics": {
+     "same_top_token": false,
+     "confidence_change": -0.049413306997671436,
+     "kl": 0.1991610435187396,
+     "cosine": 0.9065247094493255,
+     "relative_error": 0.17855142617856382
+    },
+    "all_positions": {
+     "n_replaced": 4,
+     "cosine_mean": 0.9321654671479751,
+     "relative_error_mean": 0.13045124929145493
+    }
+   },
+   {
+    "prompt": "Emojis like 🙂 are",
+    "model": "gpt2",
+    "n_tokens": 7,
+    "tokens": [
+     "E",
+     "mo",
+     "j",
+     "is",
+     " like",
+     " 🙂",
+     " are"
+    ],
+    "without_sae": [
+     {
+      "token": " a",
+      "token_id": 257,
+      "p": 0.06686081157784189
+     },
+     {
+      "token": " the",
+      "token_id": 262,
+      "p": 0.035086607640059934
+     },
+     {
+      "token": " great",
+      "token_id": 1049,
+      "p": 0.032756598196169114
+     },
+     {
+      "token": " very",
+      "token_id": 845,
+      "p": 0.029952521847136246
+     },
+     {
+      "token": " not",
+      "token_id": 407,
+      "p": 0.027546623366820924
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " a",
+      "token_id": 257,
+      "p": 0.06582531364923284
+     },
+     {
+      "token": " the",
+      "token_id": 262,
+      "p": 0.04431144431626385
+     },
+     {
+      "token": " not",
+      "token_id": 407,
+      "p": 0.025325840947150347
+     },
+     {
+      "token": " always",
+      "token_id": 1464,
+      "p": 0.023299150485935557
+     },
+     {
+      "token": " very",
+      "token_id": 845,
+      "p": 0.019954036869601094
+     }
+    ],
+    "union": [
+     {
+      "token": " a",
+      "token_id": 257,
+      "p_without": 0.06686081157784189,
+      "p_with": 0.06582531364923284
+     },
+     {
+      "token": " the",
+      "token_id": 262,
+      "p_without": 0.035086607640059934,
+      "p_with": 0.04431144431626385
+     },
+     {
+      "token": " great",
+      "token_id": 1049,
+      "p_without": 0.032756598196169114,
+      "p_with": 0.01791211764021252
+     },
+     {
+      "token": " very",
+      "token_id": 845,
+      "p_without": 0.029952521847136246,
+      "p_with": 0.019954036869601094
+     },
+     {
+      "token": " not",
+      "token_id": 407,
+      "p_without": 0.027546623366820924,
+      "p_with": 0.025325840947150347
+     },
+     {
+      "token": " always",
+      "token_id": 1464,
+      "p_without": 0.01971725404726083,
+      "p_with": 0.023299150485935557
+     }
+    ],
+    "metrics": {
+     "same_top_token": true,
+     "confidence_change": -0.001035497928609047,
+     "kl": 0.06144260526673154,
+     "cosine": 0.9673049281303159,
+     "relative_error": 0.06432691411680035
+    },
+    "all_positions": {
+     "n_replaced": 7,
+     "cosine_mean": 0.9500772513704563,
+     "relative_error_mean": 0.09699678978015669
+    }
+   },
+   {
+    "prompt": "In conclusion, the results of the experiment suggest that",
+    "model": "gpt2",
+    "n_tokens": 10,
+    "tokens": [
+     "In",
+     " conclusion",
+     ",",
+     " the",
+     " results",
+     " of",
+     " the",
+     " experiment",
+     " suggest",
+     " that"
+    ],
+    "without_sae": [
+     {
+      "token": " the",
+      "token_id": 262,
+      "p": 0.12834781219998015
+     },
+     {
+      "token": " a",
+      "token_id": 257,
+      "p": 0.025678106750238176
+     },
+     {
+      "token": " there",
+      "token_id": 612,
+      "p": 0.024991274508424706
+     },
+     {
+      "token": ",",
+      "token_id": 11,
+      "p": 0.0184254772511471
+     },
+     {
+      "token": " in",
+      "token_id": 287,
+      "p": 0.010530909641799943
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " the",
+      "token_id": 262,
+      "p": 0.13771361650480868
+     },
+     {
+      "token": " there",
+      "token_id": 612,
+      "p": 0.024911791202357834
+     },
+     {
+      "token": " a",
+      "token_id": 257,
+      "p": 0.023031775783031155
+     },
+     {
+      "token": ",",
+      "token_id": 11,
+      "p": 0.01737236480167294
+     },
+     {
+      "token": " in",
+      "token_id": 287,
+      "p": 0.012298977677085295
+     }
+    ],
+    "union": [
+     {
+      "token": " the",
+      "token_id": 262,
+      "p_without": 0.12834781219998015,
+      "p_with": 0.13771361650480868
+     },
+     {
+      "token": " a",
+      "token_id": 257,
+      "p_without": 0.025678106750238176,
+      "p_with": 0.023031775783031155
+     },
+     {
+      "token": " there",
+      "token_id": 612,
+      "p_without": 0.024991274508424706,
+      "p_with": 0.024911791202357834
+     },
+     {
+      "token": ",",
+      "token_id": 11,
+      "p_without": 0.0184254772511471,
+      "p_with": 0.01737236480167294
+     },
+     {
+      "token": " in",
+      "token_id": 287,
+      "p_without": 0.010530909641799943,
+      "p_with": 0.012298977677085295
+     }
+    ],
+    "metrics": {
+     "same_top_token": true,
+     "confidence_change": 0.009365804304828529,
+     "kl": 0.043375853667804394,
+     "cosine": 0.9697300763237016,
+     "relative_error": 0.0596245904723253
+    },
+    "all_positions": {
+     "n_replaced": 10,
+     "cosine_mean": 0.9656488960690965,
+     "relative_error_mean": 0.06733321596837923
+    }
+   },
+   {
+    "prompt": "The weather today is   ",
+    "model": "gpt2",
+    "n_tokens": 4,
+    "tokens": [
+     "The",
+     " weather",
+     " today",
+     " is"
+    ],
+    "without_sae": [
+     {
+      "token": " a",
+      "token_id": 257,
+      "p": 0.02964596414505465
+     },
+     {
+      "token": " pretty",
+      "token_id": 2495,
+      "p": 0.028597547989374937
+     },
+     {
+      "token": " so",
+      "token_id": 523,
+      "p": 0.026341577534012707
+     },
+     {
+      "token": " getting",
+      "token_id": 1972,
+      "p": 0.025297417218099912
+     },
+     {
+      "token": " cold",
+      "token_id": 4692,
+      "p": 0.022230582789643218
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " getting",
+      "token_id": 1972,
+      "p": 0.03539012608053869
+     },
+     {
+      "token": " pretty",
+      "token_id": 2495,
+      "p": 0.02696470706640062
+     },
+     {
+      "token": " a",
+      "token_id": 257,
+      "p": 0.02587666452223887
+     },
+     {
+      "token": " still",
+      "token_id": 991,
+      "p": 0.020211971574792553
+     },
+     {
+      "token": " cold",
+      "token_id": 4692,
+      "p": 0.019544843014000626
+     }
+    ],
+    "union": [
+     {
+      "token": " a",
+      "token_id": 257,
+      "p_without": 0.02964596414505465,
+      "p_with": 0.02587666452223887
+     },
+     {
+      "token": " pretty",
+      "token_id": 2495,
+      "p_without": 0.028597547989374937,
+      "p_with": 0.02696470706640062
+     },
+     {
+      "token": " so",
+      "token_id": 523,
+      "p_without": 0.026341577534012707,
+      "p_with": 0.016786862711098555
+     },
+     {
+      "token": " getting",
+      "token_id": 1972,
+      "p_without": 0.025297417218099912,
+      "p_with": 0.03539012608053869
+     },
+     {
+      "token": " cold",
+      "token_id": 4692,
+      "p_without": 0.022230582789643218,
+      "p_with": 0.019544843014000626
+     },
+     {
+      "token": " still",
+      "token_id": 991,
+      "p_without": 0.008947154798833214,
+      "p_with": 0.020211971574792553
+     }
+    ],
+    "metrics": {
+     "same_top_token": false,
+     "confidence_change": -0.0037692996228157784,
+     "kl": 0.12297609957714037,
+     "cosine": 0.9677426562161533,
+     "relative_error": 0.06350210845830254
+    },
+    "all_positions": {
+     "n_replaced": 4,
+     "cosine_mean": 0.9723596814314104,
+     "relative_error_mean": 0.05437755334996938
+    }
+   },
+   {
+    "prompt": "My favourite colour is blue because",
+    "model": "gpt2",
+    "n_tokens": 6,
+    "tokens": [
+     "My",
+     " favourite",
+     " colour",
+     " is",
+     " blue",
+     " because"
+    ],
+    "without_sae": [
+     {
+      "token": " it",
+      "token_id": 340,
+      "p": 0.42550395271647257
+     },
+     {
+      "token": " I",
+      "token_id": 314,
+      "p": 0.198927469271187
+     },
+     {
+      "token": " of",
+      "token_id": 286,
+      "p": 0.1363561201914537
+     },
+     {
+      "token": " the",
+      "token_id": 262,
+      "p": 0.03472873735441456
+     },
+     {
+      "token": " you",
+      "token_id": 345,
+      "p": 0.01578270707286899
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " it",
+      "token_id": 340,
+      "p": 0.41517542836351745
+     },
+     {
+      "token": " I",
+      "token_id": 314,
+      "p": 0.14957110117488973
+     },
+     {
+      "token": " of",
+      "token_id": 286,
+      "p": 0.14621808202317388
+     },
+     {
+      "token": " the",
+      "token_id": 262,
+      "p": 0.054040722978976295
+     },
+     {
+      "token": " you",
+      "token_id": 345,
+      "p": 0.019585024240499304
+     }
+    ],
+    "union": [
+     {
+      "token": " it",
+      "token_id": 340,
+      "p_without": 0.42550395271647257,
+      "p_with": 0.41517542836351745
+     },
+     {
+      "token": " I",
+      "token_id": 314,
+      "p_without": 0.198927469271187,
+      "p_with": 0.14957110117488973
+     },
+     {
+      "token": " of",
+      "token_id": 286,
+      "p_without": 0.1363561201914537,
+      "p_with": 0.14621808202317388
+     },
+     {
+      "token": " the",
+      "token_id": 262,
+      "p_without": 0.03472873735441456,
+      "p_with": 0.054040722978976295
+     },
+     {
+      "token": " you",
+      "token_id": 345,
+      "p_without": 0.01578270707286899,
+      "p_with": 0.019585024240499304
+     }
+    ],
+    "metrics": {
+     "same_top_token": true,
+     "confidence_change": -0.010328524352955115,
+     "kl": 0.02595997519611211,
+     "cosine": 0.9616321184280292,
+     "relative_error": 0.07526561728312285
+    },
+    "all_positions": {
+     "n_replaced": 6,
+     "cosine_mean": 0.9633997433440209,
+     "relative_error_mean": 0.07177344995972575
+    }
+   },
+   {
+    "prompt": "The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. After the meeting, the chair said",
+    "model": "gpt2",
+    "n_tokens": 117,
+    "tokens": [
+     "The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " After",
+     " the",
+     " meeting",
+     ",",
+     " the",
+     " chair",
+     " said"
+    ],
+    "without_sae": [
+     {
+      "token": " the",
+      "token_id": 262,
+      "p": 0.18791701239554673
+     },
+     {
+      "token": " he",
+      "token_id": 339,
+      "p": 0.1708196317560619
+     },
+     {
+      "token": ",",
+      "token_id": 11,
+      "p": 0.15447802314084827
+     },
+     {
+      "token": " that",
+      "token_id": 326,
+      "p": 0.1373857710177977
+     },
+     {
+      "token": " she",
+      "token_id": 673,
+      "p": 0.06196230769784592
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " the",
+      "token_id": 262,
+      "p": 0.19452879450366173
+     },
+     {
+      "token": " that",
+      "token_id": 326,
+      "p": 0.17669212596521428
+     },
+     {
+      "token": ",",
+      "token_id": 11,
+      "p": 0.15892580854017171
+     },
+     {
+      "token": " he",
+      "token_id": 339,
+      "p": 0.12939504904063798
+     },
+     {
+      "token": ":",
+      "token_id": 25,
+      "p": 0.043901352692628806
+     }
+    ],
+    "union": [
+     {
+      "token": " the",
+      "token_id": 262,
+      "p_without": 0.18791701239554673,
+      "p_with": 0.19452879450366173
+     },
+     {
+      "token": " he",
+      "token_id": 339,
+      "p_without": 0.1708196317560619,
+      "p_with": 0.12939504904063798
+     },
+     {
+      "token": ",",
+      "token_id": 11,
+      "p_without": 0.15447802314084827,
+      "p_with": 0.15892580854017171
+     },
+     {
+      "token": " that",
+      "token_id": 326,
+      "p_without": 0.1373857710177977,
+      "p_with": 0.17669212596521428
+     },
+     {
+      "token": " she",
+      "token_id": 673,
+      "p_without": 0.06196230769784592,
+      "p_with": 0.041292272359427444
+     },
+     {
+      "token": ":",
+      "token_id": 25,
+      "p_without": 0.03665701600365332,
+      "p_with": 0.043901352692628806
+     }
+    ],
+    "metrics": {
+     "same_top_token": true,
+     "confidence_change": 0.006611782108115,
+     "kl": 0.03074919961683869,
+     "cosine": 0.9681259058838929,
+     "relative_error": 0.06273291684259516
+    },
+    "all_positions": {
+     "n_replaced": 117,
+     "cosine_mean": 0.9227605116666616,
+     "relative_error_mean": 0.14878734915203723
+    }
+   }
+  ],
+  "gemma": [
+   {
+    "prompt": "I",
+    "model": "gemma",
+    "n_tokens": 1,
+    "tokens": [
+     "I"
+    ],
+    "without_sae": [
+     {
+      "token": " have",
+      "token_id": 791,
+      "p": 0.12876367208719275
+     },
+     {
+      "token": "'",
+      "token_id": 235303,
+      "p": 0.12750139034248853
+     },
+     {
+      "token": " am",
+      "token_id": 1144,
+      "p": 0.10175248422726388
+     },
+     {
+      "token": "’",
+      "token_id": 235349,
+      "p": 0.10062401748618115
+     },
+     {
+      "token": " was",
+      "token_id": 729,
+      "p": 0.05557961223850279
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " have",
+      "token_id": 791,
+      "p": 0.1293054602853225
+     },
+     {
+      "token": "'",
+      "token_id": 235303,
+      "p": 0.1235579328228654
+     },
+     {
+      "token": " am",
+      "token_id": 1144,
+      "p": 0.11278072119110914
+     },
+     {
+      "token": "’",
+      "token_id": 235349,
+      "p": 0.11156292534831269
+     },
+     {
+      "token": " was",
+      "token_id": 729,
+      "p": 0.0594333041578146
+     }
+    ],
+    "union": [
+     {
+      "token": " have",
+      "token_id": 791,
+      "p_without": 0.12876367208719275,
+      "p_with": 0.1293054602853225
+     },
+     {
+      "token": "'",
+      "token_id": 235303,
+      "p_without": 0.12750139034248853,
+      "p_with": 0.1235579328228654
+     },
+     {
+      "token": " am",
+      "token_id": 1144,
+      "p_without": 0.10175248422726388,
+      "p_with": 0.11278072119110914
+     },
+     {
+      "token": "’",
+      "token_id": 235349,
+      "p_without": 0.10062401748618115,
+      "p_with": 0.11156292534831269
+     },
+     {
+      "token": " was",
+      "token_id": 729,
+      "p_without": 0.05557961223850279,
+      "p_with": 0.0594333041578146
+     }
+    ],
+    "metrics": {
+     "same_top_token": true,
+     "confidence_change": 0.0005417881981297501,
+     "kl": 0.01136180172093863,
+     "cosine": 0.9995358391008446,
+     "relative_error": 0.0009281390988264314
+    },
+    "all_positions": {
+     "n_replaced": 1,
+     "cosine_mean": 0.9995358391008446,
+     "relative_error_mean": 0.0009281390988264314
+    }
+   },
+   {
+    "prompt": "Hello, my name is",
+    "model": "gemma",
+    "n_tokens": 5,
+    "tokens": [
+     "Hello",
+     ",",
+     " my",
+     " name",
+     " is"
+    ],
+    "without_sae": [
+     {
+      "token": " Dr",
+      "token_id": 3718,
+      "p": 0.04987151301314032
+     },
+     {
+      "token": " John",
+      "token_id": 3350,
+      "p": 0.03549130301663781
+     },
+     {
+      "token": " David",
+      "token_id": 6046,
+      "p": 0.032436974892977005
+     },
+     {
+      "token": " and",
+      "token_id": 578,
+      "p": 0.030927382594184906
+     },
+     {
+      "token": " Michael",
+      "token_id": 7939,
+      "p": 0.029734235111978424
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " John",
+      "token_id": 3350,
+      "p": 0.03720779056421228
+     },
+     {
+      "token": " Dr",
+      "token_id": 3718,
+      "p": 0.03578524908501352
+     },
+     {
+      "token": " David",
+      "token_id": 6046,
+      "p": 0.0299903371280046
+     },
+     {
+      "token": " Michael",
+      "token_id": 7939,
+      "p": 0.027839721778643894
+     },
+     {
+      "token": " Chris",
+      "token_id": 12931,
+      "p": 0.02515651408188164
+     }
+    ],
+    "union": [
+     {
+      "token": " Dr",
+      "token_id": 3718,
+      "p_without": 0.04987151301314032,
+      "p_with": 0.03578524908501352
+     },
+     {
+      "token": " John",
+      "token_id": 3350,
+      "p_without": 0.03549130301663781,
+      "p_with": 0.03720779056421228
+     },
+     {
+      "token": " David",
+      "token_id": 6046,
+      "p_without": 0.032436974892977005,
+      "p_with": 0.0299903371280046
+     },
+     {
+      "token": " and",
+      "token_id": 578,
+      "p_without": 0.030927382594184906,
+      "p_with": 0.01848338401285698
+     },
+     {
+      "token": " Michael",
+      "token_id": 7939,
+      "p_without": 0.029734235111978424,
+      "p_with": 0.027839721778643894
+     },
+     {
+      "token": " Chris",
+      "token_id": 12931,
+      "p_without": 0.01955553564219369,
+      "p_with": 0.02515651408188164
+     }
+    ],
+    "metrics": {
+     "same_top_token": false,
+     "confidence_change": -0.0140862639281268,
+     "kl": 0.08385646619483783,
+     "cosine": 0.8450013877448295,
+     "relative_error": 0.2859727237614738
+    },
+    "all_positions": {
+     "n_replaced": 5,
+     "cosine_mean": 0.9063981136798616,
+     "relative_error_mean": 0.17590419689747838
+    }
+   },
+   {
+    "prompt": "def fibonacci(n):\n    if n <",
+    "model": "gemma",
+    "n_tokens": 10,
+    "tokens": [
+     "def",
+     " fibonacci",
+     "(",
+     "n",
+     "):",
+     "\n",
+     "    ",
+     "if",
+     " n",
+     " <"
+    ],
+    "without_sae": [
+     {
+      "token": " ",
+      "token_id": 235248,
+      "p": 0.9894185414628824
+     },
+     {
+      "token": "2",
+      "token_id": 235284,
+      "p": 0.0046984986539684625
+     },
+     {
+      "token": "0",
+      "token_id": 235276,
+      "p": 0.0029534482448941132
+     },
+     {
+      "token": "1",
+      "token_id": 235274,
+      "p": 0.0012743543407439343
+     },
+     {
+      "token": "3",
+      "token_id": 235304,
+      "p": 0.00044107296637862814
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " ",
+      "token_id": 235248,
+      "p": 0.9774280352163578
+     },
+     {
+      "token": "0",
+      "token_id": 235276,
+      "p": 0.011041736067038982
+     },
+     {
+      "token": "2",
+      "token_id": 235284,
+      "p": 0.005546248732041074
+     },
+     {
+      "token": "1",
+      "token_id": 235274,
+      "p": 0.0033190459309035136
+     },
+     {
+      "token": " -",
+      "token_id": 728,
+      "p": 0.0007734906047368405
+     }
+    ],
+    "union": [
+     {
+      "token": " ",
+      "token_id": 235248,
+      "p_without": 0.9894185414628824,
+      "p_with": 0.9774280352163578
+     },
+     {
+      "token": "2",
+      "token_id": 235284,
+      "p_without": 0.0046984986539684625,
+      "p_with": 0.005546248732041074
+     },
+     {
+      "token": "0",
+      "token_id": 235276,
+      "p_without": 0.0029534482448941132,
+      "p_with": 0.011041736067038982
+     },
+     {
+      "token": "1",
+      "token_id": 235274,
+      "p_without": 0.0012743543407439343,
+      "p_with": 0.0033190459309035136
+     },
+     {
+      "token": "3",
+      "token_id": 235304,
+      "p_without": 0.00044107296637862814,
+      "p_with": 0.0006789031855917003
+     },
+     {
+      "token": " -",
+      "token_id": 728,
+      "p_without": 0.00017842317801983882,
+      "p_with": 0.0007734906047368405
+     }
+    ],
+    "metrics": {
+     "same_top_token": true,
+     "confidence_change": -0.011990506246524646,
+     "kl": 0.005917066912480017,
+     "cosine": 0.9145946338354557,
+     "relative_error": 0.16357623854963357
+    },
+    "all_positions": {
+     "n_replaced": 10,
+     "cosine_mean": 0.93763456109576,
+     "relative_error_mean": 0.12021809018635304
+    }
+   },
+   {
+    "prompt": "The quick brown fox jumps over the lazy",
+    "model": "gemma",
+    "n_tokens": 8,
+    "tokens": [
+     "The",
+     " quick",
+     " brown",
+     " fox",
+     " jumps",
+     " over",
+     " the",
+     " lazy"
+    ],
+    "without_sae": [
+     {
+      "token": " dog",
+      "token_id": 5929,
+      "p": 0.9633670303281174
+     },
+     {
+      "token": " dogs",
+      "token_id": 12075,
+      "p": 0.011143359425388855
+     },
+     {
+      "token": " brown",
+      "token_id": 8426,
+      "p": 0.004968655687638646
+     },
+     {
+      "token": " red",
+      "token_id": 3118,
+      "p": 0.00153713910029578
+     },
+     {
+      "token": "\n",
+      "token_id": 108,
+      "p": 0.0009328467277924303
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " dog",
+      "token_id": 5929,
+      "p": 0.9270032375381345
+     },
+     {
+      "token": " brown",
+      "token_id": 8426,
+      "p": 0.017377054059045747
+     },
+     {
+      "token": " ginger",
+      "token_id": 35812,
+      "p": 0.004214887309803599
+     },
+     {
+      "token": " ",
+      "token_id": 235248,
+      "p": 0.002881138364395802
+     },
+     {
+      "token": "\n",
+      "token_id": 108,
+      "p": 0.002473731569272623
+     }
+    ],
+    "union": [
+     {
+      "token": " dog",
+      "token_id": 5929,
+      "p_without": 0.9633670303281174,
+      "p_with": 0.9270032375381345
+     },
+     {
+      "token": " dogs",
+      "token_id": 12075,
+      "p_without": 0.011143359425388855,
+      "p_with": 0.0024735428457308825
+     },
+     {
+      "token": " brown",
+      "token_id": 8426,
+      "p_without": 0.004968655687638646,
+      "p_with": 0.017377054059045747
+     },
+     {
+      "token": " red",
+      "token_id": 3118,
+      "p_without": 0.00153713910029578,
+      "p_with": 0.0014364138414002053
+     },
+     {
+      "token": "\n",
+      "token_id": 108,
+      "p_without": 0.0009328467277924303,
+      "p_with": 0.002473731569272623
+     },
+     {
+      "token": " ",
+      "token_id": 235248,
+      "p_without": 0.000768744380727957,
+      "p_with": 0.002881138364395802
+     },
+     {
+      "token": " ginger",
+      "token_id": 35812,
+      "p_without": 0.000531119239257971,
+      "p_with": 0.004214887309803599
+     }
+    ],
+    "metrics": {
+     "same_top_token": true,
+     "confidence_change": -0.03636379278998292,
+     "kl": 0.03567182545996997,
+     "cosine": 0.8163155563264128,
+     "relative_error": 0.3336617144328247
+    },
+    "all_positions": {
+     "n_replaced": 8,
+     "cosine_mean": 0.8765494211399923,
+     "relative_error_mean": 0.22880284662329892
+    }
+   },
+   {
+    "prompt": "Der Hauptbahnhof in München ist",
+    "model": "gemma",
+    "n_tokens": 6,
+    "tokens": [
+     "Der",
+     " Haupt",
+     "bahnhof",
+     " in",
+     " München",
+     " ist"
+    ],
+    "without_sae": [
+     {
+      "token": " ein",
+      "token_id": 1783,
+      "p": 0.18354733328780853
+     },
+     {
+      "token": " der",
+      "token_id": 1188,
+      "p": 0.10617961999122974
+     },
+     {
+      "token": " eine",
+      "token_id": 3994,
+      "p": 0.07553571625888825
+     },
+     {
+      "token": " das",
+      "token_id": 2497,
+      "p": 0.05172728816241042
+     },
+     {
+      "token": " eines",
+      "token_id": 14175,
+      "p": 0.045398234751856066
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " ein",
+      "token_id": 1783,
+      "p": 0.14341037930096456
+     },
+     {
+      "token": " der",
+      "token_id": 1188,
+      "p": 0.11644024743103884
+     },
+     {
+      "token": " das",
+      "token_id": 2497,
+      "p": 0.07452744021731288
+     },
+     {
+      "token": " eine",
+      "token_id": 3994,
+      "p": 0.060422578283017975
+     },
+     {
+      "token": " die",
+      "token_id": 1303,
+      "p": 0.0409955469126601
+     }
+    ],
+    "union": [
+     {
+      "token": " ein",
+      "token_id": 1783,
+      "p_without": 0.18354733328780853,
+      "p_with": 0.14341037930096456
+     },
+     {
+      "token": " der",
+      "token_id": 1188,
+      "p_without": 0.10617961999122974,
+      "p_with": 0.11644024743103884
+     },
+     {
+      "token": " eine",
+      "token_id": 3994,
+      "p_without": 0.07553571625888825,
+      "p_with": 0.060422578283017975
+     },
+     {
+      "token": " das",
+      "token_id": 2497,
+      "p_without": 0.05172728816241042,
+      "p_with": 0.07452744021731288
+     },
+     {
+      "token": " eines",
+      "token_id": 14175,
+      "p_without": 0.045398234751856066,
+      "p_with": 0.039778075609616194
+     },
+     {
+      "token": " die",
+      "token_id": 1303,
+      "p_without": 0.03184182773503605,
+      "p_with": 0.0409955469126601
+     }
+    ],
+    "metrics": {
+     "same_top_token": true,
+     "confidence_change": -0.04013695398684397,
+     "kl": 0.03690482435068147,
+     "cosine": 0.9357747569437052,
+     "relative_error": 0.12432812851328495
+    },
+    "all_positions": {
+     "n_replaced": 6,
+     "cosine_mean": 0.944064585844087,
+     "relative_error_mean": 0.10804307177654018
+    }
+   },
+   {
+    "prompt": "2 + 2 =",
+    "model": "gemma",
+    "n_tokens": 5,
+    "tokens": [
+     "2",
+     " +",
+     " ",
+     "2",
+     " ="
+    ],
+    "without_sae": [
+     {
+      "token": " ",
+      "token_id": 235248,
+      "p": 0.744293815962951
+     },
+     {
+      "token": " ?",
+      "token_id": 1654,
+      "p": 0.0716948301775585
+     },
+     {
+      "token": "\n\n",
+      "token_id": 109,
+      "p": 0.06838976691393238
+     },
+     {
+      "token": "4",
+      "token_id": 235310,
+      "p": 0.023083891263631907
+     },
+     {
+      "token": "\n",
+      "token_id": 108,
+      "p": 0.00818915928008006
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " ",
+      "token_id": 235248,
+      "p": 0.7807940806814191
+     },
+     {
+      "token": " ?",
+      "token_id": 1654,
+      "p": 0.07004704641759979
+     },
+     {
+      "token": "\n\n",
+      "token_id": 109,
+      "p": 0.034587487470395854
+     },
+     {
+      "token": "4",
+      "token_id": 235310,
+      "p": 0.014539003929078484
+     },
+     {
+      "token": "?",
+      "token_id": 235336,
+      "p": 0.009246842748590398
+     }
+    ],
+    "union": [
+     {
+      "token": " ",
+      "token_id": 235248,
+      "p_without": 0.744293815962951,
+      "p_with": 0.7807940806814191
+     },
+     {
+      "token": " ?",
+      "token_id": 1654,
+      "p_without": 0.0716948301775585,
+      "p_with": 0.07004704641759979
+     },
+     {
+      "token": "\n\n",
+      "token_id": 109,
+      "p_without": 0.06838976691393238,
+      "p_with": 0.034587487470395854
+     },
+     {
+      "token": "4",
+      "token_id": 235310,
+      "p_without": 0.023083891263631907,
+      "p_with": 0.014539003929078484
+     },
+     {
+      "token": "\n",
+      "token_id": 108,
+      "p_without": 0.00818915928008006,
+      "p_with": 0.006055674284738778
+     },
+     {
+      "token": "?",
+      "token_id": 235336,
+      "p_without": 0.0055034916046178784,
+      "p_with": 0.009246842748590398
+     }
+    ],
+    "metrics": {
+     "same_top_token": true,
+     "confidence_change": 0.03650026471846812,
+     "kl": 0.027836150098820296,
+     "cosine": 0.8472267122284867,
+     "relative_error": 0.2840245914053413
+    },
+    "all_positions": {
+     "n_replaced": 5,
+     "cosine_mean": 0.8924368483895138,
+     "relative_error_mean": 0.20070199933471958
+    }
+   },
+   {
+    "prompt": "Emojis like 🙂 are",
+    "model": "gemma",
+    "n_tokens": 5,
+    "tokens": [
+     "Emo",
+     "jis",
+     " like",
+     " 🙂",
+     " are"
+    ],
+    "without_sae": [
+     {
+      "token": " used",
+      "token_id": 1671,
+      "p": 0.08617579443856213
+     },
+     {
+      "token": " a",
+      "token_id": 476,
+      "p": 0.07207690737080209
+     },
+     {
+      "token": " great",
+      "token_id": 1775,
+      "p": 0.05739176996699581
+     },
+     {
+      "token": " not",
+      "token_id": 780,
+      "p": 0.05716540377602954
+     },
+     {
+      "token": " often",
+      "token_id": 3695,
+      "p": 0.045754701142756586
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " a",
+      "token_id": 476,
+      "p": 0.0837371745334687
+     },
+     {
+      "token": " used",
+      "token_id": 1671,
+      "p": 0.07295624765095092
+     },
+     {
+      "token": " the",
+      "token_id": 573,
+      "p": 0.05605722545192539
+     },
+     {
+      "token": " not",
+      "token_id": 780,
+      "p": 0.049472686814106374
+     },
+     {
+      "token": " great",
+      "token_id": 1775,
+      "p": 0.04274103734029871
+     }
+    ],
+    "union": [
+     {
+      "token": " used",
+      "token_id": 1671,
+      "p_without": 0.08617579443856213,
+      "p_with": 0.07295624765095092
+     },
+     {
+      "token": " a",
+      "token_id": 476,
+      "p_without": 0.07207690737080209,
+      "p_with": 0.0837371745334687
+     },
+     {
+      "token": " great",
+      "token_id": 1775,
+      "p_without": 0.05739176996699581,
+      "p_with": 0.04274103734029871
+     },
+     {
+      "token": " not",
+      "token_id": 780,
+      "p_without": 0.05716540377602954,
+      "p_with": 0.049472686814106374
+     },
+     {
+      "token": " often",
+      "token_id": 3695,
+      "p_without": 0.045754701142756586,
+      "p_with": 0.04143962648463205
+     },
+     {
+      "token": " the",
+      "token_id": 573,
+      "p_without": 0.04223570738076769,
+      "p_with": 0.05605722545192539
+     }
+    ],
+    "metrics": {
+     "same_top_token": false,
+     "confidence_change": -0.013219546787611211,
+     "kl": 0.07000057148886485,
+     "cosine": 0.9248430303620626,
+     "relative_error": 0.14466670056263328
+    },
+    "all_positions": {
+     "n_replaced": 5,
+     "cosine_mean": 0.934515885722377,
+     "relative_error_mean": 0.12562561349939153
+    }
+   },
+   {
+    "prompt": "In conclusion, the results of the experiment suggest that",
+    "model": "gemma",
+    "n_tokens": 10,
+    "tokens": [
+     "In",
+     " conclusion",
+     ",",
+     " the",
+     " results",
+     " of",
+     " the",
+     " experiment",
+     " suggest",
+     " that"
+    ],
+    "without_sae": [
+     {
+      "token": " the",
+      "token_id": 573,
+      "p": 0.5033621363108007
+     },
+     {
+      "token": " there",
+      "token_id": 1104,
+      "p": 0.08540796267634843
+     },
+     {
+      "token": " a",
+      "token_id": 476,
+      "p": 0.0617681854210833
+     },
+     {
+      "token": " ",
+      "token_id": 235248,
+      "p": 0.028002629634992504
+     },
+     {
+      "token": " it",
+      "token_id": 665,
+      "p": 0.027221126124672926
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " the",
+      "token_id": 573,
+      "p": 0.5180077730947089
+     },
+     {
+      "token": " there",
+      "token_id": 1104,
+      "p": 0.0791351061828861
+     },
+     {
+      "token": " a",
+      "token_id": 476,
+      "p": 0.06237516322608949
+     },
+     {
+      "token": ",",
+      "token_id": 235269,
+      "p": 0.02723534947797925
+     },
+     {
+      "token": " ",
+      "token_id": 235248,
+      "p": 0.02646066961962991
+     }
+    ],
+    "union": [
+     {
+      "token": " the",
+      "token_id": 573,
+      "p_without": 0.5033621363108007,
+      "p_with": 0.5180077730947089
+     },
+     {
+      "token": " there",
+      "token_id": 1104,
+      "p_without": 0.08540796267634843,
+      "p_with": 0.0791351061828861
+     },
+     {
+      "token": " a",
+      "token_id": 476,
+      "p_without": 0.0617681854210833,
+      "p_with": 0.06237516322608949
+     },
+     {
+      "token": " ",
+      "token_id": 235248,
+      "p_without": 0.028002629634992504,
+      "p_with": 0.02646066961962991
+     },
+     {
+      "token": " it",
+      "token_id": 665,
+      "p_without": 0.027221126124672926,
+      "p_with": 0.01793067010690299
+     },
+     {
+      "token": ",",
+      "token_id": 235269,
+      "p_without": 0.021771106806956063,
+      "p_with": 0.02723534947797925
+     }
+    ],
+    "metrics": {
+     "same_top_token": true,
+     "confidence_change": 0.014645636783908178,
+     "kl": 0.02327410734402561,
+     "cosine": 0.9409983066303216,
+     "relative_error": 0.11456191660447528
+    },
+    "all_positions": {
+     "n_replaced": 10,
+     "cosine_mean": 0.9410419826593697,
+     "relative_error_mean": 0.11431262717643294
+    }
+   },
+   {
+    "prompt": "The weather today is   ",
+    "model": "gemma",
+    "n_tokens": 4,
+    "tokens": [
+     "The",
+     " weather",
+     " today",
+     " is"
+    ],
+    "without_sae": [
+     {
+      "token": " a",
+      "token_id": 476,
+      "p": 0.08787814147369513
+     },
+     {
+      "token": " very",
+      "token_id": 1508,
+      "p": 0.05468845471789068
+     },
+     {
+      "token": " going",
+      "token_id": 2319,
+      "p": 0.04877618694256685
+     },
+     {
+      "token": " not",
+      "token_id": 780,
+      "p": 0.044088648019791066
+     },
+     {
+      "token": " perfect",
+      "token_id": 4434,
+      "p": 0.04360850701292192
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " a",
+      "token_id": 476,
+      "p": 0.07498760802190545
+     },
+     {
+      "token": " very",
+      "token_id": 1508,
+      "p": 0.05532794691273827
+     },
+     {
+      "token": " going",
+      "token_id": 2319,
+      "p": 0.05418696417743193
+     },
+     {
+      "token": " not",
+      "token_id": 780,
+      "p": 0.05028000332875253
+     },
+     {
+      "token": " expected",
+      "token_id": 5043,
+      "p": 0.03720988418585205
+     }
+    ],
+    "union": [
+     {
+      "token": " a",
+      "token_id": 476,
+      "p_without": 0.08787814147369513,
+      "p_with": 0.07498760802190545
+     },
+     {
+      "token": " very",
+      "token_id": 1508,
+      "p_without": 0.05468845471789068,
+      "p_with": 0.05532794691273827
+     },
+     {
+      "token": " going",
+      "token_id": 2319,
+      "p_without": 0.04877618694256685,
+      "p_with": 0.05418696417743193
+     },
+     {
+      "token": " not",
+      "token_id": 780,
+      "p_without": 0.044088648019791066,
+      "p_with": 0.05028000332875253
+     },
+     {
+      "token": " perfect",
+      "token_id": 4434,
+      "p_without": 0.04360850701292192,
+      "p_with": 0.033284055157922675
+     },
+     {
+      "token": " expected",
+      "token_id": 5043,
+      "p_without": 0.016308927626105998,
+      "p_with": 0.03720988418585205
+     }
+    ],
+    "metrics": {
+     "same_top_token": true,
+     "confidence_change": -0.012890533451789685,
+     "kl": 0.05069849497374843,
+     "cosine": 0.9385960067177352,
+     "relative_error": 0.1190890486521397
+    },
+    "all_positions": {
+     "n_replaced": 4,
+     "cosine_mean": 0.9608995509276622,
+     "relative_error_mean": 0.07625345038972751
+    }
+   },
+   {
+    "prompt": "My favourite colour is blue because",
+    "model": "gemma",
+    "n_tokens": 6,
+    "tokens": [
+     "My",
+     " favourite",
+     " colour",
+     " is",
+     " blue",
+     " because"
+    ],
+    "without_sae": [
+     {
+      "token": " it",
+      "token_id": 665,
+      "p": 0.5051682323002936
+     },
+     {
+      "token": " I",
+      "token_id": 590,
+      "p": 0.16624590941982226
+     },
+     {
+      "token": " blue",
+      "token_id": 3868,
+      "p": 0.06893392788152879
+     },
+     {
+      "token": " of",
+      "token_id": 576,
+      "p": 0.03527401222639523
+     },
+     {
+      "token": " its",
+      "token_id": 1277,
+      "p": 0.022229649976837358
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " it",
+      "token_id": 665,
+      "p": 0.43598273684640126
+     },
+     {
+      "token": " I",
+      "token_id": 590,
+      "p": 0.22447476779405173
+     },
+     {
+      "token": " blue",
+      "token_id": 3868,
+      "p": 0.0587239556849274
+     },
+     {
+      "token": " of",
+      "token_id": 576,
+      "p": 0.04402383941871468
+     },
+     {
+      "token": " the",
+      "token_id": 573,
+      "p": 0.025386972391138494
+     }
+    ],
+    "union": [
+     {
+      "token": " it",
+      "token_id": 665,
+      "p_without": 0.5051682323002936,
+      "p_with": 0.43598273684640126
+     },
+     {
+      "token": " I",
+      "token_id": 590,
+      "p_without": 0.16624590941982226,
+      "p_with": 0.22447476779405173
+     },
+     {
+      "token": " blue",
+      "token_id": 3868,
+      "p_without": 0.06893392788152879,
+      "p_with": 0.0587239556849274
+     },
+     {
+      "token": " of",
+      "token_id": 576,
+      "p_without": 0.03527401222639523,
+      "p_with": 0.04402383941871468
+     },
+     {
+      "token": " its",
+      "token_id": 1277,
+      "p_without": 0.022229649976837358,
+      "p_with": 0.023291197154802015
+     },
+     {
+      "token": " the",
+      "token_id": 573,
+      "p_without": 0.02197955251934968,
+      "p_with": 0.025386972391138494
+     }
+    ],
+    "metrics": {
+     "same_top_token": true,
+     "confidence_change": -0.06918549545389235,
+     "kl": 0.02776070930275125,
+     "cosine": 0.9443247280865983,
+     "relative_error": 0.10828719550943987
+    },
+    "all_positions": {
+     "n_replaced": 6,
+     "cosine_mean": 0.9528014228337712,
+     "relative_error_mean": 0.09165280242044233
+    }
+   },
+   {
+    "prompt": "The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. After the meeting, the chair said",
+    "model": "gemma",
+    "n_tokens": 117,
+    "tokens": [
+     "The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " The",
+     " committee",
+     " met",
+     " again",
+     " on",
+     " Tuesday",
+     " to",
+     " discuss",
+     " the",
+     " budget",
+     ".",
+     " After",
+     " the",
+     " meeting",
+     ",",
+     " the",
+     " chair",
+     " said"
+    ],
+    "without_sae": [
+     {
+      "token": " that",
+      "token_id": 674,
+      "p": 0.25483491402712766
+     },
+     {
+      "token": " the",
+      "token_id": 573,
+      "p": 0.23646995749604385
+     },
+     {
+      "token": ",",
+      "token_id": 235269,
+      "p": 0.10173550386635836
+     },
+     {
+      "token": " he",
+      "token_id": 693,
+      "p": 0.08753436835072985
+     },
+     {
+      "token": ":",
+      "token_id": 235292,
+      "p": 0.07007459098483912
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " that",
+      "token_id": 674,
+      "p": 0.26177128640582903
+     },
+     {
+      "token": " the",
+      "token_id": 573,
+      "p": 0.2236214552465746
+     },
+     {
+      "token": " he",
+      "token_id": 693,
+      "p": 0.1363075591509771
+     },
+     {
+      "token": ",",
+      "token_id": 235269,
+      "p": 0.10388202217887706
+     },
+     {
+      "token": " they",
+      "token_id": 984,
+      "p": 0.04161096259373686
+     }
+    ],
+    "union": [
+     {
+      "token": " that",
+      "token_id": 674,
+      "p_without": 0.25483491402712766,
+      "p_with": 0.26177128640582903
+     },
+     {
+      "token": " the",
+      "token_id": 573,
+      "p_without": 0.23646995749604385,
+      "p_with": 0.2236214552465746
+     },
+     {
+      "token": ",",
+      "token_id": 235269,
+      "p_without": 0.10173550386635836,
+      "p_with": 0.10388202217887706
+     },
+     {
+      "token": " he",
+      "token_id": 693,
+      "p_without": 0.08753436835072985,
+      "p_with": 0.1363075591509771
+     },
+     {
+      "token": ":",
+      "token_id": 235292,
+      "p_without": 0.07007459098483912,
+      "p_with": 0.03682148948880635
+     },
+     {
+      "token": " they",
+      "token_id": 984,
+      "p_without": 0.042119461022675685,
+      "p_with": 0.04161096259373686
+     }
+    ],
+    "metrics": {
+     "same_top_token": true,
+     "confidence_change": 0.006936372378701372,
+     "kl": 0.030238860001513025,
+     "cosine": 0.9331539701412943,
+     "relative_error": 0.1294999087209235
+    },
+    "all_positions": {
+     "n_replaced": 117,
+     "cosine_mean": 0.9145311289027224,
+     "relative_error_mean": 0.16338867625601544
+    }
+   },
+   {
+    "prompt": "Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. The final reading was",
+    "model": "gemma",
+    "n_tokens": 589,
+    "tokens": [
+     "Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " Researchers",
+     " in",
+     " the",
+     " lab",
+     " measured",
+     " the",
+     " temperature",
+     " of",
+     " the",
+     " samples",
+     " every",
+     " hour",
+     ".",
+     " The",
+     " final",
+     " reading",
+     " was"
+    ],
+    "without_sae": [
+     {
+      "token": " ",
+      "token_id": 235248,
+      "p": 0.5176488751993641
+     },
+     {
+      "token": " $",
+      "token_id": 697,
+      "p": 0.0970794733812941
+     },
+     {
+      "token": " taken",
+      "token_id": 3443,
+      "p": 0.04952200355137835
+     },
+     {
+      "token": " recorded",
+      "token_id": 11659,
+      "p": 0.036539132427459195
+     },
+     {
+      "token": " the",
+      "token_id": 573,
+      "p": 0.022243200807092613
+     }
+    ],
+    "with_sae": [
+     {
+      "token": " ",
+      "token_id": 235248,
+      "p": 0.537299918469364
+     },
+     {
+      "token": " $",
+      "token_id": 697,
+      "p": 0.07214535123758153
+     },
+     {
+      "token": " taken",
+      "token_id": 3443,
+      "p": 0.04359250884470388
+     },
+     {
+      "token": " recorded",
+      "token_id": 11659,
+      "p": 0.03365767846025964
+     },
+     {
+      "token": " the",
+      "token_id": 573,
+      "p": 0.021366269714564977
+     }
+    ],
+    "union": [
+     {
+      "token": " ",
+      "token_id": 235248,
+      "p_without": 0.5176488751993641,
+      "p_with": 0.537299918469364
+     },
+     {
+      "token": " $",
+      "token_id": 697,
+      "p_without": 0.0970794733812941,
+      "p_with": 0.07214535123758153
+     },
+     {
+      "token": " taken",
+      "token_id": 3443,
+      "p_without": 0.04952200355137835,
+      "p_with": 0.04359250884470388
+     },
+     {
+      "token": " recorded",
+      "token_id": 11659,
+      "p_without": 0.036539132427459195,
+      "p_with": 0.03365767846025964
+     },
+     {
+      "token": " the",
+      "token_id": 573,
+      "p_without": 0.022243200807092613,
+      "p_with": 0.021366269714564977
+     }
+    ],
+    "metrics": {
+     "same_top_token": true,
+     "confidence_change": 0.01965104326999989,
+     "kl": 0.06710747627979327,
+     "cosine": 0.926483017620562,
+     "relative_error": 0.1417960376592753
+    },
+    "all_positions": {
+     "n_replaced": 589,
+     "cosine_mean": 0.9212635475470956,
+     "relative_error_mean": 0.15128097952577604
+    }
+   }
+  ]
+ }
+}

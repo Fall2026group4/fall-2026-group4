@@ -122,3 +122,23 @@ def test_demo_data_provenance():
             for side, key in (('without_sae', 'p_without'), ('with_sae', 'p_with')):
                 for t in e[side]:
                     assert union[t['token']][key] == t['p']
+
+
+def test_live_input_cleaning():
+    import pytest
+    from splice_lab.backend import live as lv
+    assert lv.clean('The cat sat on the   \n') == 'The cat sat on the'
+    assert lv.clean('  leading kept') == '  leading kept'
+    for bad in ('', '   ', '\n\t', 'a' * (lv.MAX_CHARS + 1), None):
+        with pytest.raises(lv.InputError):
+            lv.clean(bad)
+
+
+def test_live_verification_report_matches_code():
+    """The committed live verification passed for exactly the current live code (otherwise the API serves 503)."""
+    import json
+    from splice_lab.backend import live as lv
+    rep = json.loads(lv.LIVE_REPORT.read_text())
+    assert rep['passed'] and rep['live_code_hash'] == lv.live_code_hash()
+    assert all(rep['gates'][g]['pass'] for g in rep['critical_gates'])
+    assert rep['gates']['L8 float32 reproduction of the R3 fp32 reference']['max_rel'] <= 1e-3

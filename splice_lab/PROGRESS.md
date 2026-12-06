@@ -620,3 +620,29 @@ custom input.
 
 There is a subtle loading state, and errors are shown inline. The prompt sidebar and static data import are removed.
 The browser test checks the page against the API response, and the API against L2/L3.
+
+### Decision (2026-12-06, after the first verification run): serve Gemma in float32
+
+**First run.** Gemma was served in bf16, the M6 research configuration. Results:
+* L1–L6 passed: recordings within 7e-8, independent paths within 1e-6, bit-identical repeats.
+* Latency: GPT-2 about 85 ms, Gemma about 130 ms (309 ms at 1,023 tokens).
+* GPU: 5.8 GB resident, 7.4 GB peak.
+* **L8:** on **2 of 12** arbitrary prompts the float32 top token differs from bf16:
+  * "I": without the SAE, bf16 gives "'" 13.3 % against " have" 11.7 %;
+  * "Hello, my name is": with the SAE, " Dr" and " John" are both exactly 3.47 % in bf16.
+* bf16 logits produce exact ties, and errors of up to 1.2 percentage points on the shown probabilities.
+
+The report is kept as `data/live_verification_bf16_superseded.json`.
+
+**Decision.** The live demo serves Gemma in **float32** (TF32 off), because it shows individual predictions and the
+request asks for sufficient precision. The SAE was already applied in float32.
+* GPU memory is about 11 GB, which fits on the A10G next to GPT-2.
+* The held-out line stays M6 (bf16). R3 Q0b showed bf16 vs fp32 within ±0.005 on ΔCE and KL.
+
+**Gate changes** (fixed before the float32 run):
+* **L2 (Gemma):** the bf16 recordings are compared on the top token, without and with the SAE (must be identical for
+  all 16, as the build's fp32 check already showed), with |dp| ≤ 0.03.
+* **L8 is now critical, a float32 research reproduction:** the live float32 code recomputes the first 8 documents of
+  R3's committed **fp32 reference** (`r3_gemma_scope_ladder/fp32_reference/per_doc_metrics.csv`, layer 12, 16k/82).
+  The per-document `kl_sum` and `ce_new_sum` must be within 1e-3 relative, and `top1_agree` within ±1.
+* **L3 tolerance for Gemma** becomes 1e-4, since there is no bf16 rounding in either path.
