@@ -892,3 +892,60 @@ not evidence about architectures.
 **Next steps:** user review in the browser; push or merge only with approval; causal steering not started (out of
 scope for this request).
 
+
+## Decoding study (2026-12-06): plan, written before implementation and before any sampled output is seen
+
+**Request.** Paragraphs are repetitive and often factually wrong, the original model's included. Find out whether
+greedy decoding, the models, the SAEs or the implementation cause this; compare decoding strategies on a fixed prompt
+set; choose a default from the results; offer a compact selector; keep greedy for deterministic comparisons; keep the
+teacher-forced metrics unchanged.
+
+**Configuration in use (confirmed from the code, `generation.py` / `live.py`).** GPT-2 Small (TransformerLens
+`gpt2-small`), SAEs at `blocks.8.hook_resid_pre`: in-house `L8/base/{relu,topk,jumprelu}/s42` (width 3,072, SHA-256
+checked against `catalog.json`). Gemma-2-2B at the M6-pinned revision, float32, eager attention; Gemma Scope
+`layer_12/width_16k/average_l0_82` (JumpReLU) at the layer-12 output. Decoding: greedy argmax, no temperature,
+top-k, top-p or repetition penalty; context limit GPT-2 127, Gemma 1023 tokens (prompt + generated).
+
+**Decoding implementation.**
+* `Decoding(method greedy|sample, temperature, top_k, top_p, repetition_penalty, seed)`, identical for every stream
+  of a request. Logits are processed in the Hugging Face order: repetition penalty (over prompt + generated ids,
+  CTRL rule) → temperature → top-k → top-p (at least one token kept).
+* **Controlled randomness (common random numbers):** one uniform number per step, drawn from `seed`, shared by all
+  streams; the token is the inverse CDF of the processed distribution in vocabulary order. Identical distributions
+  give identical tokens; a different seed gives a different sample; the same seed reproduces it exactly.
+* Greedy without a penalty takes exactly the verified path (argmax); its outputs must not change.
+* Teacher-forced metrics are unchanged (computed on the original model's continuation, whatever the decoding).
+
+**Gates** (`scripts/verify_decoding.py` → `data/decoding_verification.json`; `/api/generate` needs it and the G1–G8
+report for the current code):
+
+| Gate | Check |
+|---|---|
+| R0 | Greedy unchanged: every stream's text on the six G-prompts equals the run-2 report (`generation_verification.json`) |
+| R1 | Original-model greedy = Hugging Face `generate(do_sample=False)` (GPT-2: HF `gpt2`; Gemma: the same HF model), token-for-token at the full budget; a difference only at a near-tie (reference top-2 margin ≤ 1e-4 GPT-2, ≤ 1e-3 Gemma) |
+| R2 | Processed distribution = HF `RepetitionPenaltyLogitsProcessor`, `TemperatureLogitsWarper`, `TopKLogitsWarper`, `TopPLogitsWarper` on real logits: same support, max \|Δp\| ≤ 1e-6, for every study configuration |
+| R3 | Sampling reproducible (same seed bit-identical) and seed-dependent (different seeds differ on ≥ 1 of 4 prompts) |
+| R4 | Identity stream = original stream under sampling (coupling sanity) |
+| R5 | Greedy + repetition penalty = HF `generate(do_sample=False, repetition_penalty=…)` for the original model (GPT-2 near-tie rule as R1) |
+
+**Study** (`scripts/decoding_study.py` → `data/decoding_study.json`), run once after the gates pass.
+* **Prompts (fixed now; the five page suggestions plus three written now, not chosen from outputs):** the five
+  suggestions; "In a statement released on Monday, the company said that"; "Once upon a time, in a small village by
+  the sea,"; "The main advantages of renewable energy are".
+* **Configurations:** (1) greedy; (2) greedy + repetition penalty 1.2; (3) temperature 0.7; (4) top-k 40;
+  (5) top-p 0.9; (6) top-p 0.9 + temperature 0.7; (7) top-p 0.9 + temperature 0.7 + repetition penalty 1.2.
+  Sampling configurations use seeds 0, 1, 2. 128 new tokens requested (GPT-2 cut by its context), both models, all
+  streams.
+* **Metrics** per stream: repeated 4-gram rate ↓, distinct-2 ↑ (unique bigrams / bigrams), cross-model NLL ↓ (nats per
+  token of the continuation given the prompt, scored by the *other* model without SAE: Gemma scores GPT-2 text, GPT-2
+  scores Gemma text; a fluency proxy that also rewards bland or repetitive text, so read with the repetition metrics),
+  tokens generated, latency (ms per step), reproducibility (a repeat of one seed), and the unchanged teacher-forced
+  metrics per SAE.
+* **Selection rule (fixed now; original-model streams only, never SAE results):** for each configuration the means
+  over prompts and seeds of repeated 4-grams and of cross-model NLL, for each model (4 numbers). Each number is ranked
+  across the 7 configurations; the default is the sampling configuration with the lowest mean rank; ties go to the
+  lower temperature. Greedy stays selectable for deterministic comparisons.
+* **Reporting:** every configuration × prompt × model, all streams, no outputs dropped; factual errors are described
+  as model limitations where the original model makes them.
+* **Scope of claims:** qualitative generation and fluency proxies are not verified scientific evidence; the page keeps
+  that label. The teacher-forced metrics and the held-out row are the comparisons.
