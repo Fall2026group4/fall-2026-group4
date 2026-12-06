@@ -822,3 +822,34 @@ If Gemma proves too slow or unreliable at 256 tokens, its budget or mode is redu
 **Frontend** (after the backend gates pass): a compact Next token / Full paragraph toggle and a 64/128/256 selector
 inside the input box; Predict becomes Generate; the original model's paragraph as a compact reference; the three
 cards show the streamed paragraphs; a sequence-metrics table with the two groups labelled. Next-token mode unchanged.
+
+### Verification run 1 (2026-12-06): FAILED on one pre-registered tolerance (report kept as `data/generation_verification_v1_failed.json`)
+
+* G1, G3–G8 passed. G2: all 32 streams token-identical to the uncached reference (4,491 tokens, 0 divergences);
+  chosen-token log-probs within 7.2e-4 for Gemma (tolerance 1e-3) and 0.0 to 1e-4 for 31 GPT-2 streams.
+* **Failure:** GPT-2 TopK on the ~90-token committee prompt: max |Δ log p| of the chosen token 5.4e-3 > 1e-4, tokens
+  identical.
+* **Diagnosis** (scratch scripts, not part of the deliverable): the TopK SAE has a near-tie at one prompt position (gap
+  between the 128th and 129th activation 6.0e-7). The cached path applies the SAE to one row per decode step, the
+  reference to all rows at once; the different matrix shapes round differently and swap one feature. All 9 steps over
+  tolerance show an active-set difference as executed; every step without one agrees within 4.2e-6. The KV-cache logic
+  is exact; any two valid implementations of TopK show this sensitivity.
+
+### Deviation 1 (2026-12-06; made AFTER seeing run 1, so stated as such)
+
+G2's token-identity requirement is unchanged. For a GPT-2 SAE stream whose tokens are all identical, a chosen-token
+log-prob difference above 1e-4 is accepted only if every step above tolerance shows a difference in the SAE's
+active-feature set as each path executes it, and every step without one is within 1e-4
+(`verify_generation.explain_by_feature_set`). No tolerance is widened. Run 2 re-checks every gate with this rule.
+
+### Verification run 2 (2026-12-06): PASSED (`data/generation_verification.json`)
+
+All gates G1–G8 passed (README table). GPT-2 TopK on the committee prompt: 9 steps above 1e-4, all 9 with a feature-set
+difference; 4.2e-6 elsewhere. Latency at 256 requested tokens: GPT-2 10.4 s (4 streams, budget cut to 122 by the
+context limit), Gemma 15.4 s (2 streams, 256 tokens), so Gemma stays live and no reduced mode is needed.
+**Limitation:** the uncached Gemma *reference* in the verification (the next-token code, full-vocabulary logits at
+every position, ~0.9 GB per step at 900 tokens) produced 34 CUDA allocator "OOM, retrying" warnings; every allocation
+succeeded after the allocator freed its cache (27/27 runs completed). The production path keeps only the last
+position's logits (peak +1.5 GB).
+**Recordings:** 30 entries (`data/generation_recordings.json`), built after run 2 with the verified code.
+

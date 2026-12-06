@@ -2018,4 +2018,7 @@ result); the report labels every result it reports.
   separately. Plan and gates G1–G8: `splice_lab/PROGRESS.md`, "Paragraph generation".
 * **Evidence label:** deliverable. Generated paragraphs are qualitative and are not evidence of truth-information or
   causal preservation.
+* **Backend verified (2026-12-06):** gates G1–G8 passed on run 2 (run 1 failed one pre-registered log-prob tolerance on
+  GPT-2 TopK, traced to a TopK feature-set near-tie; Deviation 1, stated as made after the result). 4,491 generated
+  tokens identical with and without the KV cache. Gemma 256 tokens in 15.4 s, GPT-2 122 tokens in 10.4 s.
 

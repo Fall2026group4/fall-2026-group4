@@ -957,3 +957,15 @@ presigned links, credentials, private download scripts, bucket locations or chec
 * **Tests:** vitest 8/8; backend 12/12; `src/tests` 289 passed, 8 failed, 1 skipped. The same 8 fail unchanged in the
   untouched `demo/splice-lab` worktree (CPU/GPU device mismatch in `test_followup_part3.py`, one regex in
   `test_gemma_r3_ladder.py`): pre-existing, unrelated to this change.
+
+## 2026-12-06: Splice Lab paragraph generation, commit 2: verified backend (branch `demo/paragraph-gen`; no research result changed)
+* **Added:**
+  * `splice_lab/backend/generation.py`: greedy generation with per-stream KV cache, SAE at every non-BOS position,
+    streaming events, free-running and teacher-forced metrics. `live.py` unchanged (next-token hash still valid).
+  * `splice_lab/scripts/verify_generation.py` (gates G1–G8) → `data/generation_verification.json` (run 2, passed);
+    `data/generation_verification_v1_failed.json` (run 1, one tolerance failure, kept; Deviation 1).
+  * `splice_lab/scripts/build_generation_recordings.py` → `data/generation_recordings.json` (labelled fallback).
+  * `splice_lab/backend/tests/test_generation.py`: loop, EOS, context cut, deltas, metrics, API (SSE, 422/503).
+* **Modified:** `splice_lab/backend/server.py` (`POST /api/generate`, generation status in `/api/health`, shared
+  readiness check); `splice_lab/README.md`; `splice_lab/PROGRESS.md` (runs 1–2, Deviation 1).
+

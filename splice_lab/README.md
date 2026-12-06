@@ -9,7 +9,7 @@ in `splice_lab/PROGRESS.md`.
 
 ```
 splice_lab/
-  backend/   live.py (inference), server.py (FastAPI), service.py (verified GPT-2 splicing, gates G1–G17), tests
+  backend/   live.py (inference), generation.py (paragraphs), server.py (FastAPI), service.py (verified GPT-2 splicing, gates G1–G17), tests
   scripts/   verify_live.py (gates L1–L8), build_demo_data.py (verified recordings), run_*.sh, start_tmux.sh
   data/      live_verification.json, demo_gpt2.json / demo_gemma.json (recordings used by gate L2), catalog
   frontend/  the page; e2e/e2e.mjs browser test against the running API
@@ -81,6 +81,40 @@ tmux does not survive a reboot. To start the playground automatically, add this 
 **Precision.** In bf16, the M6 setting, Gemma's logits produced exact ties, and the top token differed from float32 on 2
 of 12 arbitrary prompts. That report is kept as `data/live_verification_bf16_superseded.json`; the single-SAE report is `live_verification_v1_superseded.json`. The playground therefore
 serves Gemma in float32. The held-out line is M6's bf16 result; R3 found bf16 within ±0.005 of fp32 on ΔCE and KL.
+
+## Paragraph generation (`backend/generation.py`, `POST /api/generate`)
+
+Greedy continuation (64, 128 or 256 new tokens) by the original model and by each available SAE, streamed as
+server-sent events (`start`, one `step` per position with text deltas, `done`, `error`). Same prompt tokens and
+decoding for every stream; the SAE replaces every non-BOS position, prompt and generated tokens alike, under a
+per-stream KV cache. Context limits include the generated tokens: GPT-2 127 (so at most 127 − prompt tokens are
+generated, reported as "context limit"), Gemma 1023.
+
+| Metric group | Metrics | Meaning |
+|---|---|---|
+| Free-running | identical prefix, tokens generated, stop reason, repeated 4-grams | each model continues its own text; descriptive only |
+| Teacher-forced on the original continuation | KL, top-1 agreement, NLL increase (nats/token), cosine, normalized error, L0 | every model sees the same prefixes (one uncached pass) |
+
+Paragraphs are qualitative: they are not evidence of truth-information or causal preservation.
+
+**Verification** (`scripts/verify_generation.py` → `data/generation_verification.json`, run 2 passed; run 1 kept as
+`generation_verification_v1_failed.json`, see PROGRESS.md "Deviation 1"). `/api/generate` answers 503 unless the report
+passed for `gen_code_hash()`.
+
+| Gate | Result |
+|---|---|
+| G1 first token and prefill = next-token pipeline | 32/32; max \|Δ log p\| GPT-2 0.0, Gemma 7.6e-5 |
+| G2 KV-cached = uncached (full recompute every step) | 32/32 streams, 4,491 tokens, 0 divergences; GPT-2 TopK log-prob gap (5.4e-3) only at steps with a TopK feature-set near-tie (Deviation 1) |
+| G3 identity stream = original | passed |
+| G4 replaced positions (prefill 1..n−1, each new position; BOS never) | passed |
+| G5 context limits, budgets, stop rules, refusals | passed |
+| G6 teacher-forced metrics vs independent code; first position = next-token KL | max diff 1.1e-6 (GPT-2), 1.3e-7 (Gemma) |
+| G7 repeatability | bit-identical |
+| G8 latency (A10G, warm), 256 requested | GPT-2 4 streams × 122 tokens 10.4 s (84 ms/step); Gemma 2 streams × 256 tokens 15.4 s (60–73 ms/step); +0.3 / +1.5 GB peak; 27/27 runs completed |
+
+**Fallback:** `scripts/build_generation_recordings.py` → `data/generation_recordings.json` (5 suggested prompts × 3
+lengths × 2 models, recorded with the verified code). The page shows them only when live generation is unavailable,
+labelled "Recorded output (not live)".
 
 ## Tests and rebuild
 

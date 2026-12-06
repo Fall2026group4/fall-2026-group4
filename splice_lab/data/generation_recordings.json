@@ -1,0 +1,2048 @@
+{
+ "generated_utc": "2026-12-06T22:34:28Z",
+ "gen_code_hash": "496f297f87af3e11a57220672b2f9e6ef1f5c86bb1e0ad4cd44f74c6e0ca0b39",
+ "verification_utc": "2026-12-06T22:21:12Z",
+ "note": "Recorded with the verified generation code; shown only when live generation is unavailable.",
+ "entries": [
+  {
+   "model": "gpt2",
+   "text": "The cat sat on the",
+   "max_new": 64,
+   "result": {
+    "model": "gpt2",
+    "n_prompt": 5,
+    "requested": 64,
+    "budget": 64,
+    "context_cut": false,
+    "limit": 127,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " floor of the room, its eyes closed.\n\n\"I'm sorry, I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 64,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.5573770491803278
+     },
+     "relu": {
+      "text": " floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 3,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.8032786885245902
+     },
+     "topk": {
+      "text": " floor of the room, his eyes darting up and down. He was a little too small for him. He was a little too small for his mother. He was too small for his father. He was too small for his mother. He was too small for his father. He was too small for his mother.",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 5,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.45901639344262296
+     },
+     "jumprelu": {
+      "text": " floor, and the cat was still asleep.\n\n\"I'm not sure what happened to him,\" said the cat's mother, who was sitting in the living room.\n\n\"I'm not sure what happened to him,\" she said.\n\n\"I'm not sure what happened to him,\" said the",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 1,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.36065573770491804
+     }
+    },
+    "teacher_forced": {
+     "relu": {
+      "n_positions": 64,
+      "kl": 0.1606831996498406,
+      "kl_first": 0.24319862817628393,
+      "top1_agreement": 0.8125,
+      "nll_increase": 0.2826442433166676,
+      "cosine": 0.925830659955549,
+      "normalized_error": 0.146244201008795,
+      "l0": 112.2463768115942
+     },
+     "topk": {
+      "n_positions": 64,
+      "kl": 0.09726998103051115,
+      "kl_first": 0.09672275137557301,
+      "top1_agreement": 0.890625,
+      "nll_increase": 0.21105338708798627,
+      "cosine": 0.9431094938054762,
+      "normalized_error": 0.11020138824377157,
+      "l0": 128.0
+     },
+     "jumprelu": {
+      "n_positions": 64,
+      "kl": 0.10034581335106464,
+      "kl_first": 0.09324291871693435,
+      "top1_agreement": 0.84375,
+      "nll_increase": 0.19071289861142304,
+      "cosine": 0.933789363350361,
+      "normalized_error": 0.12528354838332623,
+      "l0": 98.57971014492753
+     }
+    },
+    "timing": {
+     "prefill_ms": 467.4,
+     "decode_ms": 5264.6,
+     "ms_per_token": 20.89,
+     "metrics_ms": 174.4
+    }
+   }
+  },
+  {
+   "model": "gpt2",
+   "text": "The cat sat on the",
+   "max_new": 128,
+   "result": {
+    "model": "gpt2",
+    "n_prompt": 5,
+    "requested": 128,
+    "budget": 122,
+    "context_cut": true,
+    "limit": 127,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " floor of the room, its eyes closed.\n\n\"I'm sorry, I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said",
+      "n_generated": 122,
+      "stop": "context_limit",
+      "identical_prefix": 122,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.773109243697479
+     },
+     "relu": {
+      "text": " floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat is sitting on the floor of the house, and the cat is sitting on the floor of",
+      "n_generated": 122,
+      "stop": "context_limit",
+      "identical_prefix": 3,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.865546218487395
+     },
+     "topk": {
+      "text": " floor of the room, his eyes darting up and down. He was a little too small for him. He was a little too small for his mother. He was too small for his father. He was too small for his mother. He was too small for his father. He was too small for his mother. He was too small for his father. He was too small for his mother. He was too small for his father. He was too small for his mother. He was too small for his father. He was too small for his mother. He was too small for his father. He was",
+      "n_generated": 122,
+      "stop": "context_limit",
+      "identical_prefix": 5,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7226890756302521
+     },
+     "jumprelu": {
+      "text": " floor, and the cat was still asleep.\n\n\"I'm not sure what happened to him,\" said the cat's mother, who was sitting in the living room.\n\n\"I'm not sure what happened to him,\" she said.\n\n\"I'm not sure what happened to him,\" said the cat's mother, who was sitting in the living room.\n\n\"I'm not sure what happened to him,\" said the cat's mother, who was sitting in the living room.\n\n\"I'm not sure what happened to him,\" said the cat's mother, who was",
+      "n_generated": 122,
+      "stop": "context_limit",
+      "identical_prefix": 1,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.6722689075630253
+     }
+    },
+    "teacher_forced": {
+     "relu": {
+      "n_positions": 122,
+      "kl": 0.1340090202910836,
+      "kl_first": 0.2431980855585349,
+      "top1_agreement": 0.8770491803278689,
+      "nll_increase": 0.22358507519072834,
+      "cosine": 0.9087521609076505,
+      "normalized_error": 0.17936795624317986,
+      "l0": 116.33070866141732
+     },
+     "topk": {
+      "n_positions": 122,
+      "kl": 0.07099552186065315,
+      "kl_first": 0.09672222439724845,
+      "top1_agreement": 0.9344262295081968,
+      "nll_increase": 0.14698214619014924,
+      "cosine": 0.9295556403173917,
+      "normalized_error": 0.13718657689730984,
+      "l0": 128.0
+     },
+     "jumprelu": {
+      "n_positions": 122,
+      "kl": 0.07582180286951411,
+      "kl_first": 0.09324267903687142,
+      "top1_agreement": 0.9016393442622951,
+      "nll_increase": 0.1422634184472387,
+      "cosine": 0.9196668728441785,
+      "normalized_error": 0.15368454258913178,
+      "l0": 102.88976377952756
+     }
+    },
+    "timing": {
+     "prefill_ms": 83.3,
+     "decode_ms": 10182.8,
+     "ms_per_token": 21.04,
+     "metrics_ms": 116.3
+    }
+   }
+  },
+  {
+   "model": "gpt2",
+   "text": "The cat sat on the",
+   "max_new": 256,
+   "result": {
+    "model": "gpt2",
+    "n_prompt": 5,
+    "requested": 256,
+    "budget": 122,
+    "context_cut": true,
+    "limit": 127,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " floor of the room, its eyes closed.\n\n\"I'm sorry, I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said",
+      "n_generated": 122,
+      "stop": "context_limit",
+      "identical_prefix": 122,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.773109243697479
+     },
+     "relu": {
+      "text": " floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat is sitting on the floor of the house, and the cat is sitting on the floor of",
+      "n_generated": 122,
+      "stop": "context_limit",
+      "identical_prefix": 3,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.865546218487395
+     },
+     "topk": {
+      "text": " floor of the room, his eyes darting up and down. He was a little too small for him. He was a little too small for his mother. He was too small for his father. He was too small for his mother. He was too small for his father. He was too small for his mother. He was too small for his father. He was too small for his mother. He was too small for his father. He was too small for his mother. He was too small for his father. He was too small for his mother. He was too small for his father. He was",
+      "n_generated": 122,
+      "stop": "context_limit",
+      "identical_prefix": 5,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7226890756302521
+     },
+     "jumprelu": {
+      "text": " floor, and the cat was still asleep.\n\n\"I'm not sure what happened to him,\" said the cat's mother, who was sitting in the living room.\n\n\"I'm not sure what happened to him,\" she said.\n\n\"I'm not sure what happened to him,\" said the cat's mother, who was sitting in the living room.\n\n\"I'm not sure what happened to him,\" said the cat's mother, who was sitting in the living room.\n\n\"I'm not sure what happened to him,\" said the cat's mother, who was",
+      "n_generated": 122,
+      "stop": "context_limit",
+      "identical_prefix": 1,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.6722689075630253
+     }
+    },
+    "teacher_forced": {
+     "relu": {
+      "n_positions": 122,
+      "kl": 0.1340090202910836,
+      "kl_first": 0.2431980855585349,
+      "top1_agreement": 0.8770491803278689,
+      "nll_increase": 0.22358507519072834,
+      "cosine": 0.9087521609076505,
+      "normalized_error": 0.17936795624317986,
+      "l0": 116.33070866141732
+     },
+     "topk": {
+      "n_positions": 122,
+      "kl": 0.07099552186065315,
+      "kl_first": 0.09672222439724845,
+      "top1_agreement": 0.9344262295081968,
+      "nll_increase": 0.14698214619014924,
+      "cosine": 0.9295556403173917,
+      "normalized_error": 0.13718657689730984,
+      "l0": 128.0
+     },
+     "jumprelu": {
+      "n_positions": 122,
+      "kl": 0.07582180286951411,
+      "kl_first": 0.09324267903687142,
+      "top1_agreement": 0.9016393442622951,
+      "nll_increase": 0.1422634184472387,
+      "cosine": 0.9196668728441785,
+      "normalized_error": 0.15368454258913178,
+      "l0": 102.88976377952756
+     }
+    },
+    "timing": {
+     "prefill_ms": 85.9,
+     "decode_ms": 10217.7,
+     "ms_per_token": 21.11,
+     "metrics_ms": 113.4
+    }
+   }
+  },
+  {
+   "model": "gpt2",
+   "text": "Water freezes at zero degrees",
+   "max_new": 64,
+   "result": {
+    "model": "gpt2",
+    "n_prompt": 5,
+    "requested": 64,
+    "budget": 64,
+    "context_cut": false,
+    "limit": 127,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Celsius (minus -0.5 degrees Fahrenheit) for up to 24 hours.\n\nThe temperature of the water is determined by the amount of water vapor in the air. The vapor is the amount of water vapor that is released from the water vapor.\n\nThe temperature of the water is determined by the amount of",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 64,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.21311475409836064
+     },
+     "relu": {
+      "text": ".\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7049180327868853
+     },
+     "topk": {
+      "text": " of pressure.\n\nThe temperature of the water is about 1,000 degrees Fahrenheit (1,000 degrees Celsius) and the temperature of the air is about 1,000 degrees Fahrenheit (1,000 degrees Celsius).\n\nThe temperature of the air is about 1,000 degrees Fahrenheit (1,000 degrees Celsius",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.4426229508196721
+     },
+     "jumprelu": {
+      "text": " Celsius, and the temperature of the water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 1,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.6557377049180327
+     }
+    },
+    "teacher_forced": {
+     "relu": {
+      "n_positions": 64,
+      "kl": 0.20315673410408583,
+      "kl_first": 1.0168238523913837,
+      "top1_agreement": 0.734375,
+      "nll_increase": 0.346600608929748,
+      "cosine": 0.939284914953334,
+      "normalized_error": 0.12127738476363795,
+      "l0": 143.63768115942028
+     },
+     "topk": {
+      "n_positions": 64,
+      "kl": 0.12034301269716127,
+      "kl_first": 0.5619759918093146,
+      "top1_agreement": 0.828125,
+      "nll_increase": 0.1915794366100272,
+      "cosine": 0.9470345817272738,
+      "normalized_error": 0.10386034565575465,
+      "l0": 128.0
+     },
+     "jumprelu": {
+      "n_positions": 64,
+      "kl": 0.09369334348693169,
+      "kl_first": 0.4133278478448813,
+      "top1_agreement": 0.828125,
+      "nll_increase": 0.1612134522724773,
+      "cosine": 0.9482666524234883,
+      "normalized_error": 0.09905007611988396,
+      "l0": 134.47826086956522
+     }
+    },
+    "timing": {
+     "prefill_ms": 85.1,
+     "decode_ms": 5398.1,
+     "ms_per_token": 21.42,
+     "metrics_ms": 109.7
+    }
+   }
+  },
+  {
+   "model": "gpt2",
+   "text": "Water freezes at zero degrees",
+   "max_new": 128,
+   "result": {
+    "model": "gpt2",
+    "n_prompt": 5,
+    "requested": 128,
+    "budget": 122,
+    "context_cut": true,
+    "limit": 127,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Celsius (minus -0.5 degrees Fahrenheit) for up to 24 hours.\n\nThe temperature of the water is determined by the amount of water vapor in the air. The vapor is the amount of water vapor that is released from the water vapor.\n\nThe temperature of the water is determined by the amount of water vapor in the air. The vapor is the amount of water vapor that is released from the water vapor.\n\nThe temperature of the water is determined by the amount of water vapor in the air. The vapor is the amount of water vapor that is released from the water vapor.\n",
+      "n_generated": 122,
+      "stop": "context_limit",
+      "identical_prefix": 122,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.5966386554621849
+     },
+     "relu": {
+      "text": ".\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees",
+      "n_generated": 122,
+      "stop": "context_limit",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.8487394957983193
+     },
+     "topk": {
+      "text": " of pressure.\n\nThe temperature of the water is about 1,000 degrees Fahrenheit (1,000 degrees Celsius) and the temperature of the air is about 1,000 degrees Fahrenheit (1,000 degrees Celsius).\n\nThe temperature of the air is about 1,000 degrees Fahrenheit (1,000 degrees Celsius) and the temperature of the air is about 1,000 degrees Fahrenheit (1,000 degrees Celsius).\n\nThe temperature of the air is about 1,000 degrees Fahrenheit (1,000 degrees Celsius) and the temperature of the air is about 1,000 degrees Fahrenheit (1,",
+      "n_generated": 122,
+      "stop": "context_limit",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7142857142857143
+     },
+     "jumprelu": {
+      "text": " Celsius, and the temperature of the water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about",
+      "n_generated": 122,
+      "stop": "context_limit",
+      "identical_prefix": 1,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.8235294117647058
+     }
+    },
+    "teacher_forced": {
+     "relu": {
+      "n_positions": 122,
+      "kl": 0.19299718424464204,
+      "kl_first": 1.0168234237468505,
+      "top1_agreement": 0.8442622950819673,
+      "nll_increase": 0.27150428941729576,
+      "cosine": 0.9055047466243085,
+      "normalized_error": 0.18377042608817482,
+      "l0": 149.8031496062992
+     },
+     "topk": {
+      "n_positions": 122,
+      "kl": 0.07107351358787932,
+      "kl_first": 0.5619762567790738,
+      "top1_agreement": 0.9098360655737705,
+      "nll_increase": 0.10748218705858101,
+      "cosine": 0.9242113385871085,
+      "normalized_error": 0.1459032934998777,
+      "l0": 128.0
+     },
+     "jumprelu": {
+      "n_positions": 122,
+      "kl": 0.059619168147018814,
+      "kl_first": 0.4133273123653496,
+      "top1_agreement": 0.9098360655737705,
+      "nll_increase": 0.0933219910663463,
+      "cosine": 0.925253771295782,
+      "normalized_error": 0.1412821236484786,
+      "l0": 146.4488188976378
+     }
+    },
+    "timing": {
+     "prefill_ms": 85.7,
+     "decode_ms": 10214.8,
+     "ms_per_token": 21.1,
+     "metrics_ms": 111.1
+    }
+   }
+  },
+  {
+   "model": "gpt2",
+   "text": "Water freezes at zero degrees",
+   "max_new": 256,
+   "result": {
+    "model": "gpt2",
+    "n_prompt": 5,
+    "requested": 256,
+    "budget": 122,
+    "context_cut": true,
+    "limit": 127,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Celsius (minus -0.5 degrees Fahrenheit) for up to 24 hours.\n\nThe temperature of the water is determined by the amount of water vapor in the air. The vapor is the amount of water vapor that is released from the water vapor.\n\nThe temperature of the water is determined by the amount of water vapor in the air. The vapor is the amount of water vapor that is released from the water vapor.\n\nThe temperature of the water is determined by the amount of water vapor in the air. The vapor is the amount of water vapor that is released from the water vapor.\n",
+      "n_generated": 122,
+      "stop": "context_limit",
+      "identical_prefix": 122,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.5966386554621849
+     },
+     "relu": {
+      "text": ".\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees",
+      "n_generated": 122,
+      "stop": "context_limit",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.8487394957983193
+     },
+     "topk": {
+      "text": " of pressure.\n\nThe temperature of the water is about 1,000 degrees Fahrenheit (1,000 degrees Celsius) and the temperature of the air is about 1,000 degrees Fahrenheit (1,000 degrees Celsius).\n\nThe temperature of the air is about 1,000 degrees Fahrenheit (1,000 degrees Celsius) and the temperature of the air is about 1,000 degrees Fahrenheit (1,000 degrees Celsius).\n\nThe temperature of the air is about 1,000 degrees Fahrenheit (1,000 degrees Celsius) and the temperature of the air is about 1,000 degrees Fahrenheit (1,",
+      "n_generated": 122,
+      "stop": "context_limit",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7142857142857143
+     },
+     "jumprelu": {
+      "text": " Celsius, and the temperature of the water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about",
+      "n_generated": 122,
+      "stop": "context_limit",
+      "identical_prefix": 1,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.8235294117647058
+     }
+    },
+    "teacher_forced": {
+     "relu": {
+      "n_positions": 122,
+      "kl": 0.19299718424464204,
+      "kl_first": 1.0168234237468505,
+      "top1_agreement": 0.8442622950819673,
+      "nll_increase": 0.27150428941729576,
+      "cosine": 0.9055047466243085,
+      "normalized_error": 0.18377042608817482,
+      "l0": 149.8031496062992
+     },
+     "topk": {
+      "n_positions": 122,
+      "kl": 0.07107351358787932,
+      "kl_first": 0.5619762567790738,
+      "top1_agreement": 0.9098360655737705,
+      "nll_increase": 0.10748218705858101,
+      "cosine": 0.9242113385871085,
+      "normalized_error": 0.1459032934998777,
+      "l0": 128.0
+     },
+     "jumprelu": {
+      "n_positions": 122,
+      "kl": 0.059619168147018814,
+      "kl_first": 0.4133273123653496,
+      "top1_agreement": 0.9098360655737705,
+      "nll_increase": 0.0933219910663463,
+      "cosine": 0.925253771295782,
+      "normalized_error": 0.1412821236484786,
+      "l0": 146.4488188976378
+     }
+    },
+    "timing": {
+     "prefill_ms": 82.4,
+     "decode_ms": 10180.6,
+     "ms_per_token": 21.03,
+     "metrics_ms": 114.4
+    }
+   }
+  },
+  {
+   "model": "gpt2",
+   "text": "The first president of the United States was George",
+   "max_new": 64,
+   "result": {
+    "model": "gpt2",
+    "n_prompt": 9,
+    "requested": 64,
+    "budget": 64,
+    "context_cut": false,
+    "limit": 127,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Washington, who was born in 1776. He was the first president of the United States to be elected to the presidency of the United States.\n\nThe first president of the United States was George Washington, who was born in 1776. He was the first president of the United States to be elected to the presidency",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 64,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.4098360655737705
+     },
+     "relu": {
+      "text": " W. Bush, who was the first president of the United States to be elected president.\n\nThe first president of the United States was George W. Bush, who was the first president of the United States to be elected president.\n\nThe first president of the United States was George W. Bush, who was",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.5737704918032787
+     },
+     "topk": {
+      "text": " W. Bush. He was the first president of the United States to be elected to the presidency of the United States.\n\nThe first president of the United States was George W. Bush. He was the first president of the United States to be elected to the presidency of the United States.\n\nThe first president",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.4918032786885246
+     },
+     "jumprelu": {
+      "text": " W. Bush, who was the first African American president.\n\nThe first president of the United States was George W. Bush, who was the first African American president.\n\nThe first president of the United States was George W. Bush, who was the first African American president.\n\nThe first president of",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.6229508196721312
+     }
+    },
+    "teacher_forced": {
+     "relu": {
+      "n_positions": 64,
+      "kl": 0.20301669822445045,
+      "kl_first": 0.6025821810873269,
+      "top1_agreement": 0.875,
+      "nll_increase": 0.15548712722056734,
+      "cosine": 0.9242875697326014,
+      "normalized_error": 0.14538902648776908,
+      "l0": 129.6986301369863
+     },
+     "topk": {
+      "n_positions": 64,
+      "kl": 0.0704574156288153,
+      "kl_first": 0.4242548566338715,
+      "top1_agreement": 0.96875,
+      "nll_increase": 0.014356610798131442,
+      "cosine": 0.9393569089383181,
+      "normalized_error": 0.11581964444584052,
+      "l0": 128.0
+     },
+     "jumprelu": {
+      "n_positions": 64,
+      "kl": 0.08179313654983876,
+      "kl_first": 0.6281508562407551,
+      "top1_agreement": 0.9375,
+      "nll_increase": 0.054795805378034856,
+      "cosine": 0.9379945015222355,
+      "normalized_error": 0.11716214944342414,
+      "l0": 125.34246575342466
+     }
+    },
+    "timing": {
+     "prefill_ms": 83.6,
+     "decode_ms": 5274.8,
+     "ms_per_token": 20.93,
+     "metrics_ms": 109.2
+    }
+   }
+  },
+  {
+   "model": "gpt2",
+   "text": "The first president of the United States was George",
+   "max_new": 128,
+   "result": {
+    "model": "gpt2",
+    "n_prompt": 9,
+    "requested": 128,
+    "budget": 118,
+    "context_cut": true,
+    "limit": 127,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Washington, who was born in 1776. He was the first president of the United States to be elected to the presidency of the United States.\n\nThe first president of the United States was George Washington, who was born in 1776. He was the first president of the United States to be elected to the presidency of the United States.\n\nThe first president of the United States was George Washington, who was born in 1776. He was the first president of the United States to be elected to the presidency of the United States.\n\nThe first president of the United States",
+      "n_generated": 118,
+      "stop": "context_limit",
+      "identical_prefix": 118,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.6869565217391305
+     },
+     "relu": {
+      "text": " W. Bush, who was the first president of the United States to be elected president.\n\nThe first president of the United States was George W. Bush, who was the first president of the United States to be elected president.\n\nThe first president of the United States was George W. Bush, who was the first president of the United States to be elected president.\n\nThe first president of the United States was George W. Bush, who was the first president of the United States to be elected president.\n\nThe first president of the United States was George W.",
+      "n_generated": 118,
+      "stop": "context_limit",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7739130434782608
+     },
+     "topk": {
+      "text": " W. Bush. He was the first president of the United States to be elected to the presidency of the United States.\n\nThe first president of the United States was George W. Bush. He was the first president of the United States to be elected to the presidency of the United States.\n\nThe first president of the United States was George W. Bush. He was the first president of the United States to be elected to the presidency of the United States.\n\nThe first president of the United States was George W. Bush. He was the first president of the United States",
+      "n_generated": 118,
+      "stop": "context_limit",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7304347826086957
+     },
+     "jumprelu": {
+      "text": " W. Bush, who was the first African American president.\n\nThe first president of the United States was George W. Bush, who was the first African American president.\n\nThe first president of the United States was George W. Bush, who was the first African American president.\n\nThe first president of the United States was George W. Bush, who was the first African American president.\n\nThe first president of the United States was George W. Bush, who was the first African American president.\n\nThe first president of the United States was George W. Bush",
+      "n_generated": 118,
+      "stop": "context_limit",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.8
+     }
+    },
+    "teacher_forced": {
+     "relu": {
+      "n_positions": 118,
+      "kl": 0.1375933323793557,
+      "kl_first": 0.6025803042168668,
+      "top1_agreement": 0.9322033898305084,
+      "nll_increase": 0.11872934747872808,
+      "cosine": 0.9099205762519945,
+      "normalized_error": 0.17190782994261686,
+      "l0": 138.35433070866142
+     },
+     "topk": {
+      "n_positions": 118,
+      "kl": 0.05187606734226513,
+      "kl_first": 0.4242524410329894,
+      "top1_agreement": 0.9830508474576272,
+      "nll_increase": 0.027883141793192748,
+      "cosine": 0.9277088074545357,
+      "normalized_error": 0.13756776275579954,
+      "l0": 128.0
+     },
+     "jumprelu": {
+      "n_positions": 118,
+      "kl": 0.06083042488825443,
+      "kl_first": 0.6281504013919798,
+      "top1_agreement": 0.9661016949152542,
+      "nll_increase": 0.0570655407062046,
+      "cosine": 0.9270272855034499,
+      "normalized_error": 0.13747637102312973,
+      "l0": 133.37007874015748
+     }
+    },
+    "timing": {
+     "prefill_ms": 83.1,
+     "decode_ms": 9780.6,
+     "ms_per_token": 20.9,
+     "metrics_ms": 113.5
+    }
+   }
+  },
+  {
+   "model": "gpt2",
+   "text": "The first president of the United States was George",
+   "max_new": 256,
+   "result": {
+    "model": "gpt2",
+    "n_prompt": 9,
+    "requested": 256,
+    "budget": 118,
+    "context_cut": true,
+    "limit": 127,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Washington, who was born in 1776. He was the first president of the United States to be elected to the presidency of the United States.\n\nThe first president of the United States was George Washington, who was born in 1776. He was the first president of the United States to be elected to the presidency of the United States.\n\nThe first president of the United States was George Washington, who was born in 1776. He was the first president of the United States to be elected to the presidency of the United States.\n\nThe first president of the United States",
+      "n_generated": 118,
+      "stop": "context_limit",
+      "identical_prefix": 118,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.6869565217391305
+     },
+     "relu": {
+      "text": " W. Bush, who was the first president of the United States to be elected president.\n\nThe first president of the United States was George W. Bush, who was the first president of the United States to be elected president.\n\nThe first president of the United States was George W. Bush, who was the first president of the United States to be elected president.\n\nThe first president of the United States was George W. Bush, who was the first president of the United States to be elected president.\n\nThe first president of the United States was George W.",
+      "n_generated": 118,
+      "stop": "context_limit",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7739130434782608
+     },
+     "topk": {
+      "text": " W. Bush. He was the first president of the United States to be elected to the presidency of the United States.\n\nThe first president of the United States was George W. Bush. He was the first president of the United States to be elected to the presidency of the United States.\n\nThe first president of the United States was George W. Bush. He was the first president of the United States to be elected to the presidency of the United States.\n\nThe first president of the United States was George W. Bush. He was the first president of the United States",
+      "n_generated": 118,
+      "stop": "context_limit",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7304347826086957
+     },
+     "jumprelu": {
+      "text": " W. Bush, who was the first African American president.\n\nThe first president of the United States was George W. Bush, who was the first African American president.\n\nThe first president of the United States was George W. Bush, who was the first African American president.\n\nThe first president of the United States was George W. Bush, who was the first African American president.\n\nThe first president of the United States was George W. Bush, who was the first African American president.\n\nThe first president of the United States was George W. Bush",
+      "n_generated": 118,
+      "stop": "context_limit",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.8
+     }
+    },
+    "teacher_forced": {
+     "relu": {
+      "n_positions": 118,
+      "kl": 0.1375933323793557,
+      "kl_first": 0.6025803042168668,
+      "top1_agreement": 0.9322033898305084,
+      "nll_increase": 0.11872934747872808,
+      "cosine": 0.9099205762519945,
+      "normalized_error": 0.17190782994261686,
+      "l0": 138.35433070866142
+     },
+     "topk": {
+      "n_positions": 118,
+      "kl": 0.05187606734226513,
+      "kl_first": 0.4242524410329894,
+      "top1_agreement": 0.9830508474576272,
+      "nll_increase": 0.027883141793192748,
+      "cosine": 0.9277088074545357,
+      "normalized_error": 0.13756776275579954,
+      "l0": 128.0
+     },
+     "jumprelu": {
+      "n_positions": 118,
+      "kl": 0.06083042488825443,
+      "kl_first": 0.6281504013919798,
+      "top1_agreement": 0.9661016949152542,
+      "nll_increase": 0.0570655407062046,
+      "cosine": 0.9270272855034499,
+      "normalized_error": 0.13747637102312973,
+      "l0": 133.37007874015748
+     }
+    },
+    "timing": {
+     "prefill_ms": 84.2,
+     "decode_ms": 9834.0,
+     "ms_per_token": 21.01,
+     "metrics_ms": 114.1
+    }
+   }
+  },
+  {
+   "model": "gpt2",
+   "text": "Romeo and Juliet was written by William",
+   "max_new": 64,
+   "result": {
+    "model": "gpt2",
+    "n_prompt": 9,
+    "requested": 64,
+    "budget": 64,
+    "context_cut": false,
+    "limit": 127,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Shakespeare.\n\nThe story of Romeo and Juliet is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It is a tale of love,",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 64,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.639344262295082
+     },
+     "relu": {
+      "text": " J. L. Smith.\n\nThe book is a collection of essays by the author, and is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.5737704918032787
+     },
+     "topk": {
+      "text": " H. Macy.\n\nThe story of Romeo and Juliet is a tale of love and love, and it is a story of love and love.\n\nThe story of Romeo and Juliet is a tale of love and love, and it is a story of love and love.\n\nThe story of Romeo and Juliet",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.5409836065573771
+     },
+     "jumprelu": {
+      "text": " H. Williams, who was the author of The Great American Novel.\n\nThe book was published in the United States in 1962.\n\nThe book was published in the United States in 1962.\n\nThe book was published in the United States in 1962.\n\nThe book was published in the United States in",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.5737704918032787
+     }
+    },
+    "teacher_forced": {
+     "relu": {
+      "n_positions": 64,
+      "kl": 0.16599251518468988,
+      "kl_first": 0.591262374091032,
+      "top1_agreement": 0.84375,
+      "nll_increase": 0.2906617064149941,
+      "cosine": 0.9276742632341459,
+      "normalized_error": 0.14391462423813473,
+      "l0": 145.2054794520548
+     },
+     "topk": {
+      "n_positions": 64,
+      "kl": 0.06431423071081127,
+      "kl_first": 0.37683472349878455,
+      "top1_agreement": 0.921875,
+      "nll_increase": 0.16639235888078474,
+      "cosine": 0.9398339654480113,
+      "normalized_error": 0.11778621878439464,
+      "l0": 128.0
+     },
+     "jumprelu": {
+      "n_positions": 64,
+      "kl": 0.06808170036882726,
+      "kl_first": 0.6442987743922539,
+      "top1_agreement": 0.875,
+      "nll_increase": 0.16529727237730185,
+      "cosine": 0.9399440947121774,
+      "normalized_error": 0.11564992210268478,
+      "l0": 142.06849315068493
+     }
+    },
+    "timing": {
+     "prefill_ms": 82.4,
+     "decode_ms": 5264.8,
+     "ms_per_token": 20.89,
+     "metrics_ms": 110.1
+    }
+   }
+  },
+  {
+   "model": "gpt2",
+   "text": "Romeo and Juliet was written by William",
+   "max_new": 128,
+   "result": {
+    "model": "gpt2",
+    "n_prompt": 9,
+    "requested": 128,
+    "budget": 118,
+    "context_cut": true,
+    "limit": 127,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Shakespeare.\n\nThe story of Romeo and Juliet is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It",
+      "n_generated": 118,
+      "stop": "context_limit",
+      "identical_prefix": 118,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.808695652173913
+     },
+     "relu": {
+      "text": " J. L. Smith.\n\nThe book is a collection of essays by the author, and is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe",
+      "n_generated": 118,
+      "stop": "context_limit",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7739130434782608
+     },
+     "topk": {
+      "text": " H. Macy.\n\nThe story of Romeo and Juliet is a tale of love and love, and it is a story of love and love.\n\nThe story of Romeo and Juliet is a tale of love and love, and it is a story of love and love.\n\nThe story of Romeo and Juliet is a tale of love and love, and it is a story of love and love.\n\nThe story of Romeo and Juliet is a tale of love and love, and it is a story of love and love.\n\nThe story of Romeo and Juliet is a",
+      "n_generated": 118,
+      "stop": "context_limit",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7565217391304347
+     },
+     "jumprelu": {
+      "text": " H. Williams, who was the author of The Great American Novel.\n\nThe book was published in the United States in 1962.\n\nThe book was published in the United States in 1962.\n\nThe book was published in the United States in 1962.\n\nThe book was published in the United States in 1962.\n\nThe book was published in the United States in 1962.\n\nThe book was published in the United States in 1962.\n\nThe book was published in the United States in 1962.\n\nThe book was published in the United States in 1962.",
+      "n_generated": 118,
+      "stop": "context_limit",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7739130434782608
+     }
+    },
+    "teacher_forced": {
+     "relu": {
+      "n_positions": 118,
+      "kl": 0.2699719298058829,
+      "kl_first": 0.591262297355615,
+      "top1_agreement": 0.864406779661017,
+      "nll_increase": 0.36860057199928786,
+      "cosine": 0.906826022951438,
+      "normalized_error": 0.1810932219476058,
+      "l0": 147.17322834645668
+     },
+     "topk": {
+      "n_positions": 118,
+      "kl": 0.06595975013043583,
+      "kl_first": 0.3768323933854032,
+      "top1_agreement": 0.9576271186440678,
+      "nll_increase": 0.13594047487770125,
+      "cosine": 0.9247265024580796,
+      "normalized_error": 0.14497316726612033,
+      "l0": 128.0
+     },
+     "jumprelu": {
+      "n_positions": 118,
+      "kl": 0.045009501261547964,
+      "kl_first": 0.6442973774694027,
+      "top1_agreement": 0.9322033898305084,
+      "nll_increase": 0.10421921521271342,
+      "cosine": 0.9247555740995378,
+      "normalized_error": 0.14321655531306568,
+      "l0": 149.29133858267716
+     }
+    },
+    "timing": {
+     "prefill_ms": 83.0,
+     "decode_ms": 9842.4,
+     "ms_per_token": 21.03,
+     "metrics_ms": 114.8
+    }
+   }
+  },
+  {
+   "model": "gpt2",
+   "text": "Romeo and Juliet was written by William",
+   "max_new": 256,
+   "result": {
+    "model": "gpt2",
+    "n_prompt": 9,
+    "requested": 256,
+    "budget": 118,
+    "context_cut": true,
+    "limit": 127,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Shakespeare.\n\nThe story of Romeo and Juliet is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It is a tale of love, betrayal, and betrayal. It",
+      "n_generated": 118,
+      "stop": "context_limit",
+      "identical_prefix": 118,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.808695652173913
+     },
+     "relu": {
+      "text": " J. L. Smith.\n\nThe book is a collection of essays by the author, and is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe book is available in paperback.\n\nThe",
+      "n_generated": 118,
+      "stop": "context_limit",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7739130434782608
+     },
+     "topk": {
+      "text": " H. Macy.\n\nThe story of Romeo and Juliet is a tale of love and love, and it is a story of love and love.\n\nThe story of Romeo and Juliet is a tale of love and love, and it is a story of love and love.\n\nThe story of Romeo and Juliet is a tale of love and love, and it is a story of love and love.\n\nThe story of Romeo and Juliet is a tale of love and love, and it is a story of love and love.\n\nThe story of Romeo and Juliet is a",
+      "n_generated": 118,
+      "stop": "context_limit",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7565217391304347
+     },
+     "jumprelu": {
+      "text": " H. Williams, who was the author of The Great American Novel.\n\nThe book was published in the United States in 1962.\n\nThe book was published in the United States in 1962.\n\nThe book was published in the United States in 1962.\n\nThe book was published in the United States in 1962.\n\nThe book was published in the United States in 1962.\n\nThe book was published in the United States in 1962.\n\nThe book was published in the United States in 1962.\n\nThe book was published in the United States in 1962.",
+      "n_generated": 118,
+      "stop": "context_limit",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7739130434782608
+     }
+    },
+    "teacher_forced": {
+     "relu": {
+      "n_positions": 118,
+      "kl": 0.2699719298058829,
+      "kl_first": 0.591262297355615,
+      "top1_agreement": 0.864406779661017,
+      "nll_increase": 0.36860057199928786,
+      "cosine": 0.906826022951438,
+      "normalized_error": 0.1810932219476058,
+      "l0": 147.17322834645668
+     },
+     "topk": {
+      "n_positions": 118,
+      "kl": 0.06595975013043583,
+      "kl_first": 0.3768323933854032,
+      "top1_agreement": 0.9576271186440678,
+      "nll_increase": 0.13594047487770125,
+      "cosine": 0.9247265024580796,
+      "normalized_error": 0.14497316726612033,
+      "l0": 128.0
+     },
+     "jumprelu": {
+      "n_positions": 118,
+      "kl": 0.045009501261547964,
+      "kl_first": 0.6442973774694027,
+      "top1_agreement": 0.9322033898305084,
+      "nll_increase": 0.10421921521271342,
+      "cosine": 0.9247555740995378,
+      "normalized_error": 0.14321655531306568,
+      "l0": 149.29133858267716
+     }
+    },
+    "timing": {
+     "prefill_ms": 83.9,
+     "decode_ms": 10063.1,
+     "ms_per_token": 21.5,
+     "metrics_ms": 115.4
+    }
+   }
+  },
+  {
+   "model": "gpt2",
+   "text": "The capital of France is Paris, and the capital of Germany is",
+   "max_new": 64,
+   "result": {
+    "model": "gpt2",
+    "n_prompt": 13,
+    "requested": 64,
+    "budget": 64,
+    "context_cut": false,
+    "limit": 127,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Berlin. The capital of the United States is Washington, D.C. The capital of the United Kingdom is London. The capital of the United States is New York. The capital of the United States is Philadelphia. The capital of the United States is Chicago. The capital of the United States is Washington, D.C",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 64,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.45901639344262296
+     },
+     "relu": {
+      "text": " Berlin.\n\nThe capital of Germany is Berlin, and the capital of Germany is Berlin.\n\nThe capital of Germany is Berlin, and the capital of Germany is Berlin.\n\nThe capital of Germany is Berlin, and the capital of Germany is Berlin.\n\nThe capital of Germany is Berlin, and the",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 2,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7540983606557377
+     },
+     "topk": {
+      "text": " Berlin.\n\nThe French capital is the capital of the world, and the German capital is Berlin.\n\nThe French capital is the capital of the world, and the German capital is Berlin.\n\nThe French capital is the capital of the world, and the German capital is Berlin.\n\nThe French capital",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 2,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.6885245901639344
+     },
+     "jumprelu": {
+      "text": " Berlin.\n\nThe capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\n",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 2,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7049180327868853
+     }
+    },
+    "teacher_forced": {
+     "relu": {
+      "n_positions": 64,
+      "kl": 0.24437245576780273,
+      "kl_first": 0.1472280115699519,
+      "top1_agreement": 0.84375,
+      "nll_increase": 0.34050186134345495,
+      "cosine": 0.9188257512287632,
+      "normalized_error": 0.15773142639424023,
+      "l0": 140.0909090909091
+     },
+     "topk": {
+      "n_positions": 64,
+      "kl": 0.1319992491880005,
+      "kl_first": 0.18524310054641033,
+      "top1_agreement": 0.859375,
+      "nll_increase": 0.2901002286239418,
+      "cosine": 0.9327882724849698,
+      "normalized_error": 0.12860537652070403,
+      "l0": 128.0
+     },
+     "jumprelu": {
+      "n_positions": 64,
+      "kl": 0.09016101331053303,
+      "kl_first": 0.24393156335468782,
+      "top1_agreement": 0.875,
+      "nll_increase": 0.16854872857265946,
+      "cosine": 0.9316836448465223,
+      "normalized_error": 0.12873988083878554,
+      "l0": 130.25974025974025
+     }
+    },
+    "timing": {
+     "prefill_ms": 86.5,
+     "decode_ms": 5434.7,
+     "ms_per_token": 21.57,
+     "metrics_ms": 112.2
+    }
+   }
+  },
+  {
+   "model": "gpt2",
+   "text": "The capital of France is Paris, and the capital of Germany is",
+   "max_new": 128,
+   "result": {
+    "model": "gpt2",
+    "n_prompt": 13,
+    "requested": 128,
+    "budget": 114,
+    "context_cut": true,
+    "limit": 127,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Berlin. The capital of the United States is Washington, D.C. The capital of the United Kingdom is London. The capital of the United States is New York. The capital of the United States is Philadelphia. The capital of the United States is Chicago. The capital of the United States is Washington, D.C. The capital of the United States is New York.\n\nThe capital of the United States is Washington, D.C. The capital of the United States is London. The capital of the United States is Chicago. The capital of the United States",
+      "n_generated": 114,
+      "stop": "context_limit",
+      "identical_prefix": 114,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.6306306306306306
+     },
+     "relu": {
+      "text": " Berlin.\n\nThe capital of Germany is Berlin, and the capital of Germany is Berlin.\n\nThe capital of Germany is Berlin, and the capital of Germany is Berlin.\n\nThe capital of Germany is Berlin, and the capital of Germany is Berlin.\n\nThe capital of Germany is Berlin, and the capital of Germany is Berlin.\n\nThe capital of Germany is Berlin, and the capital of Germany is Berlin.\n\nThe capital of Germany is Berlin, and the capital of Germany is Berlin.\n\nThe capital of Germany is Berlin, and",
+      "n_generated": 114,
+      "stop": "context_limit",
+      "identical_prefix": 2,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.8648648648648649
+     },
+     "topk": {
+      "text": " Berlin.\n\nThe French capital is the capital of the world, and the German capital is Berlin.\n\nThe French capital is the capital of the world, and the German capital is Berlin.\n\nThe French capital is the capital of the world, and the German capital is Berlin.\n\nThe French capital is the capital of the world, and the German capital is Berlin.\n\nThe French capital is the capital of the world, and the German capital is Berlin.\n\nThe French capital is the capital of the world, and the German capital is",
+      "n_generated": 114,
+      "stop": "context_limit",
+      "identical_prefix": 2,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.8288288288288288
+     },
+     "jumprelu": {
+      "text": " Berlin.\n\nThe capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n",
+      "n_generated": 114,
+      "stop": "context_limit",
+      "identical_prefix": 2,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.8378378378378378
+     }
+    },
+    "teacher_forced": {
+     "relu": {
+      "n_positions": 114,
+      "kl": 0.21525150530733184,
+      "kl_first": 0.14722729198882198,
+      "top1_agreement": 0.8771929824561403,
+      "nll_increase": 0.2838710292039251,
+      "cosine": 0.9057802418222621,
+      "normalized_error": 0.18305982184945707,
+      "l0": 146.39370078740157
+     },
+     "topk": {
+      "n_positions": 114,
+      "kl": 0.1092656851676593,
+      "kl_first": 0.18524431782334266,
+      "top1_agreement": 0.8771929824561403,
+      "nll_increase": 0.22145109990123543,
+      "cosine": 0.9219501587990232,
+      "normalized_error": 0.1492312344748031,
+      "l0": 128.0
+     },
+     "jumprelu": {
+      "n_positions": 114,
+      "kl": 0.09464013804949126,
+      "kl_first": 0.24393081079055018,
+      "top1_agreement": 0.894736842105263,
+      "nll_increase": 0.13653901592305484,
+      "cosine": 0.9226550145723356,
+      "normalized_error": 0.14608655842356252,
+      "l0": 136.88976377952756
+     }
+    },
+    "timing": {
+     "prefill_ms": 89.3,
+     "decode_ms": 9789.0,
+     "ms_per_token": 21.66,
+     "metrics_ms": 114.8
+    }
+   }
+  },
+  {
+   "model": "gpt2",
+   "text": "The capital of France is Paris, and the capital of Germany is",
+   "max_new": 256,
+   "result": {
+    "model": "gpt2",
+    "n_prompt": 13,
+    "requested": 256,
+    "budget": 114,
+    "context_cut": true,
+    "limit": 127,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Berlin. The capital of the United States is Washington, D.C. The capital of the United Kingdom is London. The capital of the United States is New York. The capital of the United States is Philadelphia. The capital of the United States is Chicago. The capital of the United States is Washington, D.C. The capital of the United States is New York.\n\nThe capital of the United States is Washington, D.C. The capital of the United States is London. The capital of the United States is Chicago. The capital of the United States",
+      "n_generated": 114,
+      "stop": "context_limit",
+      "identical_prefix": 114,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.6306306306306306
+     },
+     "relu": {
+      "text": " Berlin.\n\nThe capital of Germany is Berlin, and the capital of Germany is Berlin.\n\nThe capital of Germany is Berlin, and the capital of Germany is Berlin.\n\nThe capital of Germany is Berlin, and the capital of Germany is Berlin.\n\nThe capital of Germany is Berlin, and the capital of Germany is Berlin.\n\nThe capital of Germany is Berlin, and the capital of Germany is Berlin.\n\nThe capital of Germany is Berlin, and the capital of Germany is Berlin.\n\nThe capital of Germany is Berlin, and",
+      "n_generated": 114,
+      "stop": "context_limit",
+      "identical_prefix": 2,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.8648648648648649
+     },
+     "topk": {
+      "text": " Berlin.\n\nThe French capital is the capital of the world, and the German capital is Berlin.\n\nThe French capital is the capital of the world, and the German capital is Berlin.\n\nThe French capital is the capital of the world, and the German capital is Berlin.\n\nThe French capital is the capital of the world, and the German capital is Berlin.\n\nThe French capital is the capital of the world, and the German capital is Berlin.\n\nThe French capital is the capital of the world, and the German capital is",
+      "n_generated": 114,
+      "stop": "context_limit",
+      "identical_prefix": 2,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.8288288288288288
+     },
+     "jumprelu": {
+      "text": " Berlin.\n\nThe capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n",
+      "n_generated": 114,
+      "stop": "context_limit",
+      "identical_prefix": 2,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.8378378378378378
+     }
+    },
+    "teacher_forced": {
+     "relu": {
+      "n_positions": 114,
+      "kl": 0.21525150530733184,
+      "kl_first": 0.14722729198882198,
+      "top1_agreement": 0.8771929824561403,
+      "nll_increase": 0.2838710292039251,
+      "cosine": 0.9057802418222621,
+      "normalized_error": 0.18305982184945707,
+      "l0": 146.39370078740157
+     },
+     "topk": {
+      "n_positions": 114,
+      "kl": 0.1092656851676593,
+      "kl_first": 0.18524431782334266,
+      "top1_agreement": 0.8771929824561403,
+      "nll_increase": 0.22145109990123543,
+      "cosine": 0.9219501587990232,
+      "normalized_error": 0.1492312344748031,
+      "l0": 128.0
+     },
+     "jumprelu": {
+      "n_positions": 114,
+      "kl": 0.09464013804949126,
+      "kl_first": 0.24393081079055018,
+      "top1_agreement": 0.894736842105263,
+      "nll_increase": 0.13653901592305484,
+      "cosine": 0.9226550145723356,
+      "normalized_error": 0.14608655842356252,
+      "l0": 136.88976377952756
+     }
+    },
+    "timing": {
+     "prefill_ms": 86.9,
+     "decode_ms": 9675.3,
+     "ms_per_token": 21.41,
+     "metrics_ms": 111.2
+    }
+   }
+  },
+  {
+   "model": "gemma",
+   "text": "The cat sat on the",
+   "max_new": 64,
+   "result": {
+    "model": "gemma",
+    "n_prompt": 5,
+    "requested": 64,
+    "budget": 64,
+    "context_cut": false,
+    "limit": 1023,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " windowsill, looking out at the world. It was a beautiful day, and the cat was enjoying the view. Suddenly, the cat heard a noise outside. It looked out the window and saw a man standing on the other side of the street. The man was holding a gun. The cat was scared, but it",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 64,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.0
+     },
+     "jumprelu": {
+      "text": " floor, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.7704918032786885
+     }
+    },
+    "teacher_forced": {
+     "jumprelu": {
+      "n_positions": 64,
+      "kl": 0.08951393156053566,
+      "kl_first": 0.16649897595193713,
+      "top1_agreement": 0.828125,
+      "nll_increase": 0.15517485138116172,
+      "cosine": 0.9415160477496652,
+      "normalized_error": 0.0861739319268249,
+      "l0": 72.69565217391305
+     }
+    },
+    "timing": {
+     "prefill_ms": 107.7,
+     "decode_ms": 4586.4,
+     "ms_per_token": 36.4,
+     "metrics_ms": 180.3
+    }
+   }
+  },
+  {
+   "model": "gemma",
+   "text": "The cat sat on the",
+   "max_new": 128,
+   "result": {
+    "model": "gemma",
+    "n_prompt": 5,
+    "requested": 128,
+    "budget": 128,
+    "context_cut": false,
+    "limit": 1023,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " windowsill, looking out at the world. It was a beautiful day, and the cat was enjoying the view. Suddenly, the cat heard a noise outside. It looked out the window and saw a man standing on the other side of the street. The man was holding a gun. The cat was scared, but it knew it had to do something. It jumped off the windowsill and ran to the man. The man was surprised to see the cat, but he didn't shoot. He just stared at the cat. The cat looked back at the man and said, \"I'm sorry, but I have to do this",
+      "n_generated": 128,
+      "stop": "length",
+      "identical_prefix": 128,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.008
+     },
+     "jumprelu": {
+      "text": " floor, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy,",
+      "n_generated": 128,
+      "stop": "length",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.888
+     }
+    },
+    "teacher_forced": {
+     "jumprelu": {
+      "n_positions": 128,
+      "kl": 0.09240228581221172,
+      "kl_first": 0.16649833219223079,
+      "top1_agreement": 0.8515625,
+      "nll_increase": 0.16844146114272007,
+      "cosine": 0.9408423377582483,
+      "normalized_error": 0.09620015916975103,
+      "l0": 71.27067669172932
+     }
+    },
+    "timing": {
+     "prefill_ms": 76.9,
+     "decode_ms": 9282.8,
+     "ms_per_token": 36.55,
+     "metrics_ms": 222.9
+    }
+   }
+  },
+  {
+   "model": "gemma",
+   "text": "The cat sat on the",
+   "max_new": 256,
+   "result": {
+    "model": "gemma",
+    "n_prompt": 5,
+    "requested": 256,
+    "budget": 256,
+    "context_cut": false,
+    "limit": 1023,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " windowsill, looking out at the world. It was a beautiful day, and the cat was enjoying the view. Suddenly, the cat heard a noise outside. It looked out the window and saw a man standing on the other side of the street. The man was holding a gun. The cat was scared, but it knew it had to do something. It jumped off the windowsill and ran to the man. The man was surprised to see the cat, but he didn't shoot. He just stared at the cat. The cat looked back at the man and said, \"I'm sorry, but I have to do this.\" The man nodded and said, \"I understand.\" The cat then jumped back onto the windowsill and looked out at the world again.",
+      "n_generated": 157,
+      "stop": "eos",
+      "identical_prefix": 157,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.032467532467532464
+     },
+     "jumprelu": {
+      "text": " floor, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the",
+      "n_generated": 256,
+      "stop": "length",
+      "identical_prefix": 0,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.9446640316205533
+     }
+    },
+    "teacher_forced": {
+     "jumprelu": {
+      "n_positions": 157,
+      "kl": 0.09037768140790246,
+      "kl_first": 0.16649873509519814,
+      "top1_agreement": 0.8726114649681529,
+      "nll_increase": 0.14723975195736286,
+      "cosine": 0.9397021465912547,
+      "normalized_error": 0.10031369622345591,
+      "l0": 72.44444444444444
+     }
+    },
+    "timing": {
+     "prefill_ms": 77.7,
+     "decode_ms": 15180.8,
+     "ms_per_token": 36.94,
+     "metrics_ms": 232.3
+    }
+   }
+  },
+  {
+   "model": "gemma",
+   "text": "Water freezes at zero degrees",
+   "max_new": 64,
+   "result": {
+    "model": "gemma",
+    "n_prompt": 5,
+    "requested": 64,
+    "budget": 64,
+    "context_cut": false,
+    "limit": 1023,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Celsius. What is the temperature on the Fahrenheit scale?\n\nA 100-W lightbulb is placed in a cylinder equipped with a moveable piston. The lightbulb is turned on for 0.01 hour, and the assembly expands from an initial volume of 0.85 L to a final",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 64,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.0
+     },
+     "jumprelu": {
+      "text": " Celsius. What is the freezing point of water in degrees Fahrenheit?\n\nA 1000-kg block of copper is heated from $0.3 \\mathrm{~K}$ to $3.5 \\mathrm{~K}$ in a constant-pressure process. The heat transfer is given by $Q=c",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 5,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.03278688524590164
+     }
+    },
+    "teacher_forced": {
+     "jumprelu": {
+      "n_positions": 64,
+      "kl": 1.3168737494284526,
+      "kl_first": 0.060870331716098056,
+      "top1_agreement": 0.625,
+      "nll_increase": 1.3479214285661243,
+      "cosine": 0.8226441528352659,
+      "normalized_error": 0.24896903503989898,
+      "l0": 104.01449275362319
+     }
+    },
+    "timing": {
+     "prefill_ms": 79.1,
+     "decode_ms": 4631.9,
+     "ms_per_token": 36.76,
+     "metrics_ms": 179.9
+    }
+   }
+  },
+  {
+   "model": "gemma",
+   "text": "Water freezes at zero degrees",
+   "max_new": 128,
+   "result": {
+    "model": "gemma",
+    "n_prompt": 5,
+    "requested": 128,
+    "budget": 128,
+    "context_cut": false,
+    "limit": 1023,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Celsius. What is the temperature on the Fahrenheit scale?\n\nA 100-W lightbulb is placed in a cylinder equipped with a moveable piston. The lightbulb is turned on for 0.01 hour, and the assembly expands from an initial volume of 0.85 L to a final volume of 5.88 L against an external pressure of 1.0 atm. Use the wattage of the lightbulb and the time it is on to calculate $\\Delta E$ in joules (assume that the cylinder and lightbulb assembly is the system and assume two significant figures). Calculate w and q.",
+      "n_generated": 128,
+      "stop": "length",
+      "identical_prefix": 128,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.0
+     },
+     "jumprelu": {
+      "text": " Celsius. What is the freezing point of water in degrees Fahrenheit?\n\nA 1000-kg block of copper is heated from $0.3 \\mathrm{~K}$ to $3.5 \\mathrm{~K}$ in a constant-pressure process. The heat transfer is given by $Q=c_{p} m \\Delta T$. Calculate the heat transfer (in joules) for this process.\n\nA 1000-kg block of copper is heated from $0.3 \\mathrm{~K}$ to $3.5 \\mathrm{~K}$ in a constant-pressure process. The heat",
+      "n_generated": 128,
+      "stop": "length",
+      "identical_prefix": 5,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.336
+     }
+    },
+    "teacher_forced": {
+     "jumprelu": {
+      "n_positions": 128,
+      "kl": 1.4268751587323516,
+      "kl_first": 0.06087041610138031,
+      "top1_agreement": 0.625,
+      "nll_increase": 1.4997370979217308,
+      "cosine": 0.8259590980199482,
+      "normalized_error": 0.27558435055394487,
+      "l0": 105.32330827067669
+     }
+    },
+    "timing": {
+     "prefill_ms": 77.6,
+     "decode_ms": 9244.0,
+     "ms_per_token": 36.39,
+     "metrics_ms": 220.5
+    }
+   }
+  },
+  {
+   "model": "gemma",
+   "text": "Water freezes at zero degrees",
+   "max_new": 256,
+   "result": {
+    "model": "gemma",
+    "n_prompt": 5,
+    "requested": 256,
+    "budget": 256,
+    "context_cut": false,
+    "limit": 1023,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Celsius. What is the temperature on the Fahrenheit scale?\n\nA 100-W lightbulb is placed in a cylinder equipped with a moveable piston. The lightbulb is turned on for 0.01 hour, and the assembly expands from an initial volume of 0.85 L to a final volume of 5.88 L against an external pressure of 1.0 atm. Use the wattage of the lightbulb and the time it is on to calculate $\\Delta E$ in joules (assume that the cylinder and lightbulb assembly is the system and assume two significant figures). Calculate w and q.\n\nA 100-W lightbulb generates $95 \\mathrm{~W}$ of heat, which is dissipated through a glass bulb that has a radius of $3.0 \\mathrm{~cm}$ and is $0.70 \\mathrm{~mm}$ thick. What is the difference in temperature between the inner and outer surfaces of the glass?\n\nA 100-W lightbulb generates $95 \\mathrm{~W}$ of heat, which is dissipated through a glass bulb that has a radius of $3.0 \\mathrm{~cm}$ and is $0.70 \\mathrm{~mm}$",
+      "n_generated": 256,
+      "stop": "length",
+      "identical_prefix": 256,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.2450592885375494
+     },
+     "jumprelu": {
+      "text": " Celsius. What is the freezing point of water in degrees Fahrenheit?\n\nA 1000-kg block of copper is heated from $0.3 \\mathrm{~K}$ to $3.5 \\mathrm{~K}$ in a constant-pressure process. The heat transfer is given by $Q=c_{p} m \\Delta T$. Calculate the heat transfer (in joules) for this process.\n\nA 1000-kg block of copper is heated from $0.3 \\mathrm{~K}$ to $3.5 \\mathrm{~K}$ in a constant-pressure process. The heat transfer is given by $Q=c_{p} m \\Delta T$. Calculate the heat transfer (in joules) for this process.\n\nA 1000-kg block of copper is heated from $0.3 \\mathrm{~K}$ to $3.5 \\mathrm{~K}$ in a constant-pressure process. The heat transfer is given by $Q=c_{p} m \\Delta T$. Calculate the heat transfer (in joules) for this process.\n\nA 1000-kg block of copper is heated from $0.3 \\mathrm{~K}$ to $3",
+      "n_generated": 256,
+      "stop": "length",
+      "identical_prefix": 5,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.6719367588932806
+     }
+    },
+    "teacher_forced": {
+     "jumprelu": {
+      "n_positions": 256,
+      "kl": 1.0082517364282855,
+      "kl_first": 0.06087104843704762,
+      "top1_agreement": 0.703125,
+      "nll_increase": 1.0747873256485945,
+      "cosine": 0.8305251876384911,
+      "normalized_error": 0.28826066888364416,
+      "l0": 96.82758620689656
+     }
+    },
+    "timing": {
+     "prefill_ms": 77.9,
+     "decode_ms": 18793.1,
+     "ms_per_token": 36.85,
+     "metrics_ms": 368.0
+    }
+   }
+  },
+  {
+   "model": "gemma",
+   "text": "The first president of the United States was George",
+   "max_new": 64,
+   "result": {
+    "model": "gemma",
+    "n_prompt": 9,
+    "requested": 64,
+    "budget": 64,
+    "context_cut": false,
+    "limit": 1023,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Washington. He was born in 1732 in Virginia. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States.",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 64,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.6229508196721312
+     },
+     "jumprelu": {
+      "text": " Washington. He was born in 1732 in Virginia. He was a lawyer and a soldier. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 16,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.5245901639344263
+     }
+    },
+    "teacher_forced": {
+     "jumprelu": {
+      "n_positions": 64,
+      "kl": 0.026267061523801545,
+      "kl_first": 0.0009787814454345132,
+      "top1_agreement": 0.96875,
+      "nll_increase": -0.0002571024961071089,
+      "cosine": 0.9192812467347512,
+      "normalized_error": 0.11185038918039802,
+      "l0": 68.05479452054794
+     }
+    },
+    "timing": {
+     "prefill_ms": 80.0,
+     "decode_ms": 4604.7,
+     "ms_per_token": 36.55,
+     "metrics_ms": 177.7
+    }
+   }
+  },
+  {
+   "model": "gemma",
+   "text": "The first president of the United States was George",
+   "max_new": 128,
+   "result": {
+    "model": "gemma",
+    "n_prompt": 9,
+    "requested": 128,
+    "budget": 128,
+    "context_cut": false,
+    "limit": 1023,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Washington. He was born in 1732 in Virginia. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first",
+      "n_generated": 128,
+      "stop": "length",
+      "identical_prefix": 128,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.816
+     },
+     "jumprelu": {
+      "text": " Washington. He was born in 1732 in Virginia. He was a lawyer and a soldier. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental",
+      "n_generated": 128,
+      "stop": "length",
+      "identical_prefix": 16,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.768
+     }
+    },
+    "teacher_forced": {
+     "jumprelu": {
+      "n_positions": 128,
+      "kl": 0.014295993912203438,
+      "kl_first": 0.000978670818715664,
+      "top1_agreement": 0.984375,
+      "nll_increase": -0.000512305521624512,
+      "cosine": 0.9159859897502102,
+      "normalized_error": 0.13033786773305162,
+      "l0": 64.86131386861314
+     }
+    },
+    "timing": {
+     "prefill_ms": 78.3,
+     "decode_ms": 9278.3,
+     "ms_per_token": 36.53,
+     "metrics_ms": 221.7
+    }
+   }
+  },
+  {
+   "model": "gemma",
+   "text": "The first president of the United States was George",
+   "max_new": 256,
+   "result": {
+    "model": "gemma",
+    "n_prompt": 9,
+    "requested": 256,
+    "budget": 256,
+    "context_cut": false,
+    "limit": 1023,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Washington. He was born in 1732 in Virginia. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was the first president of the United States. He was",
+      "n_generated": 256,
+      "stop": "length",
+      "identical_prefix": 256,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.9090909090909091
+     },
+     "jumprelu": {
+      "text": " Washington. He was born in 1732 in Virginia. He was a lawyer and a soldier. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress. He was a member of the Continental Congress.",
+      "n_generated": 256,
+      "stop": "length",
+      "identical_prefix": 16,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.8853754940711462
+     }
+    },
+    "teacher_forced": {
+     "jumprelu": {
+      "n_positions": 256,
+      "kl": 0.007781344504214899,
+      "kl_first": 0.0009787174651621473,
+      "top1_agreement": 0.9921875,
+      "nll_increase": 0.0005305842278175987,
+      "cosine": 0.9178044603683919,
+      "normalized_error": 0.13701007848256555,
+      "l0": 59.72830188679245
+     }
+    },
+    "timing": {
+     "prefill_ms": 79.7,
+     "decode_ms": 18743.5,
+     "ms_per_token": 36.75,
+     "metrics_ms": 366.5
+    }
+   }
+  },
+  {
+   "model": "gemma",
+   "text": "Romeo and Juliet was written by William",
+   "max_new": 64,
+   "result": {
+    "model": "gemma",
+    "n_prompt": 7,
+    "requested": 64,
+    "budget": 64,
+    "context_cut": false,
+    "limit": 1023,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Shakespeare in 1595. It is a tragedy about two star-crossed lovers who are from feuding families. The play is set in Verona, Italy, and tells the story of how the two lovers meet and fall in love, despite their families' hatred for each other. The play is considered one of",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 64,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.01639344262295082
+     },
+     "jumprelu": {
+      "text": " Shakespeare in 1595. It is a tragedy about the love between two young people, Romeo and Juliet, who are from two rival families. The play is set in Verona, Italy, and tells the story of the two young lovers as they try to overcome the obstacles that stand in their way. The play",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 13,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.0
+     }
+    },
+    "teacher_forced": {
+     "jumprelu": {
+      "n_positions": 64,
+      "kl": 0.10541439909363867,
+      "kl_first": 0.0030439731939739074,
+      "top1_agreement": 0.859375,
+      "nll_increase": 0.15839939003581094,
+      "cosine": 0.9249585310673617,
+      "normalized_error": 0.12148608062184965,
+      "l0": 82.25352112676056
+     }
+    },
+    "timing": {
+     "prefill_ms": 78.0,
+     "decode_ms": 4637.6,
+     "ms_per_token": 36.81,
+     "metrics_ms": 179.8
+    }
+   }
+  },
+  {
+   "model": "gemma",
+   "text": "Romeo and Juliet was written by William",
+   "max_new": 128,
+   "result": {
+    "model": "gemma",
+    "n_prompt": 7,
+    "requested": 128,
+    "budget": 128,
+    "context_cut": false,
+    "limit": 1023,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Shakespeare in 1595. It is a tragedy about two star-crossed lovers who are from feuding families. The play is set in Verona, Italy, and tells the story of how the two lovers meet and fall in love, despite their families' hatred for each other. The play is considered one of Shakespeare's most famous works, and it has been adapted into many different forms of media, including film, television, and opera.\n\nThe play is set in Verona, Italy, in the 1500s. The story begins with the two families, the Capulets and the Montagues, who are",
+      "n_generated": 128,
+      "stop": "length",
+      "identical_prefix": 128,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.048
+     },
+     "jumprelu": {
+      "text": " Shakespeare in 1595. It is a tragedy about the love between two young people, Romeo and Juliet, who are from two rival families. The play is set in Verona, Italy, and tells the story of the two young lovers as they try to overcome the obstacles that stand in their way. The play is considered one of the most famous and influential works of literature in the English language.\n\nRomeo and Juliet is a play by William Shakespeare that was written in 1595. The play is set in Verona, Italy, and tells the story of two young people, Romeo and Juliet, who are from two rival",
+      "n_generated": 128,
+      "stop": "length",
+      "identical_prefix": 13,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.216
+     }
+    },
+    "teacher_forced": {
+     "jumprelu": {
+      "n_positions": 128,
+      "kl": 0.10417992511181721,
+      "kl_first": 0.0030438019034741007,
+      "top1_agreement": 0.859375,
+      "nll_increase": 0.12641857319169958,
+      "cosine": 0.9258466974774343,
+      "normalized_error": 0.12805284352665602,
+      "l0": 81.36296296296297
+     }
+    },
+    "timing": {
+     "prefill_ms": 81.6,
+     "decode_ms": 9291.7,
+     "ms_per_token": 36.58,
+     "metrics_ms": 220.3
+    }
+   }
+  },
+  {
+   "model": "gemma",
+   "text": "Romeo and Juliet was written by William",
+   "max_new": 256,
+   "result": {
+    "model": "gemma",
+    "n_prompt": 7,
+    "requested": 256,
+    "budget": 256,
+    "context_cut": false,
+    "limit": 1023,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Shakespeare in 1595. It is a tragedy about two star-crossed lovers who are from feuding families. The play is set in Verona, Italy, and tells the story of how the two lovers meet and fall in love, despite their families' hatred for each other. The play is considered one of Shakespeare's most famous works, and it has been adapted into many different forms of media, including film, television, and opera.\n\nThe play is set in Verona, Italy, in the 1500s. The story begins with the two families, the Capulets and the Montagues, who are feuding with each other. The two families are at war, and they are constantly fighting each other. The two families have a long history of hatred, and they are always at each other's throats.\n\nThe two families have a long history of hatred, and they are always at each other's throats. The two families have a long history of hatred, and they are always at each other's throats. The two families have a long history of hatred, and they are always at each other's throats. The two families have a long history of hatred, and they are always at each other's throats. The",
+      "n_generated": 256,
+      "stop": "length",
+      "identical_prefix": 256,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.3557312252964427
+     },
+     "jumprelu": {
+      "text": " Shakespeare in 1595. It is a tragedy about the love between two young people, Romeo and Juliet, who are from two rival families. The play is set in Verona, Italy, and tells the story of the two young lovers as they try to overcome the obstacles that stand in their way. The play is considered one of the most famous and influential works of literature in the English language.\n\nRomeo and Juliet is a play by William Shakespeare that was written in 1595. The play is set in Verona, Italy, and tells the story of two young people, Romeo and Juliet, who are from two rival families. The play is considered one of the most famous and influential works of literature in the English language.\n\nThe play is set in Verona, Italy, and tells the story of two young people, Romeo and Juliet, who are from two rival families. The play is considered one of the most famous and influential works of literature in the English language.\n\nThe play is set in Verona, Italy, and tells the story of two young people, Romeo and Juliet, who are from two rival families. The play is considered one of the most famous and influential works of literature in the English language.\n\nThe play is set in Verona, Italy",
+      "n_generated": 256,
+      "stop": "length",
+      "identical_prefix": 13,
+      "identical_all": false,
+      "repeated_4gram_rate": 0.5968379446640316
+     }
+    },
+    "teacher_forced": {
+     "jumprelu": {
+      "n_positions": 256,
+      "kl": 0.08219771200157529,
+      "kl_first": 0.0030437988609372767,
+      "top1_agreement": 0.890625,
+      "nll_increase": 0.10072328329142977,
+      "cosine": 0.9236123709597565,
+      "normalized_error": 0.13622957178824924,
+      "l0": 78.02661596958175
+     }
+    },
+    "timing": {
+     "prefill_ms": 78.7,
+     "decode_ms": 18852.0,
+     "ms_per_token": 36.96,
+     "metrics_ms": 364.3
+    }
+   }
+  },
+  {
+   "model": "gemma",
+   "text": "The capital of France is Paris, and the capital of Germany is",
+   "max_new": 64,
+   "result": {
+    "model": "gemma",
+    "n_prompt": 13,
+    "requested": 64,
+    "budget": 64,
+    "context_cut": false,
+    "limit": 1023,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 64,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.7377049180327869
+     },
+     "jumprelu": {
+      "text": " Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is",
+      "n_generated": 64,
+      "stop": "length",
+      "identical_prefix": 64,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.7377049180327869
+     }
+    },
+    "teacher_forced": {
+     "jumprelu": {
+      "n_positions": 64,
+      "kl": 0.016405499397420094,
+      "kl_first": 0.025908017991026204,
+      "top1_agreement": 1.0,
+      "nll_increase": -0.012131588735428522,
+      "cosine": 0.913435005585441,
+      "normalized_error": 0.12607382816969778,
+      "l0": 89.7012987012987
+     }
+    },
+    "timing": {
+     "prefill_ms": 80.2,
+     "decode_ms": 4670.9,
+     "ms_per_token": 37.07,
+     "metrics_ms": 177.5
+    }
+   }
+  },
+  {
+   "model": "gemma",
+   "text": "The capital of France is Paris, and the capital of Germany is",
+   "max_new": 128,
+   "result": {
+    "model": "gemma",
+    "n_prompt": 13,
+    "requested": 128,
+    "budget": 128,
+    "context_cut": false,
+    "limit": 1023,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is",
+      "n_generated": 128,
+      "stop": "length",
+      "identical_prefix": 128,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.872
+     },
+     "jumprelu": {
+      "text": " Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is",
+      "n_generated": 128,
+      "stop": "length",
+      "identical_prefix": 128,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.872
+     }
+    },
+    "teacher_forced": {
+     "jumprelu": {
+      "n_positions": 128,
+      "kl": 0.010435333673125673,
+      "kl_first": 0.025908577854538182,
+      "top1_agreement": 1.0,
+      "nll_increase": -0.004434945985849481,
+      "cosine": 0.9128060112087333,
+      "normalized_error": 0.1384160076424992,
+      "l0": 83.2127659574468
+     }
+    },
+    "timing": {
+     "prefill_ms": 80.0,
+     "decode_ms": 9465.2,
+     "ms_per_token": 37.26,
+     "metrics_ms": 221.7
+    }
+   }
+  },
+  {
+   "model": "gemma",
+   "text": "The capital of France is Paris, and the capital of Germany is",
+   "max_new": 256,
+   "result": {
+    "model": "gemma",
+    "n_prompt": 13,
+    "requested": 256,
+    "budget": 256,
+    "context_cut": false,
+    "limit": 1023,
+    "decoding": "greedy",
+    "streams": {
+     "original": {
+      "text": " Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is",
+      "n_generated": 256,
+      "stop": "length",
+      "identical_prefix": 256,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.9367588932806324
+     },
+     "jumprelu": {
+      "text": " Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is Berlin.\n\nThe capital of France is Paris, and the capital of Germany is",
+      "n_generated": 256,
+      "stop": "length",
+      "identical_prefix": 256,
+      "identical_all": true,
+      "repeated_4gram_rate": 0.9367588932806324
+     }
+    },
+    "teacher_forced": {
+     "jumprelu": {
+      "n_positions": 256,
+      "kl": 0.006384161319347665,
+      "kl_first": 0.02590786082948298,
+      "top1_agreement": 1.0,
+      "nll_increase": -0.00013183113338754993,
+      "cosine": 0.9148368536433,
+      "normalized_error": 0.14475643619562695,
+      "l0": 78.77695167286245
+     }
+    },
+    "timing": {
+     "prefill_ms": 79.9,
+     "decode_ms": 18908.1,
+     "ms_per_token": 37.07,
+     "metrics_ms": 364.8
+    }
+   }
+  }
+ ]
+}
