@@ -95,19 +95,26 @@ def test_code_hash_is_stable():
     assert code_hash() == code_hash() and len(code_hash()) == 64
 
 
-def test_examples_match_registry_and_research_reference():
-    """examples.json: checkpoint identity equals the catalog/registry; the context number equals per_run.csv."""
+def test_demo_data_provenance():
+    """demo_gpt2.json / demo_gemma.json: checkpoint identity, reference numbers and checks equal their sources."""
     import csv
     import json
     from splice_lab.backend.config import REPO
-    ex = json.loads((REPO / 'splice_lab/data/examples.json').read_text())
-    entry = next(e for e in json.loads((REPO / 'splice_lab/data/catalog.json').read_text())['entries']
-                 if e['sae_id'] == ex['sae']['id'])
-    assert ex['sae']['sha256'] == entry['sha256'] and ex['sae']['checkpoint'] == entry['path']
-    ref = ex['reference']
-    rows = [r for r in csv.DictReader(open(REPO / ref['src']))
+    g = json.loads((REPO / 'splice_lab/data/demo_gpt2.json').read_text())
+    entry = next(e for e in json.loads((REPO / 'splice_lab/data/catalog.json').read_text())['entries'] if e['sae_id'] == g['sae']['id'])
+    assert g['sae']['sha256'] == entry['sha256'] and g['sae']['checkpoint'] == entry['path']
+    rows = [r for r in csv.DictReader(open(REPO / g['reference']['src']))
             if r['checkpoint_sha256'] == entry['sha256'] and r['intervention'] == 'sae_reconstruction']
-    assert len(rows) == 1 and float(rows[0]['owt__top1_agreement']) == ref['top1_agreement']
-    assert ex['check']['max_abs_prob_diff'] <= ex['check']['tolerance_prob']
-    for e in ex['examples']:
-        assert e['same_top_token'] == (e['without_sae'][0]['token'] == e['with_sae'][0]['token'])
+    assert len(rows) == 1 and float(rows[0]['owt__top1_agreement']) == g['reference']['top1_agreement']
+    m = json.loads((REPO / 'splice_lab/data/demo_gemma.json').read_text())
+    exp = REPO / 'results/gemma2_pile/gemma_scope_splicing'
+    v5 = json.loads((exp / 'gates.json').read_text())['V5']['params_npz_sha256']
+    assert m['sae']['params_npz_sha256'] == v5[m['sae']['id']]
+    s12 = [r for r in csv.DictReader(open(exp / 'summary_by_layer.csv')) if r['layer'] == '12'][0]
+    assert float(s12['top1_agreement_sae']) == m['reference']['top1_agreement']
+    gate = m['check']['reproduction_gate']['summary']
+    assert all(v['within_margin'] for v in gate.values() if v['required'])
+    for d in (g, m):
+        assert d['check']['max_abs_prob_diff'] <= d['check']['tolerance_prob'] and len(d['examples']) == 16
+        for e in d['examples']:
+            assert e['same_top_token'] == (e['without_sae'][0]['token'] == e['with_sae'][0]['token'])

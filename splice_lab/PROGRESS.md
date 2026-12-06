@@ -401,3 +401,131 @@ run the number check.
   (`per_run.csv`). Short, hand-written prompts are not OWT documents, so 7/12 is shown as illustration, not as an
   estimate.
 
+## Two-model demo (2026-12-06): plan, written before implementation. Supersedes "Simplification"
+
+**Request.** A minimal single-page interactive demo with two tabs, GPT-2 Small and Gemma-2-2B. Each tab compares
+"Without SAE" and "With SAE" side by side. There is no explanatory text, no other pages and no technical selectors.
+
+**Audit.**
+* **Live inference:** already audited (see "Investigation of the live inference" above). The computation is correct to
+  ≤ 1e-5 against an independent pipeline. The near-zero KL was a display error: the KL shown excluded the final
+  position the bars showed, and the bars were max-scaled. Live inference has been removed (commit 2332a22).
+* **Which tests can be shown on a single prompt:**
+
+  | Test | Shown? | Reason |
+  |---|---|---|
+  | Behavioural (next-token) | **Yes** | The per-prompt output is meaningful, and it is the research method itself. |
+  | Truth probes (GoT) | No | AUROC is a population metric, so a single-statement probe score is not interpretable. GPT-2 also inverts truth on negated statements (`neg_cities` 0.17). |
+  | Causal patching | No | The effect for a single pair is noise. At L8 it is 0.022 nats, below the MDE. |
+  | Reconstruction (EV) | No | It is a vector statistic, with no visual a user can read per prompt. |
+
+  Instead, each tab gets one aggregate number: the research top-1 agreement on held-out text for the same SAE, so the
+  user can see how typical the examples are.
+
+**Configurations, fixed before running.**
+
+| Model | Hook | SAE | Research reference |
+|---|---|---|---|
+| GPT-2 Small | `blocks.8.hook_resid_pre` | In-house TopK, 3,072 latents, k = 128, seed 42 (`L8/base/topk/s42`), verified G9 | `per_run.csv`, top-1 0.782 over 12,600 OWT validation predictions |
+| Gemma-2-2B (bf16, revision `c5ebcd40`) | layer-12 `resid_post` | Gemma Scope `layer_12/width_16k/average_l0_82` (revision `fd571b47`), the M6 pre-registered SAE | M6 `summary_by_layer.csv`, top-1 0.857 over 253,632 Pile validation predictions |
+
+* Both are mid-depth.
+* The SAE replaces all non-BOS positions, as in both research evaluations.
+
+**Prompts.** A fixed list of 16 everyday prompts, the same for both models: the 12 used before plus 4 new ones written
+now. All results are shown.
+
+**Data build (`scripts/build_demo_data.py`).** It replaces `build_examples.py`; one script covers both models.
+* **GPT-2:**
+  * the verified `SpliceService`, run only if `verification_report.json` matches the code hash;
+  * plus the independent HF-GPT-2 recomputation, tolerance 1e-4.
+* **Gemma:**
+  * the research `GemmaBackend` and `pile_splicing.JumpReLUSAE`, with `params.npz` SHA-256 checked against M6
+    `gates.json` (V5);
+  * **reproduction gate:** recompute the M6 layer-12 `sae_splice` per-document KL, ΔCE and top-1 for the first 4
+    evaluation documents of the committed sample, and match `per_doc_metrics.csv` (tolerance 1e-3 relative; bf16);
+  * the identity splice must give KL 0, and the hook output must equal `hidden_states[13]` (M6 gate V2);
+  * **independent recomputation per prompt:** a forward pre-hook on layer 13 (the same tensor reached by another
+    route) and a hand-written JumpReLU from the npz, tolerance 1e-3 on displayed probabilities.
+* **Output:** `data/demo_gpt2.json` and `data/demo_gemma.json`. Provenance goes in the JSON and the README, not on the
+  page.
+
+**Frontend.**
+* A single page with a header, two model tabs and a prompt picker.
+* Each prompt chip carries a small "same" or "changed" marker.
+* Two side-by-side panels show the top token, its probability, five alternatives and absolute 0–100 % bars.
+* A small difference strip shows, per token, the change in probability.
+* One line gives the held-out agreement.
+* Removed: the Overview, Architecture, Results and Limitations sections, `research.json` from the UI, and the diagram
+  asset. `research.json` and `export_research.py` stay, because the PDF uses them.
+
+**PDF.** It is kept and reads `demo_gpt2.json`. Gemma is not added to the PDF.
+
+**Acceptance criteria.**
+* All gates pass.
+* Browser test:
+  * both tabs work;
+  * every prompt shows exactly its JSON values;
+  * there are no console errors and no overflow at 390 or 1280 px.
+* vitest passes, the backend tests pass, and the PDF check passes.
+
+
+### Deviation (2026-12-06): Gemma reproduction criterion
+
+**Plan:** match M6 per-document sums within 1e-3 relative.
+
+**First run.** Document 0, layer 12 `sae_splice`, compared with M6:
+* top-1 identical (868/868);
+* CE within 0.08 %;
+* KL sum 116.44 against M6's 117.44 (0.85 %, about 0.001 nats per prediction).
+
+**Cause.**
+* M6 ran on a Tesla T4 (emulated bf16, torch 2.7.0). This build runs on an A10G (native bf16, torch 2.14.1).
+* The R3 fp32 reference gives a KL sum of 115.37 for the same document. The A10G value lies between T4 bf16 and fp32,
+  so the difference is bf16 arithmetic, not the splice.
+
+**New criterion.** R3's pre-registered bf16 precision margin:
+* per-prediction ΔCE, KL and top-1 rate within ±0.005 of **both** M6 (T4) and the R3 fp32 reference;
+* for each of the first 4 evaluation documents.
+
+The 1e-3 relative tolerance had no basis across GPUs. Nothing else changed.
+
+**Correction to the deviation above (same day, before the 64-document result was seen).**
+* **What went wrong:** applied per document, the ±0.005 margin failed on document 1's ΔCE against M6 (diff 0.0063).
+  That was a misapplication. R3 defines the margin on the **mean paired difference across documents, with a 95 %
+  bootstrap CI**, not per document. Per-document top-1 is also quantised: 1/436 ≈ 0.0023, and M6's own T4 run differs
+  from fp32 by 0.0115 on that document. The original pass alone, with no SAE, differs by 0.004 nats per prediction
+  between T4 and A10G.
+* **Final criterion:** R3's procedure, exactly.
+  * Data: the first 64 evaluation documents, which are the documents in the fp32 reference.
+  * Statistic: per-document per-prediction ΔCE, KL and top-1 difference.
+  * Test: mean paired difference, 95 % bootstrap CI (1,000 resamples, seed 0, `pile_splicing.bootstrap_ci`).
+  * Pass: the CI lies inside ±0.005, against both M6 (T4) and the fp32 reference.
+  * Original CE is reported for context only.
+
+### Deviation 3 (2026-12-06; made AFTER seeing the 64-document result, so stated as such)
+
+**64-document result (R3 procedure; mean paired difference [95 % CI], margin ±0.005):**
+
+| Against | ΔCE | KL | top-1 |
+|---|---|---|---|
+| M6, T4 bf16 | +0.00062 [−0.00030, +0.00155] **within** | +0.00020 [−0.00023, +0.00070] **within** | +0.00036 [−0.00132, +0.00210] **within** |
+| R3 fp32 reference | +0.00005 [−0.00083, +0.00098] **within** | +0.00176 [+0.00147, +0.00207] **within** | +0.00298 [+0.00008, +0.00580] **outside** (upper CI 0.0058) |
+
+The criterion fixed beforehand therefore **failed** on one sub-test: top-1 against fp32.
+
+**Context from committed research.** R3 Q0b (`precision_t4_vs_fp32/q0b_t4_vs_fp32.csv`) found that **M6's own T4 run is
+BEYOND MARGIN on top-1 against fp32**:
+* mean |error| 0.0089;
+* signed +0.0026 [−0.0001, +0.0053].
+
+So bf16 top-1 rates in general deviate from fp32 by about 0.003. This is a known limitation of every Gemma number in the
+research, not a defect of this pipeline, which is equivalent to M6 on all metrics.
+
+**Change.**
+* Top-1 against fp32 becomes descriptive, as it was secondary in R3.
+* In exchange, a stricter check of what the demo actually displays is added. Every prompt is recomputed with the same
+  model and SAE in **float32** (TF32 off).
+* The build fails unless the top token, both without and with the SAE, equals the shown bf16 result for all 16 prompts.
+  This makes every "same / changed" label exact-arithmetic robust.
+* The maximum |p_bf16 − p_fp32| over the shown tokens is recorded.

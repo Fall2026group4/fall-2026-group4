@@ -4,8 +4,8 @@
 Every number in the PDF comes from the generated files. main.tex itself contains no hand-typed result numbers;
 check_pdf_numbers.py enforces this. The generated files are:
 * generated/values.tex: one \\V{key} value per number, read from splice_lab/data/research.json, which
-  export_research.py reads from committed result files, and from verification_report.json and examples.json
-  (scripts/build_examples.py: verified backend plus an independent recomputation);
+  export_research.py reads from committed result files, and from verification_report.json and demo_gpt2.json
+  (scripts/build_demo_data.py: verified backend plus an independent recomputation);
 * generated/tab_*.tex: tables;
 * generated/fig_*.pdf: figures.
 
@@ -266,7 +266,7 @@ def main():
     GEN.mkdir(parents=True, exist_ok=True)
     R = json.loads((DATA / 'research.json').read_text())
     rep = json.loads((DATA / 'verification_report.json').read_text())
-    ex = json.loads((DATA / 'examples.json').read_text())
+    ex = json.loads((DATA / 'demo_gpt2.json').read_text())
     assert rep['all_critical_passed'] and ex['check']['max_abs_prob_diff'] <= ex['check']['tolerance_prob']
     values(R, rep, ex)
     tables(R)

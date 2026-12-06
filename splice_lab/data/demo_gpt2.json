@@ -1,43 +1,37 @@
 {
- "generated_utc": "2026-12-06T14:16:02Z",
+ "generated_utc": "2026-12-06T14:26:30Z",
+ "build_script": "splice_lab/scripts/build_demo_data.py",
+ "build_script_sha256": "2e829a046576bd51b3b911705eda1dffbb04541c1e646b14b6a0fc5f8d494600",
  "model": "GPT-2 Small",
  "hook": "blocks.8.hook_resid_pre",
  "sae": {
   "id": "L8/base/topk/s42",
+  "family": "in-house (trained on OpenWebText)",
   "layer": 8,
   "architecture": "topk",
   "seed": 42,
   "width": 3072,
   "k": 128,
   "checkpoint": "results/openwebtext/convergence/layer_8/topk_l0_128_uninterrupted_seed42/checkpoint_step_15000.pt",
-  "sha256": "c22c6cb205017f87250dbdc2c5612833676e3b2a86a3392952e0c61f72677456",
-  "registry_status": "AUTHORITATIVE"
+  "sha256": "c22c6cb205017f87250dbdc2c5612833676e3b2a86a3392952e0c61f72677456"
  },
- "replacement": "SAE reconstruction replaces the residual stream at every token position except BOS",
+ "replacement": "every token position except BOS",
  "reference": {
   "top1_agreement": 0.7816666666666666,
-  "kl_mean": 0.14569519769577752,
-  "delta_ce": 0.13046045696924602,
   "n_predictions": 12600,
-  "explained_variance": 0.835266284659504,
-  "l0": 128.0,
+  "data": "OpenWebText validation (100 x 128 tokens)",
   "ev": "validation",
   "src": "results/openwebtext/spliced_evaluation/per_run.csv",
   "src_sha256": "3039685eb965b772f7e59f54ef52a99cc5541552d81e44cde516643a90cc5a85"
  },
  "check": {
-  "independent_path": "Hugging Face GPT2LMHeadModel + hand-written SAE forward + fp64 softmax",
+  "research_path": "SpliceService (verified: verification_report.json)",
+  "independent_path": "HF GPT2LMHeadModel + hand-written SAE + fp64 softmax",
   "max_abs_prob_diff": 7.219614284625919e-06,
-  "max_abs_kl_diff": 1.6892750300256942e-05,
   "tolerance_prob": 0.0001,
-  "tolerance_kl": 0.0001,
-  "identity_control": "exactly 0 for every prompt"
- },
- "verification": {
-  "code_hash": "2cb7dc3ba560e9e9254021bccae47da349f39163b798586364becc0b21237816",
-  "report_generated_utc": "2026-12-05T15:56:49Z",
-  "report_sha256": "60007dbea64c981f514cf80ed4181d39519728413d3b3b64f525650e577424fe",
-  "build_script_sha256": "a904ee863f37c823de3d6c41c1c7d63568f6ce5d993a1cae43af474e57c18075"
+  "identity_control": "exactly 0 for every prompt",
+  "verification_code_hash": "2cb7dc3ba560e9e9254021bccae47da349f39163b798586364becc0b21237816",
+  "verification_generated_utc": "2026-12-05T15:56:49Z"
  },
  "examples": [
   {
@@ -87,8 +81,7 @@
     }
    ],
    "same_top_token": true,
-   "kl_final": 0.18524283170700073,
-   "n_tokens": 13
+   "kl_final": 0.18524283170700073
   },
   {
    "prompt": "The Eiffel Tower is located in the city of",
@@ -137,8 +130,7 @@
     }
    ],
    "same_top_token": true,
-   "kl_final": 0.287692666053772,
-   "n_tokens": 11
+   "kl_final": 0.287692666053772
   },
   {
    "prompt": "Water freezes at zero degrees",
@@ -187,8 +179,7 @@
     }
    ],
    "same_top_token": false,
-   "kl_final": 0.5619757175445557,
-   "n_tokens": 5
+   "kl_final": 0.5619757175445557
   },
   {
    "prompt": "She opened the door and walked into the",
@@ -237,8 +228,7 @@
     }
    ],
    "same_top_token": true,
-   "kl_final": 0.09645488858222961,
-   "n_tokens": 8
+   "kl_final": 0.09645488858222961
   },
   {
    "prompt": "The opposite of hot is",
@@ -287,8 +277,7 @@
     }
    ],
    "same_top_token": false,
-   "kl_final": 0.09708337485790253,
-   "n_tokens": 5
+   "kl_final": 0.09708337485790253
   },
   {
    "prompt": "Monday, Tuesday, Wednesday,",
@@ -337,8 +326,7 @@
     }
    ],
    "same_top_token": true,
-   "kl_final": 0.05607061833143234,
-   "n_tokens": 6
+   "kl_final": 0.05607061833143234
   },
   {
    "prompt": "The sun rises in the",
@@ -387,8 +375,7 @@
     }
    ],
    "same_top_token": false,
-   "kl_final": 0.09214717149734497,
-   "n_tokens": 5
+   "kl_final": 0.09214717149734497
   },
   {
    "prompt": "The first president of the United States was George",
@@ -437,8 +424,7 @@
     }
    ],
    "same_top_token": false,
-   "kl_final": 0.42425060272216797,
-   "n_tokens": 9
+   "kl_final": 0.42425060272216797
   },
   {
    "prompt": "One, two, three, four,",
@@ -487,8 +473,7 @@
     }
    ],
    "same_top_token": true,
-   "kl_final": 0.1423608660697937,
-   "n_tokens": 8
+   "kl_final": 0.1423608660697937
   },
   {
    "prompt": "The cat sat on the",
@@ -537,8 +522,7 @@
     }
    ],
    "same_top_token": true,
-   "kl_final": 0.0967223271727562,
-   "n_tokens": 5
+   "kl_final": 0.0967223271727562
   },
   {
    "prompt": "In 1969, Neil Armstrong became the first person to walk on the",
@@ -587,8 +571,7 @@
     }
    ],
    "same_top_token": true,
-   "kl_final": 0.051875919103622437,
-   "n_tokens": 13
+   "kl_final": 0.051875919103622437
   },
   {
    "prompt": "Thank you very much for your",
@@ -637,8 +620,203 @@
     }
    ],
    "same_top_token": false,
-   "kl_final": 0.3569384217262268,
-   "n_tokens": 6
+   "kl_final": 0.3569384217262268
+  },
+  {
+   "prompt": "The largest planet in our solar system is",
+   "without_sae": [
+    {
+     "token": " about",
+     "p": 0.16431327164173126
+    },
+    {
+     "token": " a",
+     "p": 0.0465213842689991
+    },
+    {
+     "token": " the",
+     "p": 0.03722594678401947
+    },
+    {
+     "token": " located",
+     "p": 0.03225129097700119
+    },
+    {
+     "token": " only",
+     "p": 0.028781812638044357
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " about",
+     "p": 0.11288687586784363
+    },
+    {
+     "token": " the",
+     "p": 0.04261035472154617
+    },
+    {
+     "token": " a",
+     "p": 0.039277829229831696
+    },
+    {
+     "token": " located",
+     "p": 0.03221036493778229
+    },
+    {
+     "token": " in",
+     "p": 0.021371223032474518
+    }
+   ],
+   "same_top_token": true,
+   "kl_final": 0.11198367923498154
+  },
+  {
+   "prompt": "Romeo and Juliet was written by William",
+   "without_sae": [
+    {
+     "token": " Shakespeare",
+     "p": 0.13663361966609955
+    },
+    {
+     "token": " Gibson",
+     "p": 0.0547507107257843
+    },
+    {
+     "token": " Faul",
+     "p": 0.02243802137672901
+    },
+    {
+     "token": " Blake",
+     "p": 0.02040436491370201
+    },
+    {
+     "token": " James",
+     "p": 0.017988046631217003
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " H",
+     "p": 0.024647310376167297
+    },
+    {
+     "token": " Gibson",
+     "p": 0.020605148747563362
+    },
+    {
+     "token": " James",
+     "p": 0.014349755831062794
+    },
+    {
+     "token": " F",
+     "p": 0.01434878446161747
+    },
+    {
+     "token": " S",
+     "p": 0.014157967641949654
+    }
+   ],
+   "same_top_token": false,
+   "kl_final": 0.3768331706523895
+  },
+  {
+   "prompt": "The chemical symbol for gold is",
+   "without_sae": [
+    {
+     "token": " the",
+     "p": 0.20365279912948608
+    },
+    {
+     "token": " a",
+     "p": 0.07903382182121277
+    },
+    {
+     "token": " \"",
+     "p": 0.049640972167253494
+    },
+    {
+     "token": " '",
+     "p": 0.027005136013031006
+    },
+    {
+     "token": " an",
+     "p": 0.017434213310480118
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " the",
+     "p": 0.23875391483306885
+    },
+    {
+     "token": " \"",
+     "p": 0.10348602384328842
+    },
+    {
+     "token": " a",
+     "p": 0.07084707170724869
+    },
+    {
+     "token": " '",
+     "p": 0.042515117675065994
+    },
+    {
+     "token": " called",
+     "p": 0.022842371836304665
+    }
+   ],
+   "same_top_token": true,
+   "kl_final": 0.1319538801908493
+  },
+  {
+   "prompt": "To make a cake you need flour, sugar and",
+   "without_sae": [
+    {
+     "token": " baking",
+     "p": 0.20522508025169373
+    },
+    {
+     "token": " salt",
+     "p": 0.19684873521327972
+    },
+    {
+     "token": " water",
+     "p": 0.1871081292629242
+    },
+    {
+     "token": " yeast",
+     "p": 0.0496155209839344
+    },
+    {
+     "token": " a",
+     "p": 0.026313815265893936
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " water",
+     "p": 0.11495190858840942
+    },
+    {
+     "token": " baking",
+     "p": 0.06202065944671631
+    },
+    {
+     "token": " a",
+     "p": 0.06125409156084061
+    },
+    {
+     "token": " salt",
+     "p": 0.060399748384952545
+    },
+    {
+     "token": " other",
+     "p": 0.0382591187953949
+    }
+   ],
+   "same_top_token": false,
+   "kl_final": 0.4526761472225189
   }
  ]
 }
