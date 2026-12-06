@@ -316,3 +316,88 @@ site therefore said "backend unreachable", never "starting".
 
 **Tests:** backend unit tests 10/10, vitest 6/6 and `tsc` clean. Browser suite `e2e.mjs` 21/21, with live KL 0.0910 and
 ΔCE 0.3976 identical to the verified recording.
+
+## Simplification (2026-12-06): plan, written before implementation
+
+**Request (user, 2026-12-06).** A normal, simple research website:
+* the original draw.io architecture diagram;
+* no live inference, badges or toggles;
+* a plain next-token demo comparing "without SAE" and "with SAE";
+* no selectors, random-error controls or technical statistics;
+* verified precomputed results only.
+
+**Step 1: investigate live inference before removing it.**
+* The reported symptom is a near-zero KL despite visibly different token probabilities.
+* The check is an independent recomputation:
+  * Hugging Face `GPT2LMHeadModel` instead of TransformerLens;
+  * a hand-written SAE forward pass built from the checkpoint state dict;
+  * fp64 KL over the full 50,257-token vocabulary;
+  * checkpoint SHA-256 against the registry;
+  * the token positions actually replaced.
+
+**Step 2: precomputed examples.**
+* **Script:** new `scripts/build_examples.py`.
+* **Checkpoint, fixed before running:** `L8/base/topk/s42`, GPT-2 Small `blocks.8.hook_resid_pre`. This is the
+  in-house TopK SAE (width 3,072, L0 128). It was verified in G9, and layer 8 is the research focal layer.
+* **Prompts:** a fixed list of 12 everyday prompts, written once in the script. **Every result is shown**, whether the
+  prediction was preserved or changed, so nothing is cherry-picked.
+* **Computation:** the verified `SpliceService`, which replaces all non-BOS positions as in the research.
+* **Check:** each example is recomputed by the independent pipeline. The build fails unless every displayed probability
+  agrees within 1e-4 and the argmax agrees.
+* **Context number:** this checkpoint's top-1 agreement over 12,600 OWT validation predictions, read from
+  `results/openwebtext/spliced_evaluation/per_run.csv` with its SHA-256.
+
+**Step 3: frontend.**
+* **Sections:** Overview, Architecture, Next-token prediction, Results, Limitations.
+* **Data:** `research.json` and `examples.json` are imported at build time. There is no API and no loading state.
+* **Removed:** FastAPI server, API client, polling, recordings, selectors, badges, numbered sections, Methods/Gemma
+  detail pages.
+* **Diagram:** a recoloured copy of `architecture/diagrams/sae_faithfulness_architecture.svg`, built by script. The
+  research file is untouched.
+
+**Step 4: PDF.** Section G is rewritten to describe the precomputed examples instead of the live demo. Then rebuild and
+run the number check.
+
+**Acceptance criteria.**
+* Every example passes the independent check.
+* Browser test: all sections render, every displayed probability equals `examples.json`, the diagram loads, and there
+  are no console errors or overflow.
+* vitest passes, and the PDF number check passes.
+
+### Investigation of the live inference (2026-12-06). Result: no computational error; three display errors
+
+**Independent recomputation** (default prompt; `L1`, `L8`, `L11` base TopK s42 and `L11` base ReLU s42):
+* Hugging Face GPT-2 with a hand-written SAE forward pass and fp64 KL over the full vocabulary.
+* It reproduces the backend's displayed probabilities to ≤ 1e-4.
+* Final-position KL and whole-prompt KL agree to ≤ 1e-5. For example, at L8 the final-position KL is 0.18524 in
+  both paths, and the whole-prompt KL is 0.09097 in both.
+* Checkpoint SHA-256 matches the registry. All non-BOS positions are replaced. The identity control is exactly 0.
+
+**Why the KL looked near zero while the bars differed.** These are display errors, not computation errors:
+1. **The KL shown was not the KL of the bars.** The headline "whole-prompt KL" is the research metric: the mean over
+   teacher-forced positions 1..T−2. It excludes the final position, which is the one the probability bars show.
+   * At L8 the page showed 0.091 next to bars whose own KL is 0.185.
+   * At L1 it showed 0.0097 next to bars whose own KL is 0.0049.
+2. **The bars were scaled to the largest probability, not to 0–1.** This exaggerates small changes. At L1, " Hamburg"
+   goes from 0.074 to 0.085, which looks visible, but the whole distribution moves by only 0.029 in total variation
+   (final-position KL 0.0049).
+3. **KL in nats is small for moderate shifts.** " Berlin" falling from 0.443 to 0.246 at L8 is KL 0.185, which is
+   above the research mean for this SAE (0.146 over 12,600 OWT validation predictions).
+
+**Consequence for the redesign.**
+* KL is no longer shown in the demo.
+* Probability bars use an absolute 0–100 % scale.
+* Every example is checked by the independent path (`scripts/build_examples.py`).
+
+### Examples built (`data/examples.json`)
+
+* **Checkpoint:** `L8/base/topk/s42`.
+* **Check:** all 12 fixed prompts pass, max |Δp| 7.2e-6 and max |ΔKL| 1.7e-5.
+* **Same top token:** 7/12 prompts (France→Berlin, Eiffel→London, door→room, weekdays→Thursday, counting→five,
+  cat→floor, Armstrong→moon).
+* **Changed:** 5/12 (zero degrees: Celsius→of; opposite of hot: cold→a; sun rises in the: sky→middle; first president
+  George: Washington→W; thank you for your: interest→support).
+* **Research reference for the same checkpoint:** top-1 agreement 0.782 over 12,600 OWT validation predictions
+  (`per_run.csv`). Short, hand-written prompts are not OWT documents, so 7/12 is shown as illustration, not as an
+  estimate.
+

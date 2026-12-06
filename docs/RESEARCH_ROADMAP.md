@@ -528,6 +528,10 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
 ## 2026-12-05 (presentation deliverable: Splice Lab demo, branch `demo/splice-lab`)
 * DONE (2026-12-05; all phases 0–7 complete, see `splice_lab/PROGRESS.md`). Optional follow-ups: rehearse the
   presentation through the laptop SSH tunnel; decide whether to merge `demo/splice-lab` (needs the user's approval).
+* IN PROGRESS (2026-12-06): simplify the Splice Lab into a plain research website.
+  * Replace live inference with verified precomputed next-token examples, independently recomputed.
+  * Use the original draw.io diagram.
+  * Plan: `splice_lab/PROGRESS.md`, "Simplification".
 * OPEN (2026-12-06): add the `@reboot` crontab entry for `splice_lab/scripts/start_tmux.sh`. Without it the demo must be
   started by hand after every instance reboot or stop/start. Command: `splice_lab/README.md`, "Start automatically after
   a reboot".
