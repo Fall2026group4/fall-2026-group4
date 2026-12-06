@@ -1,11 +1,16 @@
 {
  "base": "http://127.0.0.1:5173",
- "date": "2026-12-06T14:39:34.761Z",
+ "date": "2026-12-06T15:07:24.234Z",
  "results": [
   {
    "name": "page loads",
    "ok": true,
-   "detail": "load 55 ms, first contentful paint ? ms"
+   "detail": "50 ms"
+  },
+  {
+   "name": "first prediction appears without user action",
+   "ok": true,
+   "detail": "228 ms after navigation"
   },
   {
    "name": "exactly two model tabs",
@@ -13,34 +18,54 @@
    "detail": "GPT-2 Small | Gemma-2-2B"
   },
   {
-   "name": "only tabs and prompts are controls",
+   "name": "controls: tabs, one input, Predict, suggestions only",
    "ok": true,
-   "detail": "18 buttons"
+   "detail": "tab,tab,predict,suggestion,suggestion,suggestion,suggestion,suggestion"
   },
   {
-   "name": "no live-inference or technical controls",
+   "name": "no LIVE badges, recordings or technical selectors",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "GPT-2 Small: every prompt shows exactly the verified data",
+   "name": "GPT-2 suggested prompt equals the verified recording",
    "ok": true,
-   "detail": "16/16 prompts exact"
+   "detail": "floor / floor"
   },
   {
-   "name": "GPT-2 Small: held-out agreement shown from data",
+   "name": "gpt2: typed prompts show exactly the live API result (and repeat identically)",
    "ok": true,
-   "detail": "TopK SAE at layer 8, 3,072 features · keeps the top prediction on 78.2% of 12,600 held-out tokens"
+   "detail": "4/4"
   },
   {
-   "name": "Gemma-2-2B: every prompt shows exactly the verified data",
+   "name": "gpt2: suggestion fills the input and runs",
    "ok": true,
-   "detail": "16/16 prompts exact"
+   "detail": "Water freezes at zero degrees"
   },
   {
-   "name": "Gemma-2-2B: held-out agreement shown from data",
+   "name": "tab switch reruns the last prompt on Gemma",
    "ok": true,
-   "detail": "JumpReLU SAE at layer 12, 16,384 features · keeps the top prediction on 85.7% of 253,632 held-out tokens"
+   "detail": "Celsius / Celsius"
+  },
+  {
+   "name": "gemma: typed prompts show exactly the live API result (and repeat identically)",
+   "ok": true,
+   "detail": "4/4"
+  },
+  {
+   "name": "gemma: suggestion fills the input and runs",
+   "ok": true,
+   "detail": "Water freezes at zero degrees"
+  },
+  {
+   "name": "over-limit prompt refused with a clear message",
+   "ok": true,
+   "detail": "prompt has 300 tokens; GPT-2 accepts at most 127 (the context length the SAE was trained on)"
+  },
+  {
+   "name": "no stale result shown after an error",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "no horizontal overflow at 1280 px",
@@ -58,7 +83,7 @@
    "detail": ""
   },
   {
-   "name": "no failed requests",
+   "name": "no unexpected failed requests",
    "ok": true,
    "detail": ""
   }

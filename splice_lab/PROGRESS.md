@@ -646,3 +646,34 @@ request asks for sufficient precision. The SAE was already applied in float32.
   R3's committed **fp32 reference** (`r3_gemma_scope_ladder/fp32_reference/per_doc_metrics.csv`, layer 12, 16k/82).
   The per-document `kl_sum` and `ce_new_sum` must be within 1e-3 relative, and `top1_agree` within ±1.
 * **L3 tolerance for Gemma** becomes 1e-4, since there is no bf16 rounding in either path.
+
+### Outcome (2026-12-06). Status: DONE (local commits only; not pushed, merged or deployed)
+
+**Backend** (commit 5fc4d49): `live.py`, `server.py` and `verify_live.py`.
+* All critical gates L1–L6 and L8 passed with Gemma in float32. Results are in the README table.
+* Latency is about 0.1–0.2 s per request; GPU use is 10.7 GB resident and 14.1 GB peak.
+
+**Frontend.** One page with:
+* the title and the GPT-2 / Gemma tabs;
+* a chat-style input (Enter predicts, Shift+Enter adds a newline) with a Predict button, and five suggested prompts;
+* "Without SAE" / "With SAE" panels and the probability comparison;
+* five metric tiles with hover tooltips;
+* a held-out line marked "Held-out … (not your input)".
+
+Behaviour:
+* The first suggestion runs as soon as the model is ready.
+* Switching tabs reruns the last prompt on the other model.
+* While a request runs, a pulsing dots animation shows and the old result dims. Errors appear inline.
+* The static prompt sidebar and the `lib/data.ts` import are removed.
+
+**Tests:**
+* vitest 8/8, with a mocked API.
+* Browser 17/17 against the live API: typed and suggested prompts on both models equal a direct `/api/predict` call
+  value for value, and repeat identically; the GPT-2 suggestion equals the verified recording; over-limit input is
+  refused inline; no overflow at 1280 or 390 px; no console errors.
+* Backend 12/12.
+
+**KL check:** for "…capital of Germany is", the page shows KL 0.185, matching the displayed Berlin 44.3 % → 24.6 % and
+the recording.
+
+**Next:** the user reviews the page. Pushing or merging needs approval. The `@reboot` crontab is still open.

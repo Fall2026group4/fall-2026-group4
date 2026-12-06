@@ -912,3 +912,23 @@ presigned links, credentials, private download scripts, bucket locations or chec
 * **Unchanged:** `service.py` and every file in the verification hash (`verification_report.json` still valid); all
   research results, the manuscript and `website/`.
 
+## 2026-12-06: Splice Lab live playground (branch `demo/splice-lab`; no research result changed)
+* **Added:**
+  * `splice_lab/backend/live.py`: live inference for both models;
+  * `splice_lab/backend/server.py`: a new FastAPI playground API;
+  * `splice_lab/scripts/verify_live.py`: gates L1–L8;
+  * `splice_lab/data/live_verification.json`;
+  * `splice_lab/data/live_verification_bf16_superseded.json`: the bf16 run, kept as evidence for the float32 decision;
+  * `splice_lab/scripts/run_backend.sh`: restored.
+* **Modified:**
+  * `start_tmux.sh`: `api` and `site` windows;
+  * frontend: playground `App.tsx`, `lib/api.ts`, `lib/format.ts`, `lib/types.ts`, tests, `e2e.mjs`, `vite.config.ts`
+    (`/api` proxy);
+  * `backend/tests/test_backend.py`: input cleaning and report-hash tests;
+  * `splice_lab/README.md` and `splice_lab/PROGRESS.md`;
+  * `docs/RESEARCH_PROGRESS.md` (§73) and `docs/RESEARCH_ROADMAP.md`.
+* **Removed:** `frontend/src/lib/data.ts`, the static prompt sidebar.
+  * **Reason:** the user asked for a live playground for arbitrary input.
+* **Unchanged:** `service.py` and the G1–G17 verification; the recordings `demo_*.json`, now used by gate L2 and for the
+  held-out references; all research results, the manuscript and `website/`.
+

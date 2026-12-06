@@ -1983,3 +1983,18 @@ result); the report labels every result it reports.
     * The fp32 recompute gives the same top tokens on all prompts. 15/16 same top token.
   * **Observation (illustrative, not a measurement):** running on an A10G (native bf16) instead of M6's T4 changes
     M6's per-document KL by about 0.001 nats per prediction; the mean difference across 64 documents is 0.0002.
+* **Replaced again (2026-12-06): live playground.** Evidence status: deliverable; no new scientific claim.
+  * Visitors type any prompt. Live inference runs for GPT-2 (L8 TopK s42) and Gemma (layer 12, Gemma Scope 16k/82,
+    float32), without vs with the SAE.
+  * Per-input metrics, all at the final position: top token preserved, confidence change, KL, reconstruction cosine,
+    and relative error.
+  * **Verification gates L1–L8 passed** (`splice_lab/data/live_verification.json`):
+    * live = verified recordings;
+    * independent recomputation ≤ 1e-4 on 12 arbitrary prompts;
+    * spliced activations inspected (BOS untouched);
+    * bit-identical repeats;
+    * the live float32 Gemma code reproduces R3's committed fp32 reference per-document sums to 1.2e-6 relative.
+  * **Precision finding (exploratory):** in bf16, Gemma's final-position logits produce exact probability ties. The top
+    token differed from float32 on 2 of 12 arbitrary prompts, and shown probabilities differed by up to 1.2 percentage
+    points. For per-prompt displays, bf16 is not precise enough to call near-ties; aggregate metrics are unaffected
+    (R3 Q0b).

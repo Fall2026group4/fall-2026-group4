@@ -528,9 +528,10 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
 ## 2026-12-05 (presentation deliverable: Splice Lab demo, branch `demo/splice-lab`)
 * DONE (2026-12-05; all phases 0–7 complete, see `splice_lab/PROGRESS.md`). Optional follow-ups: rehearse the
   presentation through the laptop SSH tunnel; decide whether to merge `demo/splice-lab` (needs the user's approval).
-* IN PROGRESS (2026-12-06): live interactive playground (any prompt, GPT-2 and Gemma, without vs with SAE, per-input
-  metrics), with verification gates L1–L8. Plan: `splice_lab/PROGRESS.md`, "Live playground". Supersedes the next item.
-* DONE (2026-12-06, local commits only): two-model interactive demo (GPT-2 / Gemma, without vs with SAE, verified
+* DONE (2026-12-06, local commits only): live interactive playground (any prompt, GPT-2 and Gemma, without vs with
+  SAE, per-input metrics). Gates L1–L8 passed; Gemma served in float32. See `splice_lab/PROGRESS.md`, "Live
+  playground". OPEN: user review; push or merge of `demo/splice-lab` only with approval. Supersedes the next item.
+* SUPERSEDED (2026-12-06): two-model interactive demo (GPT-2 / Gemma, without vs with SAE, verified
   precomputed next-token examples, Gemma reproduction gate against M6 and fp32). See `splice_lab/PROGRESS.md`,
   "Two-model demo". OPEN: user review; push or merge of `demo/splice-lab` only with approval. Supersedes the next item.
 * SUPERSEDED (2026-12-06): simplify the Splice Lab into a plain research website.
