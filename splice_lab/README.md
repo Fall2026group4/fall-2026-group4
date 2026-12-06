@@ -1,107 +1,78 @@
-# Splice Lab: run, verify, stop, restart
+# SAE Faithfulness website: build, run, verify
 
-The SAE Faithfulness presentation demo has three parts:
-* a FastAPI backend that runs GPT-2 Small with an SAE reconstruction spliced in;
-* a React site;
-* verified research data.
+A static research website (React + Vite + Tailwind, dark theme) with five sections: Overview, Architecture,
+Next-token prediction, Results and Limitations. It has no backend. The site is built from two verified data files,
+which are imported at build time:
 
-Progress and decisions are in `splice_lab/PROGRESS.md`. The plan is `docs/2026-12-05_DEMO_FRONTEND_BACKEND_PDF_PLAN.md`.
+| File | Written by | Contents |
+|---|---|---|
+| `data/research.json` | `scripts/export_research.py` | Research numbers read from committed result files. Each value carries its source path, that file's SHA-256 and an evidence label. |
+| `data/examples.json` | `scripts/build_examples.py` | GPT-2 next-token predictions without and with the SAE, for 12 fixed prompts. |
+
+Progress, decisions and the live-inference investigation are in `splice_lab/PROGRESS.md`.
 
 ```
 splice_lab/
-  backend/          config, catalog, service (the computation), server (FastAPI), verify (gates), record_fallback
-  scripts/          run_backend.sh, run_frontend.sh, export_research.py
-  data/             catalog.json, research.json, verification_report.json, fallback/   (served to the site)
-  frontend/         Vite + React + Tailwind site; e2e/e2e.mjs browser test
-  .env              machine-local paths (gitignored)
+  backend/     service.py (verified splicing computation), verify.py (gates G1–G17), catalog, tests
+  scripts/     build_examples.py, build_site_diagram.py, export_research.py, run_frontend.sh, start_tmux.sh
+  data/        research.json, examples.json, verification_report.json, catalog.json
+  frontend/    the site; e2e/e2e.mjs browser test
+  pdf/         research-explanation PDF and number checker
 ```
 
-## One-time setup (already done on the EC2 instance)
+## Run
 
-* **Isolated venv:** `~/sae-project/splice-lab-venv`.
-  * Created with `/usr/bin/python3.14 -m venv --without-pip`.
-  * A file `zz_research_venv.pth` adds `~/sae-project/venv/lib/python3.14/site-packages`, so the research venv is reused
-    read-only.
-  * fastapi, starlette, annotated_doc and uvicorn were installed into this venv only, with
-    `pip install --no-deps --target`.
-* **Frontend:** `cd splice_lab/frontend && npm ci`. Node 22.12 comes from `~/.nvm`.
-* **`splice_lab/.env`** sets `SPLICE_LAB_ARTIFACT_ROOT`, the checkout that holds the gitignored checkpoints and
-  activation caches. The backend only reads from it.
+```bash
+~/sae-project/splice-lab/splice_lab/scripts/start_tmux.sh
+```
 
-## Run (tmux session `sae-demo`)
+* This starts the tmux session `sae-demo` and serves the site on `127.0.0.1:5173`. It does nothing if the session is
+  already running.
+* Start-up takes about 5 s (type check, build, then `vite preview`).
+* Attach with `tmux attach -t sae-demo`. Stop with Ctrl-C in the `site` window.
 
-**One command:** `~/sae-project/splice-lab/splice_lab/scripts/start_tmux.sh` creates the session and starts both servers.
-It does nothing if the session already exists.
-* The page renders at once.
-* The backend reports `starting` for about 25 s after a cold boot, then turns LIVE by itself.
+To view the site from a laptop, use either:
+* **VS Code Remote-SSH:** forward port 5173 in the Ports panel.
+* **SSH:** run `ssh -N -L 5173:127.0.0.1:5173 <user>@<ec2-host>`.
 
-**Start automatically after a reboot or EC2 stop/start.** tmux does not survive either. Add this once:
+Then open http://localhost:5173.
+
+**Start after every reboot.** tmux does not survive a reboot or an EC2 stop/start. Add this crontab entry once:
 
 ```bash
 (crontab -l 2>/dev/null; echo '@reboot $HOME/sae-project/splice-lab/splice_lab/scripts/start_tmux.sh >> $HOME/sae-project/splice-lab/splice_lab/logs/start_tmux.log 2>&1') | crontab -
 ```
 
-To start the two servers by hand instead:
-
-```bash
-tmux attach -t sae-demo                    # windows: implementation, backend, frontend, verification, logs
-# backend window:
-cd ~/sae-project/splice-lab && splice_lab/scripts/run_backend.sh            # 127.0.0.1:8000
-# frontend window:
-cd ~/sae-project/splice-lab && splice_lab/scripts/run_frontend.sh           # 127.0.0.1:5173 (build + preview)
-```
-
-The site proxies `/v1` to the backend, so the laptop needs only one tunnel:
-
-```bash
-# on the laptop
-ssh -N -L 5173:127.0.0.1:5173 <user>@<ec2-host>      # add -i <key.pem> as usual
-# then open http://localhost:5173
-```
-
-The status chip at the top right shows where the numbers come from:
-* **LIVE:** the backend is up and verified for the running code.
-* **RECORDED:** the backend is unreachable or unverified. The site replays saved outputs of the verified backend for 4
-  prompts × 25 SAEs.
-* **OFFLINE:** there is no backend and no recording.
-
-Use "use recordings" in the header to rehearse the fallback.
-
-## Verify (required before the backend serves anything)
+## Rebuild the verified data (only if the research changes)
 
 ```bash
 source splice_lab/.env; export SPLICE_LAB_ARTIFACT_ROOT
-$SPLICE_LAB_VENV/bin/python -m pytest -q splice_lab/backend/tests     # 10 CPU unit tests
-$SPLICE_LAB_VENV/bin/python -m splice_lab.backend.verify               # gates G1–G17, about 30 min on the A10G
-$SPLICE_LAB_VENV/bin/python -m splice_lab.backend.record_fallback      # after verify passes
-$SPLICE_LAB_VENV/bin/python splice_lab/scripts/export_research.py      # research.json from committed results
+$SPLICE_LAB_VENV/bin/python -m pytest -q splice_lab/backend/tests          # 10 unit tests
+$SPLICE_LAB_VENV/bin/python -m splice_lab.backend.verify                    # gates G1–G17, about 30 min on the A10G
+$SPLICE_LAB_VENV/bin/python splice_lab/scripts/build_examples.py            # refuses to overwrite examples.json
+$SPLICE_LAB_VENV/bin/python splice_lab/scripts/export_research.py
+python3 splice_lab/scripts/build_site_diagram.py                            # site copy of the draw.io diagram
 ```
 
-* `verify` writes `data/verification_report.json` with the hash of every file that defines the computation.
-* `/v1/next-token` answers 503 unless that report passed for exactly the code that is running.
-* So any code change requires re-verification, and then a backend restart.
+**What `build_examples.py` does.**
+* It runs only if `verification_report.json` matches the code hash of the splicing computation.
+* It computes each example with the verified research path: TransformerLens, the research `Splicer`, and the
+  checkpoint SHA-256 checked against the registry.
+* It recomputes each example independently: Hugging Face GPT-2, a hand-written SAE forward pass, and fp64 softmax.
+* It fails unless every shown probability agrees within 1e-4.
 
-Frontend checks, with the backend and site running:
+**Site tests.** With the site running:
 
 ```bash
 cd splice_lab/frontend && npx vitest run && node e2e/e2e.mjs http://127.0.0.1:5173 ../screenshots
 ```
 
-## Stop and restart
+**PDF.** Rebuild with `python splice_lab/pdf/build_pdf.py`, then check with `python splice_lab/pdf/check_pdf_numbers.py`.
 
-* **Stop:** press Ctrl-C in the `backend` or `frontend` tmux window.
-* **Restart:** press up-arrow and Enter in the same window.
-* **If a port is still taken:** run `fuser -k 8000/tcp` or `fuser -k 5173/tcp`.
-* **After an SSH disconnect:** nothing stops, because tmux keeps both servers running. Re-open the tunnel and reload
-  the page.
+## Data rules
 
-## Data integrity rules
-
-* No checkpoint is ever served or committed. The GoT-fine-tuned checkpoints are held back (see
-  `docs/checkpoint_release/LICENSING.md`), so the backend binds to 127.0.0.1 only.
-* The site has no hardcoded scientific numbers. Values come from:
-  * the live API;
-  * `data/fallback/`, outputs of the verified backend that are checked to reproduce;
-  * `data/research.json`, read from committed result files, where every value carries an evidence label and its
-    source file's SHA-256.
-* Verification and recording read OWT validation rows only. No test row is read.
+* The site contains no hand-typed scientific numbers.
+* No checkpoint is committed or served.
+* Verification and examples read OWT validation rows and hand-written prompts only. No test row is read.
+* The diagram is a recoloured copy of `architecture/diagrams/sae_faithfulness_architecture.svg`. The research file is
+  not modified.

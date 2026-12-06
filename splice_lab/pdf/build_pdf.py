@@ -4,7 +4,8 @@
 Every number in the PDF comes from the generated files. main.tex itself contains no hand-typed result numbers;
 check_pdf_numbers.py enforces this. The generated files are:
 * generated/values.tex: one \\V{key} value per number, read from splice_lab/data/research.json, which
-  export_research.py reads from committed result files, and from verification_report.json and fallback/index.json;
+  export_research.py reads from committed result files, and from verification_report.json and examples.json
+  (scripts/build_examples.py: verified backend plus an independent recomputation);
 * generated/tab_*.tex: tables;
 * generated/fig_*.pdf: figures.
 
@@ -51,7 +52,7 @@ def tex_escape(s):
             .replace('–', '--').replace('‖', '$\\|$').replace('≤', '$\\le$').replace('×', '$\\times$'))
 
 
-def values(R, rep, fb):
+def values(R, rep, ex):
     L = R['layers']
     for l in LAYERS:
         put(f'gotauroc-L{l}', f(L[l]['got_original_auroc']['v'], 2))
@@ -115,9 +116,17 @@ def values(R, rep, fb):
     put('ver-p50', f"{gates['G14']['details']['latency_ms_p50']:.0f}")
     put('ver-date', rep['generated_utc'][:10])
     put('ver-hash', rep['code_hash'][:12])
-    put('fb-n', len(fb['files']))
-    put('fb-prompts', len(fb['prompts']))
-    put('fb-saes', len(fb['sae_ids']))
+    n_same = sum(e['same_top_token'] for e in ex['examples'])
+    put('ex-n', len(ex['examples']))
+    put('ex-same', n_same)
+    put('ex-changed', len(ex['examples']) - n_same)
+    put('ex-layer', ex['sae']['layer'])
+    put('ex-width', f"{ex['sae']['width']:,}")
+    put('ex-k', ex['sae']['k'])
+    put('ex-seed', ex['sae']['seed'])
+    put('ex-dp', f"{ex['check']['max_abs_prob_diff']:.0e}".replace('e-0', 'e-'))
+    put('ex-top1', f"{100 * ex['reference']['top1_agreement']:.1f}")
+    put('ex-npred', f"{ex['reference']['n_predictions']:,}")
     put('rev', R['generated_from_git_revision'][:8])
     put('ref-ndocs', R['reference_distribution']['by_sae']['L8/base/topk']['n_docs'])
     for q in ('p10', 'p50', 'p90'):
@@ -233,14 +242,35 @@ def figures(R):
     plt.close(fig)
 
 
+def examples_table(ex):
+    """tab_examples.tex: every next-token example, top token and probability without and with the SAE."""
+    def esc(t):
+        t = t.replace('\\', '\x00')                      # placeholder so the inserted braces are not escaped
+        for a, r in (('&', '\\&'), ('%', '\\%'), ('$', '\\$'), ('#', '\\#'), ('_', '\\_'), ('{', '\\{'), ('}', '\\}'),
+                     ('~', '\\textasciitilde{}'), ('^', '\\textasciicircum{}')):
+            t = t.replace(a, r)
+        t = t.replace('\x00', '\\textbackslash{}')
+        return t.replace('\n', '(newline)').strip() or '(space)'
+    rows = [r'\begin{tabular}{@{}p{0.47\linewidth}llll@{}}', r'\toprule',
+            r'Prompt & \multicolumn{2}{l}{Without SAE} & \multicolumn{2}{l}{With SAE}\\', r'\midrule']
+    for e in ex['examples']:
+        o, s = e['without_sae'][0], e['with_sae'][0]
+        mark = '' if e['same_top_token'] else r' $\ast$'
+        rows.append(f"{esc(e['prompt'])}{mark} & \\texttt{{{esc(o['token'])}}} & {100 * o['p']:.1f}\\% & "
+                    f"\\texttt{{{esc(s['token'])}}} & {100 * s['p']:.1f}\\%\\\\")
+    rows += [r'\bottomrule', r'\end{tabular}']
+    (GEN / 'tab_examples.tex').write_text('\n'.join(rows) + '\n')
+
+
 def main():
     GEN.mkdir(parents=True, exist_ok=True)
     R = json.loads((DATA / 'research.json').read_text())
     rep = json.loads((DATA / 'verification_report.json').read_text())
-    fb = json.loads((DATA / 'fallback/index.json').read_text())
-    assert rep['all_critical_passed'] and fb['reproduced']
-    values(R, rep, fb)
+    ex = json.loads((DATA / 'examples.json').read_text())
+    assert rep['all_critical_passed'] and ex['check']['max_abs_prob_diff'] <= ex['check']['tolerance_prob']
+    values(R, rep, ex)
     tables(R)
+    examples_table(ex)
     figures(R)
     subprocess.run(['latexmk', '-pdf', '-interaction=nonstopmode', '-quiet', 'main.tex'], cwd=PDF, check=True)
     print(f'built {PDF / "main.pdf"} with {len(VALUES)} generated values')
