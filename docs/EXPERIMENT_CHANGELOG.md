@@ -947,3 +947,13 @@ presigned links, credentials, private download scripts, bucket locations or chec
   * `data/live_verification_v1_superseded.json`: the previous single-SAE report, kept.
 * **Removed from the page:** the "Without SAE" panel and the probability-comparison panel.
 
+## 2026-12-06: Splice Lab paragraph generation, commit 1 (branch `demo/paragraph-gen`; no research result changed)
+* **Modified:**
+  * `splice_lab/frontend/src/App.tsx`: Predict waits until every model has loaded (status "Loading Gemma-2-2B…").
+    **Reason:** a request sent during Gemma's load took ~48 s and the page showed loading dots without explanation.
+  * `splice_lab/frontend/src/lib/api.ts`: request timeouts (predict 60 s, health 10 s) with an error message.
+  * `splice_lab/PROGRESS.md`: plan and gates G1–G8 for paragraph generation, written before implementation.
+  * `docs/RESEARCH_ROADMAP.md`, `docs/RESEARCH_PROGRESS.md` (§74): status.
+* **Tests:** vitest 8/8; backend 12/12; `src/tests` 289 passed, 8 failed, 1 skipped. The same 8 fail unchanged in the
+  untouched `demo/splice-lab` worktree (CPU/GPU device mismatch in `test_followup_part3.py`, one regex in
+  `test_gemma_r3_ladder.py`): pre-existing, unrelated to this change.

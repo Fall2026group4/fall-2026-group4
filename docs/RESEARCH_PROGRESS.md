@@ -2006,3 +2006,16 @@ result); the report labels every result it reports.
     (`relative_sq_error`) and L0 over the prompt; held-out top-1 in a separate row.
   * **Gates L1–L8 passed:** each GPT-2 SAE equals the verified `SpliceService` (≤ 1.3e-7), and independent paths agree
     within 6e-5.
+
+## 74. Splice Lab paragraph generation (2026-12-06). Status: IN PROGRESS (deliverable, not an experiment)
+
+* **Branch:** `demo/paragraph-gen`, created from 683b1db (the three-architecture playground the user identified as
+  their version) with the user's approval; `demo/splice-lab` is untouched. Local commits only.
+* **Startup fix:** a prediction sent while Gemma-2-2B was still loading took ~48 s (measured) and the page had no
+  request timeout. The page now waits until both models have loaded and requests time out with a message.
+* **Planned:** greedy paragraph generation (64/128/256 tokens) for the original model and every available SAE, with
+  the SAE applied at every non-BOS position under a KV cache; free-running and teacher-forced metrics reported
+  separately. Plan and gates G1–G8: `splice_lab/PROGRESS.md`, "Paragraph generation".
+* **Evidence label:** deliverable. Generated paragraphs are qualitative and are not evidence of truth-information or
+  causal preservation.
+

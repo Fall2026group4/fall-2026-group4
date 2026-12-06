@@ -753,3 +753,72 @@ flip.
 
 This is a single prompt and is not evidence about architectures; the held-out row is the evidence.
 
+
+## Paragraph generation (2026-12-06): plan, written before implementation
+
+Branch `demo/paragraph-gen` (local), created from 683b1db with the user's approval; `demo/splice-lab` is untouched.
+Evidence status: deliverable; no new scientific claim. Generated paragraphs are qualitative and are **not** evidence of
+truth-information or causal preservation.
+
+**Request.** Besides next-token prediction, a "Full paragraph" mode: greedy autoregressive continuation of 64, 128 or
+256 new tokens for the original model and for each available SAE, shown in the existing three cards, with the
+original model's paragraph as the reference, streamed while it is generated, and sequence-level metrics. Both models
+live (approved). The design, next-token mode and its metrics stay unchanged.
+
+**Startup fix carried over (commit 1).** A prediction sent while Gemma was still loading in the same process took
+~48 s instead of ~0.2 s (measured), and the request had no timeout, so the page showed loading dots. The page now waits
+until every model has loaded ("Loading Gemma-2-2B…") and requests time out (predict 60 s, health 10 s) with a message.
+
+**Backend design** (`splice_lab/backend/generation.py`, new; `live.py` and its verification hash unchanged).
+* Reuses the loaded `GPT2Live` / `GemmaLive` objects: same tokenisation, checkpoints (SHA-checked), sites
+  (GPT-2 `blocks.8.hook_resid_pre`, Gemma layer-12 `resid_post`), SAE functions and float32/determinism settings. No
+  additional checkpoint is loaded.
+* Streams: the original model, and one stream per available SAE (GPT-2: ReLU, TopK, JumpReLU; Gemma: JumpReLU).
+  Identical prompt tokens and identical decoding for every stream: **greedy (argmax)**, no sampling, no temperature,
+  no repetition penalty; stop at EOS or at the token budget.
+* **SAE throughout generation:** the reconstruction replaces the activation at every non-BOS position, prompt and
+  generated tokens alike (research protocol); BOS never.
+* **KV cache:** each stream keeps its own cache. Prefill runs the prompt with the splice at positions 1..n−1; each
+  decode step runs one new token with the splice applied to that position. Because the SAE acts per position and the
+  model is causal, this is mathematically identical to recomputing the whole spliced sequence at every step; it is
+  verified numerically (G2).
+* **Context limits** (prompt + generated tokens, BOS excluded): GPT-2 ≤ 127 (the SAEs' 128-token training context),
+  Gemma ≤ 1023 (research context). The budget is min(requested, limit − prompt tokens); if it is cut, the response
+  says so ("context limit"). A prompt with no room left is refused with a message.
+* **Streaming:** `POST /api/generate` returns server-sent events: `start` (prompt tokens, effective budget), one
+  `step` per position with each stream's new token, `done` (stop reasons and metrics), or `error`. The GPU lock is
+  taken per step, so next-token requests are not blocked for the whole generation. A client disconnect stops it.
+
+**Metrics** (free-running and teacher-forced are kept apart; distributions conditioned on different generated
+prefixes are never compared):
+* *Free-running* (each stream continues its own text; descriptive): identical prefix with the original (tokens before
+  the first divergence), tokens generated and stop reason, repeated 4-gram rate of the continuation.
+* *Teacher-forced on the original model's continuation* (same prefixes for every model; one uncached forward pass of
+  prompt + original continuation, as in the research pipeline), averaged over the generated positions: KL(p_original
+  ‖ p_SAE), top-1 agreement with the original, NLL increase of the original continuation under the SAE
+  (nats/token); reconstruction cosine, normalized error and L0 over all replaced positions of that sequence.
+
+**Verification** (`splice_lab/scripts/verify_generation.py` → `data/generation_verification.json`; `/api/generate`
+answers 503 unless it passed for the current code hash). Prompts fixed before the first run: "The cat sat on the",
+"Water freezes at zero degrees", "def fibonacci(n):", "In conclusion, the results of the experiment suggest that", a
+~90-token GPT-2 prompt (context-cap case) and a ~700-token Gemma prompt.
+
+| Gate | Check |
+|---|---|
+| G1 | Consistency with next-token: the first generated token of every stream equals the argmax of the verified `/api/predict` pipeline for the same prompt, and the prefill log-probs equal its log-probs (max \|Δ\| ≤ 1e-5 GPT-2, ≤ 1e-4 Gemma) |
+| G2 | KV-cached = uncached: every stream, both models, at the full budget, token-for-token identical to a reference that recomputes the full spliced sequence at every step with the existing next-token code. A divergence is acceptable only at a near-tie (reference top-2 margin ≤ 1e-4 nats GPT-2, ≤ 1e-3 Gemma), listed; max \|Δ log p\| of the chosen tokens on matched steps ≤ 1e-4 (GPT-2), 1e-3 (Gemma) |
+| G3 | Identity control: an identity "SAE" stream reproduces the original stream token-for-token under caching |
+| G4 | Positions: per step, the hook replaces exactly the new non-BOS positions (prefill n−1, decode 1); BOS never |
+| G5 | Context and stop rules: prompt + generated ≤ limit; budgets cut and reported; EOS stops a stream |
+| G6 | Teacher-forced metrics: an independent recomputation (separate hook code) agrees within 1e-5 (GPT-2) / 1e-4 (Gemma); at the last prompt position the teacher-forced KL equals the next-token KL of `/api/predict` |
+| G7 | Repeatability: two runs bit-identical |
+| G8 | Recorded: latency (prefill, ms/token, total for 64/128/256), peak GPU memory, reliability over all runs |
+
+**Fallback.** After verification, outputs for the suggested prompts × {64, 128, 256} × both models are recorded with
+the verified code (`data/generation_recordings.json`). The page shows a recording only when live generation is
+unavailable (server down, model failed, timeout) and the prompt is recorded, labelled "Recorded output (not live)".
+If Gemma proves too slow or unreliable at 256 tokens, its budget or mode is reduced and recorded here as a deviation.
+
+**Frontend** (after the backend gates pass): a compact Next token / Full paragraph toggle and a 64/128/256 selector
+inside the input box; Predict becomes Generate; the original model's paragraph as a compact reference; the three
+cards show the streamed paragraphs; a sequence-metrics table with the two groups labelled. Next-token mode unchanged.

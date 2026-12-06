@@ -181,7 +181,10 @@ export function App() {
   }, []);
 
   const info = health?.models[model];
-  const ready = !!health?.verified && info?.status === 'ready';
+  // Predictions wait until every model has loaded: a request sent while another model is still loading in the same
+  // process can take ~50 s instead of ~0.2 s.
+  const loadingOther = health ? Object.values(health.models).find((m) => m !== info && m.status === 'loading') : undefined;
+  const ready = !!health?.verified && info?.status === 'ready' && !loadingOther;
 
   const run = useCallback(async (m: ModelKey, t: string) => {
     if (!t.trim()) { setError('Type a prompt first.'); return; }
@@ -239,6 +242,7 @@ export function App() {
     : !health.verified ? 'Inference is not verified for this code'
     : info?.status === 'loading' ? `Loading ${info.label}…`
     : info?.status === 'error' ? `${info.label} is unavailable`
+    : loadingOther ? `Loading ${loadingOther.label}…`
     : null;
   const label = TABS.find((t) => t.key === model)!.label;
 
