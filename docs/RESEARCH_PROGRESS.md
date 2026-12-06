@@ -1967,3 +1967,19 @@ result); the report labels every result it reports.
     * Browser suite 21/21; backend unit tests 10/10; vitest 6/6.
   * **Not done:** the `@reboot` crontab entry for automatic start was not installed (permission denied); the user has
     to add it.
+* **Replaced (2026-12-06): two-model interactive demo.** Evidence status: deliverable; no new scientific claim.
+  * **Live inference removed** after an audit. The computation was correct: it matched an independent HF pipeline to
+    ≤1e-5. The "near-zero KL" was a display issue: the headline KL excluded the final position, the bars were
+    max-scaled, and KL in nats is small for moderate shifts.
+  * **Page:** one page, GPT-2 Small and Gemma-2-2B tabs, 16 fixed prompts, without vs with SAE, precomputed by
+    `splice_lab/scripts/build_demo_data.py`.
+  * **GPT-2** (L8 TopK s42): verified SpliceService plus an independent HF path (max |dp| 7.2e-6). 9/16 same top
+    token.
+  * **Gemma** (layer 12, Gemma Scope 16k/82, the M6 SAE):
+    * M6 code, with the npz SHA equal to M6 V5.
+    * A reproduction gate over 64 M6 Pile documents: equivalent to M6 (T4) on ΔCE, KL and top-1, and to the R3 fp32
+      reference on ΔCE and KL, using R3's ±0.005 CI test.
+    * Top-1 against fp32 is +0.003 (CI upper 0.0058). It is descriptive only, as M6's own run in R3 Q0b was too.
+    * The fp32 recompute gives the same top tokens on all prompts. 15/16 same top token.
+  * **Observation (illustrative, not a measurement):** running on an A10G (native bf16) instead of M6's T4 changes
+    M6's per-document KL by about 0.001 nats per prediction; the mean difference across 64 documents is 0.0002.

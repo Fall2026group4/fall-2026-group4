@@ -90,11 +90,28 @@ def compare(name, research, independent, tol):
     return dp
 
 
-def example(prompt, orig, sae, kl):
+def example(prompt, orig, sae, kl, p_without, p_with):
+    """p_without / p_with: token id -> probability for every token in either top-5 list (research path)."""
+    ids = list(dict.fromkeys([t['token_id'] for t in orig] + [t['token_id'] for t in sae]))
+    name = {t['token_id']: t['token'] for t in orig + sae}
+    union = sorted(({'token': name[i], 'token_id': i, 'p_without': p_without[i], 'p_with': p_with[i]} for i in ids),
+                   key=lambda t: -t['p_without'])
     return {'prompt': prompt,
             'without_sae': [{'token': t['token'], 'p': t['p']} for t in orig],
             'with_sae': [{'token': t['token'], 'p': t['p']} for t in sae],
+            'union': union,
             'same_top_token': orig[0]['token_id'] == sae[0]['token_id'], 'kl_final': kl}
+
+
+def check_union(name, e, p_without_ind, p_with_ind, tol):
+    """Both probabilities of every union token must match the independent path. Strips token ids. Returns max |dp|."""
+    dp = 0.0
+    for t in e['union']:
+        i = t.pop('token_id')
+        dp = max(dp, abs(t['p_without'] - float(p_without_ind[i])), abs(t['p_with'] - float(p_with_ind[i])))
+    if dp > tol:
+        raise SystemExit(f'{name}: union probabilities differ from the independent path (max |dp| {dp:.2e} > {tol})')
+    return dp
 
 
 def write(path: Path, payload: dict):
@@ -167,7 +184,9 @@ def build_gpt2(out: Path):
         kl_ind = float((lo.exp() * (lo - ls)).sum())
         if abs(kl_ind - r['final']['kl_sae']) > 1e-4:
             raise SystemExit(f'GPT-2 {text!r}: final KL {r["final"]["kl_sae"]:.6f} vs independent {kl_ind:.6f}')
-        examples.append(example(text, orig, sae, r['final']['kl_sae']))
+        examples.append(example(text, orig, sae, r['final']['kl_sae'],
+                                {t['token_id']: t['p_original'] for t in u}, {t['token_id']: t['p_sae'] for t in u}))
+        worst = max(worst, check_union(f'GPT-2 {text!r}', examples[-1], lo.exp(), ls.exp(), 1e-4))
         print(f"  gpt2  {'same   ' if examples[-1]['same_top_token'] else 'CHANGED'} {text!r}: {orig[0]['token']!r} -> {sae[0]['token']!r}", flush=True)
 
     row = [x for x in csv.DictReader(open(ref_csv)) if x['checkpoint_sha256'] == e['sha256'] and x['intervention'] == 'sae_reconstruction']
@@ -330,12 +349,16 @@ def build_gemma(out: Path, n_repro_docs=64):
             raise SystemExit(f'Gemma identity splice changed the logits for {text!r}')
         lo, ls = lo_full[0, -1].float().log_softmax(-1), ls_full[0, -1].float().log_softmax(-1)
         orig, sae_top = top_tokens(lo.exp(), decode), top_tokens(ls.exp(), decode)
-        orig_ind = top_tokens(run(ids).logits[0, -1].float().softmax(-1), decode)
+        po_ind = run(ids).logits[0, -1].float().softmax(-1)
+        orig_ind = top_tokens(po_ind, decode)
         ls_ind = independent_logits(ids)
         worst = max(worst, compare(f'Gemma {text!r} original', orig, orig_ind, 1e-3),
                     compare(f'Gemma {text!r} with SAE', sae_top, top_tokens(ls_ind.exp(), decode), 1e-3))
         kl = float((lo.exp() * (lo - ls)).sum())
-        examples.append(example(text, orig, sae_top, kl))
+        po, psae = lo.exp(), ls.exp()
+        ids_u = {t['token_id'] for t in orig + sae_top}
+        examples.append(example(text, orig, sae_top, kl, {i: float(po[i]) for i in ids_u}, {i: float(psae[i]) for i in ids_u}))
+        worst = max(worst, check_union(f'Gemma {text!r}', examples[-1], po_ind, ls_ind.exp(), 1e-3))
         examples[-1]['_ids'] = {id(examples[-1]['without_sae']): [t['token_id'] for t in orig],
                                 id(examples[-1]['with_sae']): [t['token_id'] for t in sae_top]}
         print(f"  gemma {'same   ' if examples[-1]['same_top_token'] else 'CHANGED'} {text!r}: {orig[0]['token']!r} -> {sae_top[0]['token']!r}", flush=True)

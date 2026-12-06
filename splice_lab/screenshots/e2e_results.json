@@ -1,71 +1,46 @@
 {
  "base": "http://127.0.0.1:5173",
- "date": "2026-12-06T14:21:32.983Z",
+ "date": "2026-12-06T14:39:34.761Z",
  "results": [
   {
    "name": "page loads",
    "ok": true,
-   "detail": "load 56 ms, first contentful paint ? ms"
+   "detail": "load 55 ms, first contentful paint ? ms"
   },
   {
-   "name": "section #overview rendered",
+   "name": "exactly two model tabs",
+   "ok": true,
+   "detail": "GPT-2 Small | Gemma-2-2B"
+  },
+  {
+   "name": "only tabs and prompts are controls",
+   "ok": true,
+   "detail": "18 buttons"
+  },
+  {
+   "name": "no live-inference or technical controls",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "section #architecture rendered",
+   "name": "GPT-2 Small: every prompt shows exactly the verified data",
    "ok": true,
-   "detail": ""
+   "detail": "16/16 prompts exact"
   },
   {
-   "name": "section #next-token rendered",
+   "name": "GPT-2 Small: held-out agreement shown from data",
    "ok": true,
-   "detail": ""
+   "detail": "TopK SAE at layer 8, 3,072 features · keeps the top prediction on 78.2% of 12,600 held-out tokens"
   },
   {
-   "name": "section #results rendered",
+   "name": "Gemma-2-2B: every prompt shows exactly the verified data",
    "ok": true,
-   "detail": ""
+   "detail": "16/16 prompts exact"
   },
   {
-   "name": "section #limitations rendered",
+   "name": "Gemma-2-2B: held-out agreement shown from data",
    "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "navigation has five plain links",
-   "ok": true,
-   "detail": "Overview | Architecture | Next-token prediction | Results | Limitations"
-  },
-  {
-   "name": "architecture diagram loads and is large",
-   "ok": true,
-   "detail": "1392 px wide"
-  },
-  {
-   "name": "all examples shown",
-   "ok": true,
-   "detail": "12/12"
-  },
-  {
-   "name": "every displayed token and probability equals examples.json",
-   "ok": true,
-   "detail": "12/12 examples exact"
-  },
-  {
-   "name": "both preserved and changed predictions are shown",
-   "ok": true,
-   "detail": "7 preserved, 5 changed"
-  },
-  {
-   "name": "no live-inference controls remain",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "research tables render",
-   "ok": true,
-   "detail": ""
+   "detail": "JumpReLU SAE at layer 12, 16,384 features · keeps the top prediction on 85.7% of 253,632 held-out tokens"
   },
   {
    "name": "no horizontal overflow at 1280 px",
@@ -73,7 +48,7 @@
    "detail": ""
   },
   {
-   "name": "no page-level horizontal overflow at 390 px",
+   "name": "no horizontal overflow at 390 px",
    "ok": true,
    "detail": ""
   },

@@ -1,72 +1,75 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { App } from '../App';
-import { Num } from '../components/ui';
-import { examples, fmt, pct, research, tok } from '../lib/format';
+import { MODELS, pct, pp, tok } from '../lib/data';
 
 describe('formatting', () => {
-  it('never prints a number for missing values', () => {
-    expect(fmt(null)).toBe('—');
-    expect(fmt(Number.NaN)).toBe('—');
-    expect(fmt(0.12345)).toBe('0.123');
-  });
   it('shows tokens readably', () => {
     expect(tok(' Paris')).toBe('Paris');
     expect(tok(' ')).toBe('␣');
+    expect(tok('\n')).toBe('⏎');
   });
-  it('says "not measured" instead of inventing a value', () => {
-    render(<Num x={undefined} />);
-    expect(screen.getByText('not measured')).toBeInTheDocument();
+  it('formats probabilities and signed changes', () => {
+    expect(pct(0.4429)).toBe('44.3%');
+    expect(pp(0.032)).toBe('+3.2');
+    expect(pp(-0.12)).toBe('−12.0');
+    expect(pp(-0.0001)).toBe('0.0');
   });
 });
 
-describe('verified next-token examples', () => {
-  it('passed the independent check within tolerance', () => {
-    expect(examples.check.max_abs_prob_diff).toBeLessThanOrEqual(examples.check.tolerance_prob);
-  });
-  it('are internally consistent (sorted, top token flag correct, probabilities valid)', () => {
-    for (const e of examples.examples) {
-      for (const side of [e.without_sae, e.with_sae]) {
-        expect(side).toHaveLength(5);
-        side.forEach((t, i) => {
-          expect(t.p).toBeGreaterThan(0);
-          expect(t.p).toBeLessThanOrEqual(1);
-          if (i) expect(t.p).toBeLessThanOrEqual(side[i - 1].p);
-        });
-        expect(side.reduce((a, t) => a + t.p, 0)).toBeLessThanOrEqual(1 + 1e-9);
-      }
+describe('verified data', () => {
+  it.each(MODELS.map((m) => [m.label, m.demo] as const))('%s: checked, complete, labels consistent', (_, d) => {
+    expect(d.check.max_abs_prob_diff).toBeLessThanOrEqual(d.check.tolerance_prob);
+    expect(d.examples).toHaveLength(16);
+    for (const e of d.examples) {
       expect(e.same_top_token).toBe(e.without_sae[0].token === e.with_sae[0].token);
+      expect(e.without_sae).toHaveLength(5);
+      expect(e.with_sae).toHaveLength(5);
+      for (const t of [...e.without_sae, ...e.with_sae]) expect(e.union.some((u) => u.token === t.token)).toBe(true);
     }
   });
-  it('the page shows every example with exactly its stored tokens and probabilities', () => {
-    render(<App />);
-    const cards = screen.getAllByTestId('example');
-    expect(cards).toHaveLength(examples.examples.length);
-    for (const e of examples.examples) {
-      const card = cards.find((c) => c.textContent?.includes(e.prompt))!;
-      expect(card).toBeTruthy();
-      const tops = within(card).getAllByTestId('top-token').map((n) => n.textContent);
-      expect(tops).toEqual([tok(e.without_sae[0].token), tok(e.with_sae[0].token)]);
-      for (const t of [...e.without_sae, ...e.with_sae]) expect(card.textContent).toContain(pct(t.p));
-      expect(card.textContent).toContain(e.same_top_token ? 'Same prediction' : 'Prediction changed');
+  it('uses the same prompts for both models', () => {
+    expect(MODELS[0].demo.examples.map((e) => e.prompt)).toEqual(MODELS[1].demo.examples.map((e) => e.prompt));
+  });
+  it('includes preserved and changed predictions', () => {
+    for (const m of MODELS) {
+      const same = m.demo.examples.filter((e) => e.same_top_token).length;
+      expect(same).toBeGreaterThan(0);
+      expect(same).toBeLessThan(m.demo.examples.length);
     }
   });
 });
 
-describe('verified research export', () => {
-  it('every value carries an evidence label and a hashed source file', () => {
-    const walk = (o: unknown): void => {
-      if (o && typeof o === 'object') {
-        const v = o as Record<string, unknown>;
-        if ('v' in v && 'ev' in v) expect(Object.keys(research.sources)).toContain(v.src);
-        Object.values(v).forEach(walk);
-      }
-    };
-    walk(research.layers);
-  });
-  it('the page has no live-inference controls left', () => {
+describe('page', () => {
+  const tops = () => screen.getAllByTestId('top-token').map((n) => n.textContent);
+
+  it('has exactly two model tabs and no other controls', () => {
     render(<App />);
-    expect(screen.queryByText(/use recordings/i)).toBeNull();
-    expect(screen.queryByText(/^live$/i)).toBeNull();
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['GPT-2 Small', 'Gemma-2-2B']);
     expect(document.querySelectorAll('select, input, textarea')).toHaveLength(0);
+    expect(document.body.textContent).not.toMatch(/\bLIVE\b|seed|checkpoint|recording/i);
+  });
+
+  it('shows the selected prompt without and with the SAE, exactly as in the data', () => {
+    render(<App />);
+    for (const [mi, m] of MODELS.entries()) {
+      fireEvent.click(screen.getAllByRole('tab')[mi]);
+      m.demo.examples.forEach((e, i) => {
+        fireEvent.click(screen.getAllByTestId('prompt')[i]);
+        expect(tops()).toEqual([tok(e.without_sae[0].token), tok(e.with_sae[0].token)]);
+        const w = within(screen.getByTestId('panel-without'));
+        const s = within(screen.getByTestId('panel-with'));
+        e.without_sae.forEach((t) => expect(w.getAllByText(pct(t.p)).length).toBeGreaterThan(0));
+        e.with_sae.forEach((t) => expect(s.getAllByText(pct(t.p)).length).toBeGreaterThan(0));
+        expect(screen.getAllByTestId('shift-row')).toHaveLength(e.union.length);
+      });
+    }
+  });
+
+  it('keeps the selected prompt when switching models', () => {
+    render(<App />);
+    fireEvent.click(screen.getAllByTestId('prompt')[9]);
+    fireEvent.click(screen.getAllByRole('tab')[1]);
+    expect(screen.getByTestId('prompt-text').textContent).toContain(MODELS[1].demo.examples[9].prompt);
+    expect(screen.getAllByTestId('prompt')[9]).toHaveAttribute('aria-pressed', 'true');
   });
 });

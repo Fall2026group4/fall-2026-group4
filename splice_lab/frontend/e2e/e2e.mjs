@@ -1,15 +1,16 @@
-// End-to-end browser test of the static site (system Chrome through puppeteer-core).
+// End-to-end browser test of the two-model demo (system Chrome through puppeteer-core).
 //   node e2e/e2e.mjs [baseUrl] [outDir]
-// Checks: the five sections render; the architecture diagram loads; every example on the page shows exactly the
-// tokens and probabilities in data/examples.json; no live-inference controls remain; no console errors or failed
-// requests; no horizontal overflow at laptop width; load timing. Writes screenshots to outDir.
+// Checks: two tabs only; for every model and every prompt the page shows exactly the tokens and probabilities in
+// data/demo_{gpt2,gemma}.json; no live-inference or technical controls; no console errors or failed requests; no
+// horizontal overflow at 1280 and 390 px; load timing. Writes screenshots to outDir.
 import fs from 'node:fs';
 import puppeteer from 'puppeteer-core';
 
 const BASE = process.argv[2] ?? 'http://127.0.0.1:5173';
 const OUT = process.argv[3] ?? '../screenshots';
 fs.mkdirSync(OUT, { recursive: true });
-const ex = JSON.parse(fs.readFileSync(new URL('../../data/examples.json', import.meta.url)));
+const load = (f) => JSON.parse(fs.readFileSync(new URL(`../../data/${f}`, import.meta.url)));
+const MODELS = [['GPT-2 Small', load('demo_gpt2.json'), 'gpt2'], ['Gemma-2-2B', load('demo_gemma.json'), 'gemma']];
 const CHROME = process.env.CHROME ?? '/usr/bin/google-chrome';
 const results = [];
 const check = (name, ok, detail = '') => {
@@ -18,6 +19,7 @@ const check = (name, ok, detail = '') => {
 };
 const pct = (x) => `${(100 * x).toFixed(1)}%`;
 const tok = (s) => { const t = s.replace(/\n/g, '⏎').trim(); return t === '' ? '␣' : t; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
 try {
@@ -36,44 +38,49 @@ try {
   const fcp = await page.evaluate(() => performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null);
   check('page loads', tLoad < 5000, `load ${tLoad} ms, first contentful paint ${fcp ? Math.round(fcp) : '?'} ms`);
 
-  for (const id of ['overview', 'architecture', 'next-token', 'results', 'limitations']) check(`section #${id} rendered`, await page.$(`#${id}`));
-  const nav = await page.$$eval('header nav a', (as) => as.map((a) => a.textContent));
-  check('navigation has five plain links', nav.length === 5 && nav.every((t) => !/^\d/.test(t)), nav.join(' | '));
-
-  const img = await page.$eval('#architecture img', (i) => ({ ok: i.complete && i.naturalWidth > 0, w: i.getBoundingClientRect().width, src: i.src }));
-  check('architecture diagram loads and is large', img.ok && img.w >= 1000, `${Math.round(img.w)} px wide`);
-
-  const cards = await page.$$eval('[data-testid=example]', (cs) => cs.map((c) => ({ text: c.textContent, tops: [...c.querySelectorAll('[data-testid=top-token]')].map((n) => n.textContent) })));
-  check('all examples shown', cards.length === ex.examples.length, `${cards.length}/${ex.examples.length}`);
-  let mismatches = 0;
-  for (const e of ex.examples) {
-    const c = cards.find((x) => x.text.includes(e.prompt));
-    const ok = c && c.tops[0] === tok(e.without_sae[0].token) && c.tops[1] === tok(e.with_sae[0].token)
-      && [...e.without_sae, ...e.with_sae].every((t) => c.text.includes(pct(t.p)))
-      && c.text.includes(e.same_top_token ? 'Same prediction' : 'Prediction changed');
-    if (!ok) { mismatches += 1; console.log('   mismatch:', e.prompt); }
-  }
-  check('every displayed token and probability equals examples.json', mismatches === 0, `${ex.examples.length - mismatches}/${ex.examples.length} examples exact`);
-  const nSame = ex.examples.filter((e) => e.same_top_token).length;
-  check('both preserved and changed predictions are shown', nSame > 0 && nSame < ex.examples.length, `${nSame} preserved, ${ex.examples.length - nSame} changed`);
-
+  const tabs = await page.$$eval('[role=tab]', (ts) => ts.map((t) => t.textContent));
+  check('exactly two model tabs', tabs.join('|') === 'GPT-2 Small|Gemma-2-2B', tabs.join(' | '));
+  const buttons = await page.$$eval('button', (bs) => bs.length);
+  check('only tabs and prompts are controls', (await page.$$('select, input, textarea, a[href]')).length === 0 && buttons === 2 + 16, `${buttons} buttons`);
   const body = await page.$eval('body', (b) => b.innerText);
-  check('no live-inference controls remain', !/use recordings|\bLIVE\b|Run splice|backend/i.test(body) && (await page.$$('select, input, textarea')).length === 0);
-  check('research tables render', (await page.$$('#results table')).length === 3);
+  check('no live-inference or technical controls', !/\bLIVE\b|recording|backend|seed|checkpoint|methodology/i.test(body));
 
-  await page.screenshot({ path: `${OUT}/desktop_full.png`, fullPage: true });
-  for (const id of ['overview', 'architecture', 'next-token', 'results']) {
-    await page.$eval(`#${id}`, (el) => el.scrollIntoView());
-    await new Promise((r) => setTimeout(r, 150));
-    await page.screenshot({ path: `${OUT}/desktop_${id}.png` });
+  for (const [mi, [label, d, key]] of MODELS.entries()) {
+    await (await page.$$('[role=tab]'))[mi].click();
+    let mismatches = 0;
+    for (const [i, e] of d.examples.entries()) {
+      await (await page.$$('[data-testid=prompt]'))[i].click();
+      const v = await page.evaluate(() => ({
+        prompt: document.querySelector('[data-testid=prompt-text]').textContent,
+        tops: [...document.querySelectorAll('[data-testid=top-token]')].map((n) => n.textContent),
+        w: document.querySelector('[data-testid=panel-without]').textContent,
+        s: document.querySelector('[data-testid=panel-with]').textContent,
+        rows: [...document.querySelectorAll('[data-testid=shift-row]')].map((r) => r.textContent),
+        pressed: [...document.querySelectorAll('[data-testid=prompt]')].findIndex((b) => b.getAttribute('aria-pressed') === 'true'),
+      }));
+      const ok = v.prompt.includes(e.prompt) && v.pressed === i
+        && v.tops[0] === tok(e.without_sae[0].token) && v.tops[1] === tok(e.with_sae[0].token)
+        && e.without_sae.every((t) => v.w.includes(tok(t.token)) && v.w.includes(pct(t.p)))
+        && e.with_sae.every((t) => v.s.includes(tok(t.token)) && v.s.includes(pct(t.p)))
+        && v.rows.length === e.union.length && e.union.every((t, j) => v.rows[j].startsWith(tok(t.token)));
+      if (!ok) { mismatches += 1; console.log('   mismatch:', label, e.prompt, JSON.stringify(v.tops)); }
+    }
+    check(`${label}: every prompt shows exactly the verified data`, mismatches === 0, `${d.examples.length - mismatches}/${d.examples.length} prompts exact`);
+    const summary = await page.$eval('[data-testid=summary]', (n) => n.textContent);
+    check(`${label}: held-out agreement shown from data`, summary.includes(pct(d.reference.top1_agreement)) && summary.includes(d.reference.n_predictions.toLocaleString('en-US')), summary);
+
+    const changed = d.examples.findIndex((e) => !e.same_top_token);
+    await (await page.$$('[data-testid=prompt]'))[changed].click();
+    await sleep(100);
+    await page.screenshot({ path: `${OUT}/desktop_${key}.png` });
   }
 
   await page.setViewport({ width: 1280, height: 800 });
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-  check('no horizontal overflow at 1280 px', !overflow);
+  check('no horizontal overflow at 1280 px', !(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));
   await page.setViewport({ width: 390, height: 844 });
-  const overflowMobile = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-  check('no page-level horizontal overflow at 390 px', !overflowMobile);
+  await sleep(100);
+  check('no horizontal overflow at 390 px', !(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));
+  await page.screenshot({ path: `${OUT}/mobile_gemma.png`, fullPage: true });
 
   check('no console errors', errors.length === 0, errors.join(' | '));
   check('no failed requests', failed.length === 0, failed.join(' | '));

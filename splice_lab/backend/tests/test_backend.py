@@ -118,3 +118,7 @@ def test_demo_data_provenance():
         assert d['check']['max_abs_prob_diff'] <= d['check']['tolerance_prob'] and len(d['examples']) == 16
         for e in d['examples']:
             assert e['same_top_token'] == (e['without_sae'][0]['token'] == e['with_sae'][0]['token'])
+            union = {t['token']: t for t in e['union']}
+            for side, key in (('without_sae', 'p_without'), ('with_sae', 'p_with')):
+                for t in e[side]:
+                    assert union[t['token']][key] == t['p']

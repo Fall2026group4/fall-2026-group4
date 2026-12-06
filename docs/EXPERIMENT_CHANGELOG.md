@@ -892,3 +892,23 @@ presigned links, credentials, private download scripts, bucket locations or chec
 * **Modified for documentation:** `splice_lab/PROGRESS.md`, `splice_lab/README.md`, `docs/RESEARCH_PROGRESS.md` (§73),
   `docs/RESEARCH_ROADMAP.md` and this file.
 * **Unchanged:** `service.py` and every file in the verification hash. `verification_report.json` is still valid.
+
+## 2026-12-06: Splice Lab simplification and two-model demo (branch `demo/splice-lab`; no research result changed)
+* **Removed:**
+  * live inference (`backend/server.py`, `record_fallback.py`, `data/fallback/`, `run_backend.sh`);
+  * the presentation sections and UI modules;
+  * `scripts/build_site_diagram.py` and the site diagram copy;
+  * `scripts/build_examples.py` and `data/examples.json`.
+  * **Reason:** the user asked for a minimal two-model demo with verified precomputed outputs only.
+* **Added:**
+  * `splice_lab/scripts/build_demo_data.py`, which writes `data/demo_gpt2.json` and `data/demo_gemma.json`. Research
+    path plus independent path; Gemma reproduction gate against M6 and the R3 fp32 reference; fp32 per-prompt check.
+* **Modified:**
+  * frontend (`App.tsx`, `lib/data.ts`, `lib/types.ts`, tests, `e2e.mjs`);
+  * `backend/tests/test_backend.py` (data provenance test);
+  * `pdf/build_pdf.py` and `pdf/main.tex` (read `demo_gpt2.json`);
+  * `splice_lab/README.md` and `splice_lab/PROGRESS.md` (including deviations 1–3 for the Gemma gate);
+  * `docs/RESEARCH_PROGRESS.md` (§73) and `docs/RESEARCH_ROADMAP.md`.
+* **Unchanged:** `service.py` and every file in the verification hash (`verification_report.json` still valid); all
+  research results, the manuscript and `website/`.
+

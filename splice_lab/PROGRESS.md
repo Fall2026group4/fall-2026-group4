@@ -529,3 +529,30 @@ research, not a defect of this pipeline, which is equivalent to M6 on all metric
 * The build fails unless the top token, both without and with the SAE, equals the shown bf16 result for all 16 prompts.
   This makes every "same / changed" label exact-arithmetic robust.
 * The maximum |p_bf16 − p_fp32| over the shown tokens is recorded.
+
+### Outcome (2026-12-06). Status: DONE (local commits only; not pushed, merged or deployed)
+
+**Data** (`scripts/build_demo_data.py`, which replaces `build_examples.py`). Both files were built and rebuilt
+identically after the token union was added; max |dp| between the two builds is 0.
+* **GPT-2** (`demo_gpt2.json`): 9 same, 7 changed. Independent HF check max |dp| 7.2e-6; identity control 0.
+* **Gemma** (`demo_gemma.json`): 15 same, 1 changed ("The cat sat on the": window → floor).
+  * The reproduction gate passed on all required sub-tests (deviation 3 above).
+  * Independent path max |dp| 6e-8.
+  * The fp32 recomputation gives the same top tokens on all 16 prompts.
+* The 16 prompts are fixed and shared by both models, and all of them are shown.
+
+**Frontend.**
+* One page with two tabs. Each prompt shows "Without SAE" and "With SAE" panels with absolute probability bars, a
+  "Change" panel (both probabilities plus the change in percentage points for every token in either list), and one
+  held-out top-1 line per model.
+* Removed: Overview, Architecture (with the diagram asset and `build_site_diagram.py`), Results, Limitations, the
+  `research.json` usage in the UI, and the old section and UI components.
+* The prompt list becomes a horizontal scroll row below 1024 px.
+
+**Tests:** vitest 9/9; browser 12/12 (every prompt of both models matches the JSON exactly, no overflow at 1280 or
+390 px, no console errors); backend 10/10 (includes data provenance against the registry, M6 V5 and the summary CSVs).
+
+**PDF:** section G now reads `demo_gpt2.json` (16 prompts); 142/142 checks pass.
+
+**Next:** the user reviews http://localhost:5173 through the forwarded port. Pushing or merging needs approval. The
+`@reboot` crontab is still open.
