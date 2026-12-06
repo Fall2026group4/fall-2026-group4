@@ -91,27 +91,23 @@ def test_batched_rows_are_independent():
     assert rows[0] == pytest.approx(ra) and rows[1] == pytest.approx(rb)
 
 
-# ----------------------------------------------------------------------------------------------------- server
-def test_server_refuses_without_valid_verification(monkeypatch):
-    from fastapi.testclient import TestClient
-    from splice_lab.backend import server
-
-    class Stub:
-        code_hash = 'not-the-verified-hash'
-        provenance = {'model': 'gpt2-small'}
-        catalog = {}
-        load_seconds = 0.0
-
-        def splice(self, *a, **k):            # pragma: no cover - must never be reached
-            raise AssertionError('unverified service must not compute')
-
-    monkeypatch.setitem(server.STATE, 'service', Stub())
-    client = TestClient(server.app)
-    assert client.get('/v1/health').json()['verified'] is False
-    r = client.post('/v1/next-token', json={'text': 'Hello world', 'sae_id': 'L8/base/topk/s42'})
-    assert r.status_code == 503 and 'not verified' in r.json()['detail']
-    assert client.post('/v1/next-token', json={'text': '', 'sae_id': 'x'}).status_code == 422
-
-
 def test_code_hash_is_stable():
     assert code_hash() == code_hash() and len(code_hash()) == 64
+
+
+def test_examples_match_registry_and_research_reference():
+    """examples.json: checkpoint identity equals the catalog/registry; the context number equals per_run.csv."""
+    import csv
+    import json
+    from splice_lab.backend.config import REPO
+    ex = json.loads((REPO / 'splice_lab/data/examples.json').read_text())
+    entry = next(e for e in json.loads((REPO / 'splice_lab/data/catalog.json').read_text())['entries']
+                 if e['sae_id'] == ex['sae']['id'])
+    assert ex['sae']['sha256'] == entry['sha256'] and ex['sae']['checkpoint'] == entry['path']
+    ref = ex['reference']
+    rows = [r for r in csv.DictReader(open(REPO / ref['src']))
+            if r['checkpoint_sha256'] == entry['sha256'] and r['intervention'] == 'sae_reconstruction']
+    assert len(rows) == 1 and float(rows[0]['owt__top1_agreement']) == ref['top1_agreement']
+    assert ex['check']['max_abs_prob_diff'] <= ex['check']['tolerance_prob']
+    for e in ex['examples']:
+        assert e['same_top_token'] == (e['without_sae'][0]['token'] == e['with_sae'][0]['token'])

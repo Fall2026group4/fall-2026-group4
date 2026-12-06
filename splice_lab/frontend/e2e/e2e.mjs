@@ -1,118 +1,86 @@
-// End-to-end browser test (Phase 6). Uses the system Chrome through puppeteer-core.
+// End-to-end browser test of the static site (system Chrome through puppeteer-core).
 //   node e2e/e2e.mjs [baseUrl] [outDir]
-// Checks: all six sections render; no console errors; the live splice result shown on the page equals the API response;
-// selectors reach real checkpoints; recorded fallback works; desktop and laptop screenshots.
+// Checks: the five sections render; the architecture diagram loads; every example on the page shows exactly the
+// tokens and probabilities in data/examples.json; no live-inference controls remain; no console errors or failed
+// requests; no horizontal overflow at laptop width; load timing. Writes screenshots to outDir.
 import fs from 'node:fs';
 import puppeteer from 'puppeteer-core';
 
 const BASE = process.argv[2] ?? 'http://127.0.0.1:5173';
 const OUT = process.argv[3] ?? '../screenshots';
 fs.mkdirSync(OUT, { recursive: true });
+const ex = JSON.parse(fs.readFileSync(new URL('../../data/examples.json', import.meta.url)));
 const CHROME = process.env.CHROME ?? '/usr/bin/google-chrome';
 const results = [];
 const check = (name, ok, detail = '') => {
   results.push({ name, ok: !!ok, detail });
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 };
-const fmt4 = (x) => x.toFixed(4);
+const pct = (x) => `${(100 * x).toFixed(1)}%`;
+const tok = (s) => { const t = s.replace(/\n/g, '⏎').trim(); return t === '' ? '␣' : t; };
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
 try {
   const page = await browser.newPage();
-  const consoleErrors = [];
-  page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()));
-  page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  const responses = [];
-  page.on('response', async (r) => {
-    if (r.url().endsWith('/v1/next-token') && r.request().method() === 'POST') {
-      try {
-        responses.push({ status: r.status(), body: await r.json(), req: JSON.parse(r.request().postData()) });
-      } catch {
-        /* aborted */
-      }
-    }
-  });
+  const errors = [];
+  const failed = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('requestfailed', (r) => failed.push(r.url()));
+  page.on('response', (r) => r.status() >= 400 && failed.push(`${r.status()} ${r.url()}`));
 
   await page.setViewport({ width: 1440, height: 900 });
-  await page.goto(BASE, { waitUntil: 'networkidle0' });
-  for (const id of ['question', 'lab', 'properties', 'methods', 'gemma', 'conclusions']) check(`section #${id} rendered`, await page.$(`#${id}`));
-  const mode = await page.$eval('header', (h) => h.textContent);
-  const live = /Live/.test(mode);
-  check('status chip shown', /Live|Recorded|Offline|Connecting/.test(mode), mode.trim().slice(-40));
+  const t0 = Date.now();
+  await page.goto(BASE, { waitUntil: 'load' });
+  const tLoad = Date.now() - t0;
+  const fcp = await page.evaluate(() => performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null);
+  check('page loads', tLoad < 5000, `load ${tLoad} ms, first contentful paint ${fcp ? Math.round(fcp) : '?'} ms`);
 
-  if (live) {
-    await page.waitForFunction(() => document.querySelector('#lab')?.textContent?.includes('Verdict for this prompt'), { timeout: 30000 });
-    const r = responses.at(-1);
-    check('live request answered 200', r?.status === 200, r?.req?.sae_id);
-    const text = await page.$eval('#lab', (e) => e.textContent);
-    check('page shows API KL (whole prompt)', text.includes(fmt4(r.body.prompt.sae.kl_mean)), fmt4(r.body.prompt.sae.kl_mean));
-    check('page shows API ΔCE (whole prompt)', text.includes(fmt4(r.body.prompt.sae.delta_ce)), fmt4(r.body.prompt.sae.delta_ce));
-    check('page shows API argmax token', text.includes(r.body.final.argmax_token.original.trim()), r.body.final.argmax_token.original);
-    check('identity control exactly zero', r.body.controls.identity_max_abs_logprob_diff === 0);
-    await page.screenshot({ path: `${OUT}/desktop_full_live.png`, fullPage: true });
+  for (const id of ['overview', 'architecture', 'next-token', 'results', 'limitations']) check(`section #${id} rendered`, await page.$(`#${id}`));
+  const nav = await page.$$eval('header nav a', (as) => as.map((a) => a.textContent));
+  check('navigation has five plain links', nav.length === 5 && nav.every((t) => !/^\d/.test(t)), nav.join(' | '));
 
-    // every layer button maps to a real checkpoint and returns a result
-    for (const L of ['L1', 'L3', 'L11']) {
-      const n = responses.length;
-      const [btn] = await page.$$(`xpath/.//section[@id='lab']//button[normalize-space()='${L}']`);
-      await btn.click();
-      await page.waitForFunction((k) => window.__n === undefined || true, {}, n);
-      await page.waitForResponse((x) => x.url().endsWith('/v1/next-token'), { timeout: 30000 });
-      await new Promise((res) => setTimeout(res, 400));
-      const last = responses.at(-1);
-      check(`layer ${L} → live checkpoint`, last?.status === 200 && last.body.layer === Number(L.slice(1)), last?.body?.sae_id);
-    }
-    // bad input: too long a prompt gives a clear error, not a crash (its HTTP 400 is the expected console entry)
-    const errorsBefore = consoleErrors.length;
-    await page.$eval('#prompt', (el) => {
-      const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
-      set.call(el, 'word '.repeat(200));
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    await page.click('#lab form button[type=submit]');
-    await page.waitForResponse((x) => x.url().endsWith('/v1/next-token'), { timeout: 30000 });
-    await new Promise((res) => setTimeout(res, 300));
-    const errText = await page.$eval('#lab', (e) => e.textContent);
-    check('over-long prompt rejected with message', /cannot be spliced/.test(errText) && /127 tokens/.test(errText));
-    const added = consoleErrors.splice(errorsBefore);
-    check('exactly one 400 logged for the bad input', added.length === 1 && /status of 400/.test(added[0]), added.join(' | '));
-    await page.click('xpath/.//section[@id="lab"]//button[normalize-space()="Reset"]');
-    await page.waitForResponse((x) => x.url().endsWith('/v1/next-token'), { timeout: 30000 });
+  const img = await page.$eval('#architecture img', (i) => ({ ok: i.complete && i.naturalWidth > 0, w: i.getBoundingClientRect().width, src: i.src }));
+  check('architecture diagram loads and is large', img.ok && img.w >= 1000, `${Math.round(img.w)} px wide`);
 
-    // methods: live A/B
-    await page.click('xpath/.//section[@id="methods"]//button[normalize-space()="Compare"]');
-    await page.waitForFunction(() => (document.querySelector('#methods')?.textContent?.match(/KL \d/g) ?? []).length >= 2, { timeout: 60000 });
-    check('methods live comparison renders both SAEs', true);
-    await (await page.$('#methods')).screenshot({ path: `${OUT}/desktop_methods.png` });
+  const cards = await page.$$eval('[data-testid=example]', (cs) => cs.map((c) => ({ text: c.textContent, tops: [...c.querySelectorAll('[data-testid=top-token]')].map((n) => n.textContent) })));
+  check('all examples shown', cards.length === ex.examples.length, `${cards.length}/${ex.examples.length}`);
+  let mismatches = 0;
+  for (const e of ex.examples) {
+    const c = cards.find((x) => x.text.includes(e.prompt));
+    const ok = c && c.tops[0] === tok(e.without_sae[0].token) && c.tops[1] === tok(e.with_sae[0].token)
+      && [...e.without_sae, ...e.with_sae].every((t) => c.text.includes(pct(t.p)))
+      && c.text.includes(e.same_top_token ? 'Same prediction' : 'Prediction changed');
+    if (!ok) { mismatches += 1; console.log('   mismatch:', e.prompt); }
+  }
+  check('every displayed token and probability equals examples.json', mismatches === 0, `${ex.examples.length - mismatches}/${ex.examples.length} examples exact`);
+  const nSame = ex.examples.filter((e) => e.same_top_token).length;
+  check('both preserved and changed predictions are shown', nSame > 0 && nSame < ex.examples.length, `${nSame} preserved, ${ex.examples.length - nSame} changed`);
+
+  const body = await page.$eval('body', (b) => b.innerText);
+  check('no live-inference controls remain', !/use recordings|\bLIVE\b|Run splice|backend/i.test(body) && (await page.$$('select, input, textarea')).length === 0);
+  check('research tables render', (await page.$$('#results table')).length === 3);
+
+  await page.screenshot({ path: `${OUT}/desktop_full.png`, fullPage: true });
+  for (const id of ['overview', 'architecture', 'next-token', 'results']) {
+    await page.$eval(`#${id}`, (el) => el.scrollIntoView());
+    await new Promise((r) => setTimeout(r, 150));
+    await page.screenshot({ path: `${OUT}/desktop_${id}.png` });
   }
 
-  // recorded fallback (forced from the header toggle)
-  const toggle = await page.$('xpath/.//header//button[contains(., "use recordings")]');
-  if (toggle) {
-    await toggle.click();
-    await page.waitForFunction(() => document.querySelector('header')?.textContent?.includes('Recorded'), { timeout: 10000 });
-    await page.waitForFunction(() => document.querySelector('#lab')?.textContent?.includes('Verdict for this prompt'), { timeout: 30000 });
-    const t = await page.$eval('#lab', (e) => e.textContent);
-    check('recorded fallback renders a result', t.includes('Recorded'));
-    await page.screenshot({ path: `${OUT}/desktop_recorded.png`, fullPage: false, clip: { x: 0, y: (await page.$eval('#lab', (e) => e.getBoundingClientRect().top + window.scrollY)), width: 1440, height: 1600 } });
-    const back = await page.$('xpath/.//header//button[contains(., "use live")]');
-    if (back) await back.click();
-  } else check('recorded fallback toggle available', false, 'no fallback index');
-
-  // laptop layout
   await page.setViewport({ width: 1280, height: 800 });
-  await page.goto(BASE, { waitUntil: 'networkidle0' });
-  await new Promise((res) => setTimeout(res, 1500));
-  await page.screenshot({ path: `${OUT}/laptop_top.png` });
-  for (const id of ['properties', 'gemma', 'conclusions']) await (await page.$(`#${id}`)).screenshot({ path: `${OUT}/laptop_${id}.png` });
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   check('no horizontal overflow at 1280 px', !overflow);
+  await page.setViewport({ width: 390, height: 844 });
+  const overflowMobile = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  check('no page-level horizontal overflow at 390 px', !overflowMobile);
 
-  check('no console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
+  check('no console errors', errors.length === 0, errors.join(' | '));
+  check('no failed requests', failed.length === 0, failed.join(' | '));
 } finally {
   await browser.close();
 }
-fs.writeFileSync(`${OUT}/e2e_results.json`, JSON.stringify({ base: BASE, when: new Date().toISOString(), results }, null, 1));
-const failed = results.filter((r) => !r.ok).length;
-console.log(`\n${results.length - failed}/${results.length} checks passed`);
-process.exit(failed ? 1 : 0);
+fs.writeFileSync(`${OUT}/e2e_results.json`, JSON.stringify({ base: BASE, date: new Date().toISOString(), results }, null, 1));
+const nOk = results.filter((r) => r.ok).length;
+console.log(`\n${nOk}/${results.length} checks passed`);
+process.exit(nOk === results.length ? 0 : 1);

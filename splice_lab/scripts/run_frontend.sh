@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Serve the Splice Lab site on 127.0.0.1:5173 (Vite; proxies /v1 to the backend on 127.0.0.1:8000).
+# Serve the static site on 127.0.0.1:5173 (Vite). The verified data in splice_lab/data/ is bundled at build time.
 # Default: build once and serve the production bundle (`vite preview`). `--dev` runs the hot-reloading dev server instead.
 set -euo pipefail
 cd "$(dirname "$0")/../frontend"

@@ -1,5 +1,4 @@
-/** Splice Lab design tokens (Phase 3). One family (Space Grotesk) + one monospace (JetBrains Mono).
- *  Colour roles, not decoration: every hue below has exactly one meaning on the page. */
+/** Design tokens: dark theme, one sans family (Space Grotesk) + one monospace (JetBrains Mono). */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
@@ -16,13 +15,11 @@ export default {
       faint: '#868692',     // tertiary text, AA (5.5:1 on bg, 4.9:1 on s2)
       // data roles
       orig: '#ededf0',      // the original model
-      sae: '#c8f560',       // SAE-spliced arm; also the LIVE accent (15.6:1)
-      rand: '#b3a6ff',      // norm-matched random-error control (9.2:1)
-      ident: '#868692',     // identity control
+      sae: '#c8f560',       // the model with the SAE spliced in (15.6:1)
       // outcome roles
-      good: '#6fe0a8',      // improved
-      bad: '#ff8f7d',       // regressed
-      warn: '#f2c46d',      // inconclusive / not creditable / fragile
+      good: '#6fe0a8',      // improved / prediction preserved
+      bad: '#ff8f7d',       // worse / prediction changed
+      warn: '#f2c46d',      // not creditable
     },
     fontFamily: {
       sans: ['"Space Grotesk Variable"', 'system-ui', 'sans-serif'],

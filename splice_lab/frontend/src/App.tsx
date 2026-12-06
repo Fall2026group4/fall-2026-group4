@@ -1,91 +1,43 @@
-import { SourceChip } from './components/ui';
-import { shortHash } from './lib/format';
-import { AppState, useApp } from './lib/state';
-import { Conclusions } from './sections/Conclusions';
-import { Gemma } from './sections/Gemma';
-import { Intro } from './sections/Intro';
-import { Methods } from './sections/Methods';
-import { Properties } from './sections/Properties';
-import { SpliceLab } from './sections/SpliceLab';
+import { examples, research } from './lib/format';
+import { Architecture } from './sections/Architecture';
+import { Limitations } from './sections/Limitations';
+import { NextToken } from './sections/NextToken';
+import { Overview } from './sections/Overview';
+import { Results } from './sections/Results';
 
 const NAV = [
-  ['question', 'Question'],
-  ['lab', 'Splice Lab'],
-  ['properties', 'Four properties'],
-  ['methods', 'Methods'],
-  ['gemma', 'Gemma'],
-  ['conclusions', 'Conclusions'],
+  ['overview', 'Overview'],
+  ['architecture', 'Architecture'],
+  ['next-token', 'Next-token prediction'],
+  ['results', 'Results'],
+  ['limitations', 'Limitations'],
 ];
 
-function StatusBar() {
-  const { mode, health, forceRecorded, setForceRecorded, fallback } = useApp();
-  const why =
-    mode === 'live'
-      ? `verified ${shortHash(String(health?.provenance?.code_hash ?? ''))}`
-      : health?.status === 'ok' && !health.verified
-        ? `backend not verified: ${health.verification?.reason ?? ''}`
-        : forceRecorded
-          ? 'recordings selected'
-          : health?.status === 'starting'
-            ? 'backend starting'
-            : 'backend unreachable';
-  return (
-    <div className="flex items-center gap-3">
-      <span className="hidden max-w-[16rem] truncate font-mono text-xs text-faint 2xl:inline" title={why}>{why}</span>
-      <span title={why}><SourceChip mode={mode} /></span>
-      {fallback && (
-        <button type="button" className="font-mono text-xs text-faint underline-offset-4 hover:text-fg hover:underline" onClick={() => setForceRecorded(!forceRecorded)}>
-          {forceRecorded ? 'use live' : 'use recordings'}
-        </button>
-      )}
-    </div>
-  );
-}
-
-function Page() {
-  const { loadError, research } = useApp();
+export function App() {
   return (
     <>
       <header className="sticky top-0 z-10 border-b border-line bg-bg/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-page items-center justify-between gap-6 px-6">
-          <a href="#question" className="font-mono text-sm">
-            splice<span className="text-sae">/</span>lab
-          </a>
-          <nav aria-label="Sections" className="hidden gap-4 whitespace-nowrap text-sm text-mute lg:flex">
-            {NAV.map(([id, label], i) => (
-              <a key={id} href={`#${id}`} className="hover:text-fg">
-                <span className="num mr-1 text-faint">{String(i + 1).padStart(2, '0')}</span>
-                {label}
-              </a>
+          <a href="#overview" className="font-semibold">SAE Faithfulness</a>
+          <nav aria-label="Sections" className="hidden gap-6 text-sm text-mute md:flex">
+            {NAV.map(([id, label]) => (
+              <a key={id} href={`#${id}`} className="hover:text-fg">{label}</a>
             ))}
           </nav>
-          <StatusBar />
         </div>
       </header>
       <main className="mx-auto max-w-page px-6">
-        {loadError && <p className="mt-6 text-bad">{loadError}</p>}
-        <Intro />
-        <SpliceLab />
-        <Properties />
-        <Methods />
-        <Gemma />
-        <Conclusions />
-        <footer className="border-t border-line py-10 text-xs text-faint">
-          <p>
-            Every number on this page is either computed live by the verified backend, replayed from its recorded output, or read from a
-            committed research result file (export from revision <span className="num">{shortHash(research?.generated_from_git_revision)}</span>). Manuscript:{' '}
-            <span className="font-mono">{research?.manuscript}</span>.
-          </p>
-        </footer>
+        <Overview />
+        <Architecture />
+        <NextToken />
+        <Results />
+        <Limitations />
       </main>
+      <footer className="mx-auto max-w-page border-t border-line px-6 py-8 text-xs text-faint">
+        All numbers come from committed research result files (exported at repository revision{' '}
+        <span className="font-mono">{research.generated_from_git_revision.slice(0, 8)}</span>) or from the verified next-token examples
+        (built {examples.generated_utc.slice(0, 10)}). Hover a number to see its source file.
+      </footer>
     </>
-  );
-}
-
-export function App() {
-  return (
-    <AppState>
-      <Page />
-    </AppState>
   );
 }
