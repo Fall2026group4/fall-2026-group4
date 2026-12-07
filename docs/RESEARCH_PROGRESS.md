@@ -2080,6 +2080,11 @@ result); the report labels every result it reports.
   * backend 41/41;
   * vitest 16/16;
   * `src/tests` 289 passed, 8 failed. The same failures occur on the base `c1157ca`; no research code was changed.
-* **Next:** the user's approval to push `deploy/modal` and open a PR; it will not be merged.
+* **Push:** all commits were scanned for weights, secrets, token values, home paths and restricted artifacts; none
+  found. `deploy/modal` pushed and a PR opened into `main` with the user's approval; not merged.
+* **Billing safeguards:** at most one GPU, and none while idle; rate limits; at most 2 concurrent paragraphs; timeouts;
+  the $30 credit plus a $20 spend limit.
+* **Known limitations:** about 25 s cold start; Gemma has the JumpReLU SAE only; limits are per IP; the spend limit
+  cannot be read from the CLI.
 * **Details:** `splice_lab/deploy/modal/README.md` and `DEPLOY_PROGRESS.md`.
 * **Evidence label:** none (no research result).

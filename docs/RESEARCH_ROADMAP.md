@@ -533,7 +533,8 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
   * The GPU scales to zero.
   * Cost: at most $20/month above the $30 credit.
 
-  See `splice_lab/deploy/modal/`. OPEN: push the branch and open the PR, only with the user's approval.
+  See `splice_lab/deploy/modal/`. Branch pushed and PR opened into `main` (user-approved); NOT merged. OPEN: user
+  review and merge decision.
 * DONE (2026-12-05; all phases 0–7 complete, see `splice_lab/PROGRESS.md`). Optional follow-ups: rehearse the
   presentation through the laptop SSH tunnel; decide whether to merge `demo/splice-lab` (needs the user's approval).
 * DONE (2026-12-06, branch `demo/paragraph-gen` from 683b1db, local commits only): paragraph generation in the

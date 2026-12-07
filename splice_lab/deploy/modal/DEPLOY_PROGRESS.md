@@ -41,7 +41,7 @@ private volume sae-faithfulness-demo-assets: 3 cleared GPT-2 SAEs, GPT-2, Gemma-
 | 4 | Deploy. GPU endpoint behind a Modal proxy token (edge 401, no container start) plus the shared secret. Cold start to both models ready about 26 s | DONE (visitor-IP check: step 6) |
 | 5 | Parity with the local EC2 backend: 16/16 requests within 1e-5. 12 predictions (6 prompts × 2 models, including Unicode) and 4 generations (greedy 64, seeded sampling 128, both models). 1,933 numbers, max abs diff 2.0e-6; all tokens and texts identical. `verification/parity_report.json` | DONE |
 | 6 | Browser (headless Chrome, public URL; `E2E_PACE=1`): 32/32 checks, `verification/e2e_public_url.json`. Further checks are listed below | DONE |
-| 7 | Docs (`README.md`) and local commits DONE. Push and PR: awaiting the user's approval | PARTIAL |
+| 7 | Docs (`README.md`, `splice_lab/README.md`). Pre-push scan of all commits: no weights, secrets, token values, home paths or restricted artifacts. Branch pushed and PR opened into `main`, not merged (user-approved 2026-12-07) | DONE |
 
 ## Issues found and fixed during deployment
 

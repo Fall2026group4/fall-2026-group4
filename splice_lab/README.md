@@ -33,7 +33,37 @@ To view it from a laptop, forward port 5173: use the VS Code Ports panel, or run
 tmux does not survive a reboot. To start the playground automatically, add this entry once:
 `(crontab -l 2>/dev/null; echo '@reboot $HOME/sae-project/splice-lab/splice_lab/scripts/start_tmux.sh >> $HOME/sae-project/splice-lab/splice_lab/logs/start_tmux.log 2>&1') | crontab -`
 
-## Public link (Tailscale Funnel + systemd; 2026-12-07)
+## Public website (Modal; 2026-12-07)
+
+**https://aditi650--sae-faithfulness-demo.us-east.modal.run**. It does live inference on GPT-2 Small and Gemma-2-2B
+and does not depend on EC2, SSH or a laptop.
+
+* **Architecture:**
+  * a Modal CPU proxy serves this site unchanged;
+  * one A10G runs this backend unchanged, in public mode. It starts on demand and stops 5 minutes after the last
+    request. Modal's edge refuses it without a proxy token, which only the proxy has, and the app also checks a shared
+    secret.
+  * Assets are on a private volume: the 3 cleared GPT-2 L8 SAEs, GPT-2, Gemma-2-2B and Gemma Scope L12.
+* **Verified:**
+  * parity with the EC2 backend: 16/16 requests within 1e-5, max abs diff 2.0e-6, identical tokens and texts;
+  * headless Chrome on the public URL: 32/32;
+  * rate limits, input errors, security headers, the direct-GPU refusal, cold start (about 26 s) and scale to zero.
+* **Billing safeguards:**
+  * at most one GPU, and none while idle;
+  * per-visitor and global rate limits;
+  * at most 2 concurrent paragraphs;
+  * request timeouts and a 32 KB body limit;
+  * Modal's $30 credit plus the user's $20 spend limit, so at most $20/month out of pocket.
+
+  Idle cost is about $0.95/month of storage; awake costs about $1.18/hour.
+* **Limitations:**
+  * the first visit after idle waits about 25 s;
+  * Gemma has only the JumpReLU SAE;
+  * limits are per IP;
+  * the spend limit is set in the Modal dashboard and cannot be read from the CLI.
+* **Operations** (redeploy, stop, remove): `deploy/modal/README.md`. Details: `deploy/modal/DEPLOY_PROGRESS.md`.
+
+## Public link (Tailscale Funnel + systemd; 2026-12-07; superseded by Modal above, Funnel never enabled)
 
 The public site runs as one process in **public mode** (`SPLICE_LAB_PUBLIC=1`, `backend/public.py`). The API also serves
 the built site (`frontend/dist`) on 127.0.0.1:8000. Tailscale Funnel publishes that port as a fixed HTTPS address
