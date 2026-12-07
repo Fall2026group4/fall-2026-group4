@@ -1,11 +1,12 @@
+% Declarations are provisional until all four authors approve them (research_paper/AUTHOR_CHECKLIST.md).
 \section*{CRediT authorship contribution statement}
 
-\textbf{Aditi Shukla:} Methodology, Software, Investigation, Formal analysis, Data curation, Validation, Visualization,
-Writing -- original draft, Writing -- review \& editing, Project administration. \textbf{Dhruv Rai:} Methodology,
-Software, Investigation, Validation, Formal analysis, Visualization, Writing -- original draft, Writing -- review \&
-editing. \textbf{Simbarashe Simbanegavi:} Investigation, Methodology, Software, Data curation, Formal analysis,
-Validation, Visualization, Writing -- original draft, Writing -- review \& editing. Repository commit history records
-changes to project files and does not determine authorship.
+\textbf{Aditi Shukla:} Conceptualization, Methodology, Software, Investigation, Formal analysis, Data curation, Validation, Visualization,
+Writing -- original draft, Writing -- review \& editing, Project administration. \textbf{Amir Hossein Jafari:}
+Methodology, Validation, Supervision, Writing -- review \& editing. \textbf{Dhruv Rai:} Conceptualization, Methodology, Software,
+Investigation, Validation, Formal analysis, Visualization, Writing -- original draft, Writing -- review \& editing.
+\textbf{Simbarashe Simbanegavi:} Conceptualization, Investigation, Methodology, Software, Data curation, Formal analysis, Validation,
+Visualization, Writing -- original draft, Writing -- review \& editing.
 
 \section*{Declaration of competing interest}
 
@@ -22,19 +23,24 @@ sectors.
 All code, pre-registrations, result files and the scripts that generate every table and figure in this paper are
 available at \url{https://github.com/Fall2026group4/fall-2026-group4}. The datasets are public: OpenWebText, the
 uncopyrighted Pile, and the Geometry of Truth statements; the RepE-LM prompts and splits are distributed with the code.
-Model checkpoints are not in the repository because of their size; their SHA-256 hashes are listed in the checkpoint
-registry (\texttt{docs/\allowbreak{}checkpoint\_registry.csv}). The checkpoints are not currently held in a public
-archive; requests for them can be directed to the corresponding author.
-
-\section*{Acknowledgements}
-
-We thank the instructor of the Data Science Capstone course (DATS 6501) at The George Washington University for
-constructive feedback and guidance during the project.
+The Gemma Scope and \texttt{gpt2-small-res-jb} SAEs are publicly available from their authors. The in-house GPT-2 SAE
+checkpoints are not in the repository because of their size. All 897 registered checkpoints have been recovered and
+verified against their registered SHA-256 hashes. Of these, 512 checkpoints trained only on OpenWebText have been
+publicly released on Zenodo \parencite{shukla2026saecheckpoints} under the MIT License (version v1; DOI: \url{https://doi.org/10.5281/zenodo.24915440}). The remaining 385 checkpoints are temporarily
+withheld: 357 fine-tuned on Geometry of Truth statements, pending clarification of redistribution permissions, and 28
+fine-tuned on statements from the representation-engineering repository, pending author agreement. The withheld
+Geometry of Truth checkpoints include those behind the truth-focused and truth-subspace fine-tuning results of
+Section~\ref{sec:f4}. The checkpoint registry (\texttt{docs/\allowbreak{}checkpoint\_registry.csv}) and the
+release documentation (\texttt{docs/\allowbreak{}checkpoint\_release/}) describe the verification and archival
+procedures. Requests concerning checkpoint
+availability may be directed to the corresponding author.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 
-During this work, AI-assisted tools, including Claude (Anthropic) used through the Claude Code tool, assisted with
-writing and debugging analysis and experiment code, generating tables and figures from committed result files,
-checking numbers and references against their sources, and drafting and editing documentation and manuscript text.
-The extent of use differed between authors. The authors reviewed and edited the content as needed and take full
-responsibility for the content of the published article. AI tools are not authors of this article.
+During the preparation of this work, all authors used ChatGPT (OpenAI) and Claude (Anthropic, used through the Claude
+Code tool) to assist with writing and debugging analysis and experiment code, generating tables and figures from
+committed result files, checking numbers and references against their sources, and drafting, restructuring and
+refining the language of the documentation and manuscript text. All figures were drawn by plotting code from committed
+result files; no generative AI tool was used to create or alter images or experimental data. After using these tools,
+the authors reviewed, verified and edited the content as needed and take full responsibility for the content of the
+published article. AI tools are not authors of this article.

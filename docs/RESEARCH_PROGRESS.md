@@ -1923,7 +1923,153 @@ result); the report labels every result it reports.
   and XC-3. No value, classification, figure or table removed; the 17.4 % vs 17.7 % item remains open for the instructor.
   Rebuilt: 103 pages, 0 errors, 0 warnings, 0 overfull boxes; ledger 334/334; citations 44/44.
 
-## 73. Splice Lab presentation demo (2026-12-05). Status: COMPLETED (deliverable, not an experiment)
+## 73. Journal manuscript revision for Professor Jafari's review (2026-12-01). Status: DONE locally, awaiting author review (not committed, not pushed, not submitted)
+Numbered 73 because §72 (final capstone report) exists on `report/final-capstone-report` (PR #65), which is not merged
+here. Branch `paper/instructor-final-revisions` at `ff83215`. This is a manuscript revision, not part of the experimental
+programme: no model was trained or run, no result, pre-registration, dataset or checkpoint was changed, and the
+capstone report was not touched. Evidence label: not applicable, except the post hoc analysis below (EXPLORATORY).
+* **Review:** Professor Amir Hossein Jafari's manuscript review e-mail and working session of 2026-12-01 (items A–L,
+  language, co-authorship). Every item is answered in `research_paper/submission/PROFESSOR_FEEDBACK_RESPONSE_MATRIX.md`.
+* **Scientific revisions (all values re-verified from committed files):** base SAEs' ~100k-token, non-converged training
+  stated; scaling = ~984× unique tokens + 4× width + new recipe (31–74 % / 35–79 % attributed to C1–C3; equal-width A1
+  reported); isotropic-only behavioural reference and missing variance-matched enrichment control stated; S5 alignment
+  called input-specific; reader-specific information conclusions, no re-fit-under-noise reference; within-layer truth
+  link "not identifiable" (99.8 % architecture share); depth × token-position confound and 0.02–0.04-nat effect size;
+  "necessary but not sufficient" replaced by "not sufficient at the achieved quality; necessity not tested"; rank-4
+  result qualified to layer 8; pre-registration scope corrected; Gemma claims qualified by context (A4: Pile layers 0–2
+  fail at 128 tokens) and population; PCA evidence separated by constraint and evidence level, no equivalence claim.
+* **Numerical corrections:** bootstrap p floor 0.001 (not ~0.002); Holm floor applies to GPT-2 families only (Gemma
+  64/64 valid); R4 17.4 % / 16.3 % vs control and 17.0 % / 16.1 % vs base (17.7 % comes from rounded values; instructor
+  to confirm); Table D.5 caption 0.93–0.97 (also in `scripts/shared/build_paper_artifacts.py`); historical 0.89 → 0.05
+  example replaced by GoT 0.56 → 0.27; error-term AUROC 0.61–0.68; S5 0.26–0.31 and 0.20–0.26; R2 schedule linear decay
+  over the last 20 %; S5 92/99 includes scaled SAEs; PMLR pages for `paulo2024automatic`.
+* **New table:** one-page finding-to-evidence Table 2 (`tables/t_findings.tex`); the final-phase table moved to App. J.
+* **Post hoc sensitivity (EXPLORATORY, not pre-registered):** `results/cross_model/posthoc_xb_highres_bootstrap/` with
+  `scripts/cross_model/26_posthoc_xb_highres_bootstrap.py`: XB_H1 re-analysed with 200,000 document resamples (seed
+  20261201); gate reproduced all 752 frozen p-values and intervals (after a tolerance fix for CSV float round-trip,
+  documented before any result was read). No uncorrected verdict changed; at 128 tokens Holm supports 287/318 GPT-2
+  cells (0/318 at 1,000 resamples), Gemma unchanged (26/26, 23/26); 1,024-token GPT-2 arm (excluded) has 69
+  Holm-contradicted cells. Pre-registered XB/A4 classifications unchanged.
+* **Authorship (provisional):** Professor Jafari added as second author (GW Data Science Program, Columbian College of
+  Arts and Sciences; official faculty page read 2026-12-01); CRediT Methodology, Validation, Supervision, Writing –
+  review & editing; Conceptualization not substantiated, flagged (`research_paper/submission/JAFARI_CONTRIBUTION_AUDIT.md`).
+  Instructor-only acknowledgement removed. Student roles unchanged.
+* **Language:** abstract (250 words), introduction, results, discussion, limitations and conclusion rewritten for
+  direct, British-English academic prose; technical meaning and numbers preserved.
+* **Verification:** `research_paper/verification/` claims ledger 79/79 PASS (72 recomputed, 7 traced); clean build 53
+  pages (main article 29, was 26), 0 errors, 0 overfull, 0 undefined references/citations; 11 of 53 pages inspected.
+* **Journal preparation:** the Neural Networks Guide for Authors could not be read (HTTP 403); requirements recorded as
+  unverified in `research_paper/submission/JOURNAL_READINESS_CHECKLIST.md`; cover letter, highlights, file inventory
+  and checkpoint archival plan drafted in `research_paper/submission/`.
+* **Next steps:** (1) review by Professor Jafari, Aditi Shukla and Dhruv Rai (2026-12-02); (2) all four authors approve
+  authorship, CRediT and declarations; (3) instructor confirms the R4 figure; (4) verify the Guide for Authors in a
+  browser; (5) decide on checkpoint archival; (6) user commits and merges; (7) corresponding author submits and keeps the
+  confirmation for the 2026-12-08 deliverable.
+
+## 74. Manuscript closeout: R4 percentage and checkpoint-archive preparation (2026-12-01). Status: DONE locally (not committed, nothing uploaded)
+Continuation of §73 on `paper/instructor-final-revisions` (`ff83215`). No experiment, training, inference, upload or
+cloud operation. Evidence label: not applicable.
+* **R4 (Task A): NUMERICALLY RESOLVED — INSTRUCTOR CONFIRMATION PENDING.** Per-seed test values
+  (`results/shared/m5_confirmatory_test/m5_rows.csv`) give 17.41 % vs the MSE-only control (aggregate means and mean of
+  per-seed percentages), 17.04 % vs the scaled base; the suggested 17.7 % equals (0.062 − 0.051)/0.062 from the rounded
+  values the manuscript printed (two single seeds are also near 17.7 %); validation pass 17.9 %. The R4 README names K1
+  (vs control) as the primary behavioural comparison. 17.4 % kept; §5.4 now prints 0.0623 → 0.0514 and 0.0964 → 0.0807
+  and states that percentages use unrounded means. `research_paper/submission/R4_RESOLUTION.md` holds the table and a
+  draft reply.
+* **Checkpoint archive (Task B): INVENTORY COMPLETED; ARCHIVE PACKAGE PREPARED (documents); AWAITING TEAM ACCESS AND
+  AUTHOR APPROVAL.** `research_paper/archive/`: 897 registry rows (897 paths, 896 unique hashes; one byte-identical R1
+  repro check) + 50 lost TI-2/TI-4 checkpoints; tiers 1–3 (365 / 354 / 228 files; 16.36 / 16.83 / 6.03 GB measured
+  registry sizes) and Tier 4 third-party SAEs pinned by revision. No checkpoint file exists on the 2026-12-01
+  workstation and it has no AWS CLI or credentials; the last verification is the 2026-11-23 recovery check (897/897 on
+  EBS). Zenodo (limits read 2026-12-01: 100 files, 50 GB per record by default) recommended with per-family uncompressed
+  tar packages for Tiers 1–2 (19 files, ~33.2 GB) and an optional Hugging Face mirror; reproduction guide, model cards,
+  environment, licensing audit, missing-checkpoint list, CITATION.cff, metadata, upload checklist, current and
+  post-publication data statements, and a guarded `zenodo_upload.py` (dry run by default; publish needs `--publish`,
+  `--confirm-publish` and a typed confirmation). Not executed.
+* **Proofreading:** "Karvonen (2025) shows"; repeated "reconstruction quality" removed from the conclusion; Figures 6 and
+  8 placed `[!t]` (no lone-figure pages 18 and 21); Table J.32 moved to the end of Appendix H; "matched-norm" →
+  "norm-matched" in hand-written text. Author names, order and affiliations re-checked on the title page.
+* **Verification:** claims ledger 83/83 PASS; clean build 54 pages (text to p. 26), 0 errors, 0 warnings, 0 overfull.
+* **Next steps:** (1) Aditi runs the read-only access check in `research_paper/archive/ARCHIVAL_STATUS.md`; (2) Dhruv
+  reports the Kaggle rebuild location; (3) all four authors approve release, licence and creators; (4) package, sandbox
+  rehearsal, draft deposit, author sign-off, publish, download-verify; (5) insert the post-publication data statement
+  with the verified DOI; (6) Professor Jafari confirms the R4 explanation.
+
+## 75. Manuscript: checkpoint availability updated from the PR #67 release handover (2026-12-04). Status: DONE locally (not committed)
+No experiment, upload or merge. Source: Aditi Shukla's PR #67 (branch `checkpoint-release-instructions`, `3c3c6e8`,
+`docs/checkpoint_release/`), read with `git fetch`/`git show` only.
+* **Reported by Aditi:** all 897 registered checkpoints match their registered SHA-256; 21 archives dry-run packed and
+  re-hashed; the 11 privately staged OpenWebText archives re-downloaded and verified (512/512 checkpoints, 11/11
+  archives); 512 OpenWebText-only checkpoints cleared by the team's licensing review; 357 Geometry of Truth checkpoints
+  withheld (the dataset repository has no licence; permission requested from Dr. Samuel Marks); 28 RepE checkpoints
+  withheld pending author agreement (upstream MIT); no Zenodo record published.
+* **Checked here (committed files only; no checkpoint bytes accessible):** the PR's registry equals this branch's; its
+  `SHA256SUMS_checkpoints.txt` matches the registry for all 897 paths (0 mismatches); `ARCHIVE_CONTENTS.csv`: 512 / 357 /
+  28 in 11 / 9 / 1 archives, 19.59 / 19.10 / 0.53 GB (total 897, 21, 39.22 GB); `MANIFEST_shared.csv` 512 rows, all
+  OpenWebText-only. The withheld Geometry of Truth set contains the Method A / IMP-L (81) and TSP-R (120) checkpoints
+  behind Finding 4.
+* **Manuscript:** Data and code availability rewritten (897 verified; 512 prepared for Zenodo, publication pending; 385
+  withheld with reasons; withheld checkpoints include those behind the truth-focused and truth-subspace results); §7
+  points to it. No DOI. Build: 53 pages, 0 errors, 0 warnings, 0 overfull, 0 undefined; claims ledger 83/83.
+* **Records:** `research_paper/archive/ARCHIVAL_STATUS.md` rewritten around the PR #67 plan; the 2026-12-01 719-checkpoint
+  plan, `zenodo_upload.py` and `UPLOAD_CHECKLIST.md` marked superseded (kept); response matrix item L, author checklist
+  items 10 and 13, readiness checklist updated.
+* **Next:** merge PR #67 after review; agree Zenodo metadata (PR #67 suggests MIT and a different title from
+  `research_paper/archive/CITATION.cff`); publish; insert the post-publication statement with the verified DOI.
+
+## 76. Neural Networks journal-compliance revision (2026-12-05). Status: DONE locally on branch `paper/neural-networks-submission-prep` (not committed, not pushed, not submitted)
+Branch created from `90598de`; `paper/instructor-final-revisions` still points to `90598de` (the version sent to
+Professor Jafari). No experiment, training, inference or result change. Evidence label: not applicable.
+* **Abstract** 250 → 238 words (source; 243 in the PDF text), wording only; keywords unchanged.
+* **Cross-references:** 14 uncited tables and 3 uncited figures now cited (33/33 tables, 12/12 figures); appendix figure,
+  table and equation counters restart in each appendix (Table F.1, Fig. F.1, …).
+* **References:** APA 7 via biblatex-apa (biber; elsarticle `nonatbib`). All entries checked on 2026-12-05 against
+  arXiv, Crossref, ACL Anthology, PMLR, NeurIPS proceedings and OpenReview; 15 preprints replaced by their verified
+  published versions; DOIs, URLs and access dates added; OpenWebText and PyTorch cited; Neuronpedia (unused) removed;
+  45 entries, all cited. Outstanding: Engels TMLR year; Vig arXiv vs NeurIPS 2020 version
+  (`research_paper/submission/REFERENCE_VERIFICATION_REPORT.md`).
+* **Figures:** `build_final_paper_figures.py --publication` (new option; default output unchanged and reproduced
+  pixel-identically) writes `research_paper/Latex_Fig_journal_nn/`: TrueType fonts, vector Figure 7 heatmap and colour
+  bars; same data and values. Final PDF: 0 Type 3 fonts, 0 rasters (`FIGURE_PROVENANCE_REPORT.md`).
+* **Declarations:** data statement names `docs/checkpoint_release/`; AI declaration states that figures were drawn by
+  plotting code and no generative AI tool created or altered images or data. Checkpoint status unchanged (897 / 512 / 357
+  / 28; Zenodo DOI pending).
+* **Submission documents:** `research_paper/submission/` (highlights.docx, cover letter, Editorial Manager metadata,
+  compliance matrix, submission checklist, file inventory, data statement, reference and figure reports) and the author
+  checklist. Draft package outside the repository: `C:\Users\SIMBAH\Desktop\Capstone\Neural_Networks_Submission_Draft`
+  (marked DRAFT — NOT APPROVED FOR SUBMISSION); its source ZIP compiles stand-alone with biber and from the shipped .bbl.
+* **Verification:** 54 pages; 0 errors, 0 warnings, 0 undefined references or citations, 0 overfull; claims ledger 83/83.
+* **Next:** author approvals; Elsevier declarations-tool document; corresponding author's postal address and phone;
+  institutional-compute confirmation; reference decisions; Editorial Manager biber support check; Zenodo DOI.
+
+## 77. Final Neural Networks handover package (2026-12-05). Status: DONE locally (manuscript change uncommitted; nothing submitted)
+* Team confirmations: all authors used ChatGPT (OpenAI) and Claude (Anthropic); Professor Jafari agreed to authorship;
+  no competing interests; Aditi Shukla corresponding author; funding statement unchanged; section Mathematical and
+  Computational Analysis; submission planned 2026-12-07.
+* Manuscript: consolidated generative-AI declaration covering both tools and human responsibility
+  (`sections/09_declarations.tex`); nothing else changed. Rebuild: 54 pages, 0 errors, 0 undefined; claims ledger 83/83.
+* Handover: `C:\Users\SIMBAH\Desktop\Neural_Networks_Final_Submission` and its ZIP (title page, cover letter dated
+  2026-12-07, highlights, figures, LaTeX source ZIP, declarations, metadata, guide, checksums). Outstanding: Zenodo DOI;
+  final agreement of the manuscript version by the authors before submission.
+
+## 78. Professor Jafari's final textual corrections (2026-12-05). Status: DONE locally (uncommitted; nothing submitted)
+Professor Jafari authorised submission once seven textual corrections were made; no new experiment. Applied on
+`paper/neural-networks-submission-prep`: PCA pattern stated exactly (SAE significantly worse in 52/81, 59/99, 81/90 cells
+under error matching, better in none, rest indistinguishable); identical-token controls stated per objective and the
+JumpReLU-to-BatchTopK architecture change noted; truth-decodability null labelled underpowered; necessity argument removed
+and rank-4 interpretation made descriptive; "information is lost" replaced by reader-decodability wording throughout;
+targeted-objective claims toned down; behaviour and truth regressions explained with the same architecture limitation
+(behaviour beta 0.20, p 0.0002 without architecture effects). Abstract 238 words; highlights 1, 3, 5 revised; claims
+ledger 93/93 (10 rows added). Conceptualization reviewed (recommendation only). Response matrix:
+`research_paper/submission/JAFARI_FINAL_CORRECTIONS_MATRIX.md`. Handover folder and ZIP rebuilt.
+
+## 79. CRediT Conceptualization attribution (2026-12-05). Status: DONE locally (uncommitted)
+Conceptualization added to Aditi Shukla, Dhruv Rai and Simbarashe Simbanegavi, as recommended from the documented record
+(team-reviewed final report §19: research question and four-property framework shared; proposal and D23 reframing);
+Professor Jafari's roles, all other roles, author order and corresponding author unchanged; subject to final team
+agreement (`research_paper/submission/CONCEPTUALIZATION_RECOMMENDATION.md`). Manuscript rebuilt; handover ZIP regenerated.
+
+## 80. Splice Lab presentation demo (2026-12-05). Status: COMPLETED (deliverable, not an experiment)
 * **What:** an interactive demonstration of behavioural faithfulness (live GPT-2 SAE splicing with identity and
   norm-matched random-error controls) embedded in verified, precomputed results for the other three properties.
   Branch `demo/splice-lab` (worktree of this repository, from `origin/main` e28dcd3). Plan:
@@ -2007,7 +2153,7 @@ result); the report labels every result it reports.
   * **Gates L1–L8 passed:** each GPT-2 SAE equals the verified `SpliceService` (≤ 1.3e-7), and independent paths agree
     within 6e-5.
 
-## 74. Splice Lab paragraph generation (2026-12-06). Status: DONE, local commits only (deliverable, not an experiment)
+## 81. Splice Lab paragraph generation (2026-12-06). Status: DONE, local commits only (deliverable, not an experiment)
 
 * **Branch:** `demo/paragraph-gen`, created from 683b1db (the three-architecture playground the user identified as
   their version) with the user's approval; `demo/splice-lab` is untouched. Local commits only.
@@ -2027,7 +2173,7 @@ result); the report labels every result it reports.
 * **Limitations:** GPT-2 paragraphs stop at its 127-token context; greedy decoding is repetitive (the original model
   too); free-running metrics are descriptive only. Not pushed or merged.
 
-## 75. Splice Lab decoding study (2026-12-06/07). Status: DONE, local commits only (deliverable; exploratory, not a research result)
+## 82. Splice Lab decoding study (2026-12-06/07). Status: DONE, local commits only (deliverable; exploratory, not a research result)
 * **Question:** are the repetitive, often wrong paragraphs caused by greedy decoding, the models, the SAEs or the
   implementation? Plan, gates and selection rule written before implementation (`splice_lab/PROGRESS.md`,
   "Decoding study"; commit cbff782).
@@ -2043,7 +2189,7 @@ result); the report labels every result it reports.
   scored, so compare architectures within one decoding setting.
 * **Evidence label:** exploratory; qualitative generation is not evidence of truth or causal preservation.
 
-## 76. Splice Lab public link (2026-12-07). Status: SUPERSEDED by §77 (Modal); Funnel never enabled (deliverable, not an experiment)
+## 83. Splice Lab public link (2026-12-07). Status: SUPERSEDED by §84 (Modal); Funnel never enabled (deliverable, not an experiment)
 * **Goal:** the live playground at a stable public HTTPS address, with no cost. The address is Tailscale Funnel to
   127.0.0.1:8000; the user chose Funnel because a Cloudflare named tunnel needs a paid domain.
 * **Done:**
@@ -2059,7 +2205,7 @@ result); the report labels every result it reports.
   `splice_lab/PROGRESS.md`, "Public link".
 * **Evidence label:** none (no research result).
 
-## 77. Public deployment on Modal (2026-12-07). Status: DONE, local commits only (deliverable, not an experiment)
+## 84. Public deployment on Modal (2026-12-07). Status: DONE, local commits only (deliverable, not an experiment)
 * **Goal:** a permanent public HTTPS site with live inference that does not depend on EC2, SSH or the laptop.
   Budget approved by the user: $30 credit plus a $20 spend limit.
 * **Design:**

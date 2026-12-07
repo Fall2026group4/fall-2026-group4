@@ -789,6 +789,26 @@ Each entry: decision, date, reason, alternatives considered, consequence, and th
     before for another quantity: M5, PCA-CM-T, XC-2, XC-3 GPT-2, C4).
   * No claim that training scale matters more than architecture: no controlled comparison tests it.
 
+
+## D58. Manuscript revision after Professor Jafari's review (2026-12-01). Status: DECIDED (provisional on author approval)
+* **Decision:** revise the journal manuscript's wording to match the evidence, without changing any pre-registered
+  verdict: "not sufficient at the achieved reconstruction quality; necessity not tested"; within-layer truth link "not
+  identifiable"; behavioural reference called isotropic; S5 alignment called input-specific; Gemma claims qualified by
+  context length; PCA evidence separated by constraint and evidence level; pre-registration scope stated.
+* **Post hoc bootstrap:** run a 200,000-resample re-analysis of XB_H1 from committed per-document results, labelled
+  exploratory, reported in App. B only; the frozen Holm labels and A4 classifications stay as pre-registered.
+* **Authorship:** add Amir Hossein Jafari as second author (proposed order; provisional). Assign only roles the record
+  supports (Methodology, Validation, Supervision, Writing – review & editing); Conceptualization left for the authors.
+* **R4 figure:** report 17.4 % (full precision vs the MSE-only control) and flag the suggested 17.7 % for confirmation.
+* **Why:** instructor review items A–L; the documentation rule that claims follow the committed evidence.
+
+## D59. Checkpoint archive platform and R4 wording (2026-12-01). Status: PROPOSED (author approval required)
+* **Archive:** Zenodo as the permanent, DOI-bearing archive; Tiers 1–2 (719 checkpoints, ~33.2 GB) in one record as
+  per-family uncompressed tar files that keep the original `.pt` files byte-for-byte (Zenodo allows 100 files per
+  record); Tier 3 optional later; third-party SAEs referenced by revision only; optional Hugging Face mirror of Tier 1
+  citing the Zenodo DOI. Nothing is uploaded before the files are re-verified and all four authors approve.
+* **R4:** keep 17.4 % (K1, unrounded means, primary comparison); print four-decimal means to avoid rounding ambiguity.
+
 ## Splice Lab paragraph generation (2026-12-06; deliverable, no research claim)
 * **Base:** branch `demo/paragraph-gen` from 683b1db (the three-architecture playground the user identified), with the
   user's approval; `demo/splice-lab` untouched. Local commits only.

@@ -1,364 +1,413 @@
-% Bibliography of the recovered 45-page manuscript (2026-11-28 build), transcribed from its printed reference list
-% and rendered with elsarticle-harv. Existing keys are kept; the 14 entries marked "new" were verified on 2026-11-28
-% against arXiv, Crossref or the publisher's page.
+% Bibliography of the journal manuscript, formatted for APA 7 with biblatex-apa (biber). Revised 2026-12-05 on branch
+% paper/neural-networks-submission-prep: every change below was verified on 2026-12-05 against an authoritative source
+% (arXiv abstract page, Crossref record, ACL Anthology, PMLR, NeurIPS proceedings, OpenReview, or the resource's own
+% page); see research_paper/submission/REFERENCE_VERIFICATION_REPORT.md. Entries that were not changed keep the
+% metadata verified on 2026-11-28 / 2026-12-01. Citation keys are unchanged.
 
-@article{alain2016probes,
-  author  = {Alain, Guillaume and Bengio, Yoshua},
-  title   = {Understanding intermediate layers using linear classifier probes},
-  journal = {arXiv preprint arXiv:1610.01644},
-  year    = {2016}
+@online{alain2016probes,
+  author    = {Alain, Guillaume and Bengio, Yoshua},
+  title     = {Understanding intermediate layers using linear classifier probes},
+  year      = {2016},
+  organization = {arXiv},
+  doi       = {10.48550/arXiv.1610.01644}
 }
-% new; verified: arXiv:1610.01644
 
-@article{azaria2023internal,
-  author  = {Azaria, Amos and Mitchell, Tom},
-  title   = {The internal state of an {LLM} knows when it's lying},
-  journal = {arXiv preprint arXiv:2304.13734},
-  year    = {2023}
+@inproceedings{azaria2023internal,
+  author    = {Azaria, Amos and Mitchell, Tom},
+  title     = {The internal state of an {LLM} knows when it's lying},
+  booktitle = {Findings of the Association for Computational Linguistics: {EMNLP} 2023},
+  pages     = {967--976},
+  year      = {2023},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2023.findings-emnlp.68}
 }
-% new; verified: arXiv:2304.13734
 
 @article{belinkov2021probing,
   author  = {Belinkov, Yonatan},
   title   = {Probing classifiers: Promises, shortcomings, and advances},
-  journal = {arXiv preprint arXiv:2102.12452},
-  year    = {2021}
+  journal = {Computational Linguistics},
+  volume  = {48},
+  number  = {1},
+  pages   = {207--219},
+  year    = {2022},
+  doi     = {10.1162/coli_a_00422}
 }
 
-@misc{bloom2024gpt2,
-  author       = {Bloom, Joseph},
-  title        = {Open source sparse autoencoders for all residual stream layers of {GPT2-Small}},
-  howpublished = {\url{https://huggingface.co/jbloom/GPT2-Small-SAEs}},
-  year         = {2024},
-  note         = {Released as gpt2-small-res-jb: 24,576 latents, 300M OpenWebText tokens}
+@dataset{bloom2024gpt2,
+  author    = {Bloom, Joseph},
+  title     = {{GPT2-Small-SAEs}},
+  year      = {2024},
+  publisher = {Hugging Face},
+  url       = {https://huggingface.co/jbloom/GPT2-Small-SAEs},
+  urldate   = {2026-12-05}
 }
 
-@misc{saelens2024,
-  author       = {Bloom, Joseph and Tigges, Curt and Duong, Anthony and Chanin, David},
-  title        = {{SAELens}},
-  howpublished = {\url{https://github.com/jbloomAus/SAELens}},
-  year         = {2024},
-  note         = {Library used to load pretrained GPT-2 Small SAEs (release gpt2-small-res-jb)}
+@software{saelens2024,
+  author    = {Bloom, Joseph and Tigges, Curt and Duong, Anthony and Chanin, David},
+  title     = {{SAELens}},
+  year      = {2024},
+  publisher = {GitHub},
+  url       = {https://github.com/decoderesearch/SAELens},
+  urldate   = {2026-12-05}
 }
 
 @inproceedings{braun2024e2e,
   author    = {Braun, Dan and Taylor, Jordan and Goldowsky-Dill, Nicholas and Sharkey, Lee},
   title     = {Identifying functionally important features with end-to-end sparse dictionary learning},
-  booktitle = {Advances in Neural Information Processing Systems},
+  booktitle = {Advances in Neural Information Processing Systems 37 ({NeurIPS} 2024)},
+  pages     = {107286--107325},
   year      = {2024},
-  note      = {ArXiv:2405.12241}
+  doi       = {10.52202/079017-3408}
 }
 
-@article{bricken2023monosemanticity,
-  author  = {Bricken, Trenton and Templeton, Adly and Batson, Joshua and Chen, Brian and Jermyn, Adam and Conerly, Tom and Turner, Nick and Anil, Cem and Denison, Carson and Askell, Amanda and Lasenby, Robert and Wu, Yuxuan and Kravec, Shauna and Schiefer, Nicholas and Maxwell, Tim and Joseph, Nicholas and Hatfield-Dodds, Zac and Tamkin, Alex and Nguyen, Karina and McLean, Brayden and Burke, Josiah E. and Hume, Tristan and Carter, Shan and Henighan, Tom and Olah, Christopher},
-  title   = {Towards monosemanticity: Decomposing language models with dictionary learning},
-  journal = {Transformer Circuits Thread},
-  year    = {2023}
+@online{bricken2023monosemanticity,
+  author       = {Bricken, Trenton and Templeton, Adly and Batson, Joshua and Chen, Brian and Jermyn, Adam and Conerly, Tom and Turner, Nick and Anil, Cem and Denison, Carson and Askell, Amanda and Lasenby, Robert and Wu, Yuxuan and Kravec, Shauna and Schiefer, Nicholas and Maxwell, Tim and Joseph, Nicholas and Hatfield-Dodds, Zac and Tamkin, Alex and Nguyen, Karina and McLean, Brayden and Burke, Josiah E. and Hume, Tristan and Carter, Shan and Henighan, Tom and Olah, Christopher},
+  title        = {Towards monosemanticity: Decomposing language models with dictionary learning},
+  organization = {Transformer Circuits Thread},
+  date         = {2023-10-04},
+  url          = {https://transformer-circuits.pub/2023/monosemantic-features/index.html},
+  urldate      = {2026-12-05}
 }
 
-@article{burns2022discovering,
-  author  = {Burns, Collin and Ye, Haotian and Klein, Dan and Steinhardt, Jacob},
-  title   = {Discovering latent knowledge in language models without supervision},
-  journal = {arXiv preprint arXiv:2212.03827},
-  year    = {2022}
-}
-% new; verified: arXiv:2212.03827
-
-@article{bussmann2024batchtopk,
-  author  = {Bussmann, Bart and Leask, Patrick and Nanda, Neel},
-  title   = {{BatchTopK} sparse autoencoders},
-  journal = {arXiv preprint arXiv:2412.06410},
-  year    = {2024}
+@inproceedings{burns2022discovering,
+  author    = {Burns, Collin and Ye, Haotian and Klein, Dan and Steinhardt, Jacob},
+  title     = {Discovering latent knowledge in language models without supervision},
+  booktitle = {The Eleventh International Conference on Learning Representations ({ICLR} 2023)},
+  year      = {2023},
+  url       = {https://openreview.net/forum?id=ETKGuby0hcs}
 }
 
-@article{chaudhary2024evaluating,
-  author  = {Chaudhary, Maheep and Geiger, Atticus},
-  title   = {Evaluating open-source sparse autoencoders on disentangling factual knowledge in {GPT-2} small},
-  journal = {arXiv preprint arXiv:2409.04478},
-  year    = {2024}
+@online{bussmann2024batchtopk,
+  author    = {Bussmann, Bart and Leask, Patrick and Nanda, Neel},
+  title     = {{BatchTopK} sparse autoencoders},
+  year      = {2024},
+  organization = {arXiv},
+  doi       = {10.48550/arXiv.2412.06410}
+}
+
+@online{chaudhary2024evaluating,
+  author    = {Chaudhary, Maheep and Geiger, Atticus},
+  title     = {Evaluating open-source sparse autoencoders on disentangling factual knowledge in {GPT-2} small},
+  year      = {2024},
+  organization = {arXiv},
+  doi       = {10.48550/arXiv.2409.04478}
 }
 
 @inproceedings{cunningham2023sparse,
   author    = {Cunningham, Hoagy and Ewart, Aidan and Riggs, Logan and Huben, Robert and Sharkey, Lee},
   title     = {Sparse autoencoders find highly interpretable features in language models},
-  booktitle = {International Conference on Learning Representations ({ICLR})},
+  booktitle = {The Twelfth International Conference on Learning Representations ({ICLR} 2024)},
   year      = {2024},
-  note      = {ArXiv:2309.08600}
+  url       = {https://openreview.net/forum?id=F76bwRSLeK}
 }
 
-@article{elhage2022toy,
-  author  = {Elhage, Nelson and Hume, Tristan and Olsson, Catherine and Schiefer, Nicholas and Henighan, Tom and
-             Kravec, Shauna and Hatfield-Dodds, Zac and Lasenby, Robert and others},
-  title   = {Toy models of superposition},
-  journal = {arXiv preprint arXiv:2209.10652},
-  year    = {2022}
-}
-% new; verified: arXiv:2209.10652 (16 authors; printed with et al.)
-
-@article{elhage2021framework,
-  author  = {Elhage, Nelson and Nanda, Neel and Olsson, Catherine and Henighan, Tom and Joseph, Nicholas and Mann, Ben and
-             others},
-  title   = {A mathematical framework for transformer circuits},
-  journal = {Transformer Circuits Thread},
-  year    = {2021},
-  url     = {https://transformer-circuits.pub/2021/framework/index.html}
-}
-% new; verified: page title at the URL
-
-@article{engels2024darkmatter,
-  author  = {Engels, Joshua and Riggs, Logan and Tegmark, Max},
-  title   = {Decomposing the dark matter of sparse autoencoders},
-  journal = {arXiv preprint arXiv:2410.14670},
-  year    = {2024}
+@online{elhage2022toy,
+  author    = {Elhage, Nelson and Hume, Tristan and Olsson, Catherine and Schiefer, Nicholas and Henighan, Tom and Kravec, Shauna and Hatfield-Dodds, Zac and Lasenby, Robert and Drain, Dawn and Chen, Carol and Grosse, Roger and McCandlish, Sam and Kaplan, Jared and Amodei, Dario and Wattenberg, Martin and Olah, Christopher},
+  title     = {Toy models of superposition},
+  year      = {2022},
+  organization = {arXiv},
+  doi       = {10.48550/arXiv.2209.10652}
 }
 
-@article{gao2020pile,
-  author  = {Gao, Leo and Biderman, Stella and Black, Sid and Golding, Laurence and Hoppe, Travis and Foster, Charles and
-             Phang, Jason and He, Horace and Thite, Anish and Nabeshima, Noa and Presser, Shawn and Leahy, Connor},
-  title   = {{The Pile}: An {800GB} dataset of diverse text for language modeling},
-  journal = {arXiv preprint arXiv:2101.00027},
-  year    = {2020}
+@online{elhage2021framework,
+  author       = {Elhage, Nelson and Nanda, Neel and Olsson, Catherine and Henighan, Tom and Joseph, Nicholas and Mann, Ben and Askell, Amanda and Bai, Yuntao and Chen, Anna and Conerly, Tom and DasSarma, Nova and Drain, Dawn and Ganguli, Deep and Hatfield-Dodds, Zac and Hernandez, Danny and Jones, Andy and Kernion, Jackson and Lovitt, Liane and Ndousse, Kamal and Amodei, Dario and Brown, Tom and Clark, Jack and Kaplan, Jared and McCandlish, Sam and Olah, Chris},
+  title        = {A mathematical framework for transformer circuits},
+  organization = {Transformer Circuits Thread},
+  date         = {2021-12-22},
+  url          = {https://transformer-circuits.pub/2021/framework/index.html},
+  urldate      = {2026-12-05}
 }
 
-@article{gao2024scaling,
-  author  = {Gao, Leo and la Tour, Tom Dupr{\'e} and Tillman, Henk and Goh, Gabriel and Troll, Rajan and Radford, Alec and
-             Sutskever, Ilya and Leike, Jan and Wu, Jeffrey},
-  title   = {Scaling and evaluating sparse autoencoders},
-  journal = {arXiv preprint arXiv:2406.04093},
-  year    = {2024},
-  note    = {Introduces the TopK sparse autoencoder architecture}
+@online{engels2024darkmatter,
+  author    = {Engels, Joshua and Riggs, Logan and Tegmark, Max},
+  title     = {Decomposing the dark matter of sparse autoencoders},
+  year      = {2024},
+  organization = {arXiv},
+  doi       = {10.48550/arXiv.2410.14670}
 }
 
-@article{gemmateam2024gemma2,
-  author  = {{Gemma Team}},
-  title   = {Gemma 2: Improving open language models at a practical size},
-  journal = {arXiv preprint arXiv:2408.00118},
-  year    = {2024}
+@online{gao2020pile,
+  author    = {Gao, Leo and Biderman, Stella and Black, Sid and Golding, Laurence and Hoppe, Travis and Foster, Charles and Phang, Jason and He, Horace and Thite, Anish and Nabeshima, Noa and Presser, Shawn and Leahy, Connor},
+  title     = {{The Pile}: An {800GB} dataset of diverse text for language modeling},
+  year      = {2020},
+  organization = {arXiv},
+  doi       = {10.48550/arXiv.2101.00027}
 }
 
-@article{heimersheim2024patching,
-  author  = {Heimersheim, Stefan and Nanda, Neel},
-  title   = {How to use and interpret activation patching},
-  journal = {arXiv preprint arXiv:2404.15255},
-  year    = {2024}
+@inproceedings{gao2024scaling,
+  author    = {Gao, Leo and Dupr{\'e} la Tour, Tom and Tillman, Henk and Goh, Gabriel and Troll, Rajan and Radford, Alec and Sutskever, Ilya and Leike, Jan and Wu, Jeffrey},
+  title     = {Scaling and evaluating sparse autoencoders},
+  booktitle = {The Thirteenth International Conference on Learning Representations ({ICLR} 2025)},
+  year      = {2025},
+  url       = {https://openreview.net/forum?id=tcsZt9ZNKD}
 }
 
-@article{hewitt2019control,
-  author  = {Hewitt, John and Liang, Percy},
-  title   = {Designing and interpreting probes with control tasks},
-  journal = {arXiv preprint arXiv:1909.03368},
-  year    = {2019}
+@dataset{gokaslan2019openwebtext,
+  author  = {Gokaslan, Aaron and Cohen, Vanya},
+  title   = {{OpenWebText} corpus},
+  year    = {2019},
+  url     = {http://Skylion007.github.io/OpenWebTextCorpus},
+  urldate = {2026-12-05}
 }
 
-@article{kantamneni2025useful,
-  author  = {Kantamneni, Subhash and Engels, Joshua and Rajamanoharan, Senthooran and Tegmark, Max and Nanda, Neel},
-  title   = {Are sparse autoencoders useful? {A} case study in sparse probing},
-  journal = {arXiv preprint arXiv:2502.16681},
-  year    = {2025}
+@online{gemmateam2024gemma2,
+  author    = {{Gemma Team}},
+  title     = {Gemma 2: Improving open language models at a practical size},
+  year      = {2024},
+  organization = {arXiv},
+  doi       = {10.48550/arXiv.2408.00118}
 }
-% new; verified: arXiv:2502.16681
 
-@article{karvonen2025kl,
-  author  = {Karvonen, Adam},
-  title   = {Revisiting end-to-end sparse autoencoder training: A short finetune is all you need},
-  journal = {arXiv preprint arXiv:2503.17272},
-  year    = {2025}
+@online{heimersheim2024patching,
+  author    = {Heimersheim, Stefan and Nanda, Neel},
+  title     = {How to use and interpret activation patching},
+  year      = {2024},
+  organization = {arXiv},
+  doi       = {10.48550/arXiv.2404.15255}
+}
+
+@inproceedings{hewitt2019control,
+  author    = {Hewitt, John and Liang, Percy},
+  title     = {Designing and interpreting probes with control tasks},
+  booktitle = {Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing ({EMNLP-IJCNLP})},
+  pages     = {2733--2743},
+  year      = {2019},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/D19-1275}
+}
+
+@inproceedings{kantamneni2025useful,
+  author    = {Kantamneni, Subhash and Engels, Joshua and Rajamanoharan, Senthooran and Tegmark, Max and Nanda, Neel},
+  title     = {Are sparse autoencoders useful? {A} case study in sparse probing},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {267},
+  pages     = {29018--29049},
+  year      = {2025},
+  url       = {https://proceedings.mlr.press/v267/kantamneni25a.html}
+}
+
+@online{karvonen2025kl,
+  author    = {Karvonen, Adam},
+  title     = {Revisiting end-to-end sparse autoencoder training: A short finetune is all you need},
+  year      = {2025},
+  organization = {arXiv},
+  doi       = {10.48550/arXiv.2503.17272}
 }
 
 @inproceedings{karvonen2025saebench,
-  author    = {Karvonen, Adam and Rager, Can and Lin, Johnny and Tigges, Curt and Bloom, Joseph Isaac and Chanin, David
-               and Lau, Yeu-Tong and Farrell, Eoin and McDougall, Callum Stuart and Ayonrinde, Kola and Till, Demian and
-               Wearden, Matthew and Conmy, Arthur and Marks, Samuel and Nanda, Neel},
+  author    = {Karvonen, Adam and Rager, Can and Lin, Johnny and Tigges, Curt and Bloom, Joseph Isaac and Chanin, David and Lau, Yeu-Tong and Farrell, Eoin and McDougall, Callum Stuart and Ayonrinde, Kola and Till, Demian and Wearden, Matthew and Conmy, Arthur and Marks, Samuel and Nanda, Neel},
   title     = {{SAEBench}: A comprehensive benchmark for sparse autoencoders in language model interpretability},
   booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {267},
   pages     = {29223--29264},
   year      = {2025},
-  note      = {ArXiv:2503.09532}
+  url       = {https://proceedings.mlr.press/v267/karvonen25a.html}
 }
 
-@article{korznikov2026random,
-  author  = {Korznikov, Anton and Galichin, Andrey and Dontsov, Alexey and Rogov, Oleg and Oseledets, Ivan and
-             Tutubalina, Elena},
-  title   = {Sanity checks for sparse autoencoders: Do {SAEs} beat random baselines?},
-  journal = {arXiv preprint arXiv:2602.14111},
-  year    = {2026}
+@online{korznikov2026random,
+  author    = {Korznikov, Anton and Galichin, Andrey and Dontsov, Alexey and Rogov, Oleg and Oseledets, Ivan and Tutubalina, Elena},
+  title     = {Sanity checks for sparse autoencoders: Do {SAEs} beat random baselines?},
+  year      = {2026},
+  organization = {arXiv},
+  doi       = {10.48550/arXiv.2602.14111}
 }
 
-@article{li2023inference,
-  author  = {Li, Kenneth and Patel, Oam and Vi{\'e}gas, Fernanda and Pfister, Hanspeter and Wattenberg, Martin},
-  title   = {Inference-time intervention: Eliciting truthful answers from a language model},
-  journal = {arXiv preprint arXiv:2306.03341},
-  year    = {2023}
-}
-% new; verified: arXiv:2306.03341
-
-@misc{gemmascope2024,
-  author  = {Lieberum, Tom and Rajamanoharan, Senthooran and Conmy, Arthur and Smith, Lewis and Sonnerat, Nicolas and Varma, Vikrant and Kramar, Janos and Dragan, Anca and Shah, Rohin and Nanda, Neel},
-  title   = {{Gemma Scope}: Open sparse autoencoders everywhere all at once on {Gemma} 2},
-  howpublished = {arXiv preprint arXiv:2408.05147},
-  year    = {2024}
+@inproceedings{li2023inference,
+  author    = {Li, Kenneth and Patel, Oam and Vi{\'e}gas, Fernanda and Pfister, Hanspeter and Wattenberg, Martin},
+  title     = {Inference-time intervention: Eliciting truthful answers from a language model},
+  booktitle = {Advances in Neural Information Processing Systems 36 ({NeurIPS} 2023)},
+  pages     = {41451--41530},
+  year      = {2023},
+  doi       = {10.52202/075280-1797}
 }
 
-@article{makelov2024principled,
-  author  = {Makelov, Aleksandar and Lange, George and Nanda, Neel},
-  title   = {Towards principled evaluations of sparse autoencoders for interpretability and control},
-  journal = {arXiv preprint arXiv:2405.08366},
-  year    = {2024}
+@inproceedings{gemmascope2024,
+  author    = {Lieberum, Tom and Rajamanoharan, Senthooran and Conmy, Arthur and Smith, Lewis and Sonnerat, Nicolas and Varma, Vikrant and Kram{\'a}r, J{\'a}nos and Dragan, Anca and Shah, Rohin and Nanda, Neel},
+  title     = {{Gemma Scope}: Open sparse autoencoders everywhere all at once on {Gemma} 2},
+  booktitle = {Proceedings of the 7th BlackboxNLP Workshop: Analyzing and Interpreting Neural Networks for NLP},
+  pages     = {278--300},
+  year      = {2024},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2024.blackboxnlp-1.19}
 }
-% new; verified: arXiv:2405.08366
 
-@article{makhzani2013ksparse,
-  author  = {Makhzani, Alireza and Frey, Brendan},
-  title   = {k-sparse autoencoders},
-  journal = {arXiv preprint arXiv:1312.5663},
-  year    = {2013}
+@inproceedings{makelov2024principled,
+  author    = {Makelov, Aleksandar and Lange, George and Nanda, Neel},
+  title     = {Towards principled evaluations of sparse autoencoders for interpretability and control},
+  booktitle = {The Thirteenth International Conference on Learning Representations ({ICLR} 2025)},
+  year      = {2025},
+  url       = {https://openreview.net/forum?id=1Njl73JKjB}
 }
-% new; verified: arXiv:1312.5663
+
+@online{makhzani2013ksparse,
+  author    = {Makhzani, Alireza and Frey, Brendan},
+  title     = {k-sparse autoencoders},
+  year      = {2013},
+  organization = {arXiv},
+  doi       = {10.48550/arXiv.1312.5663}
+}
 
 @inproceedings{marks2025sparse,
   author    = {Marks, Samuel and Rager, Can and Michaud, Eric J. and Belinkov, Yonatan and Bau, David and Mueller, Aaron},
   title     = {Sparse feature circuits: Discovering and editing interpretable causal graphs in language models},
   booktitle = {The Thirteenth International Conference on Learning Representations ({ICLR} 2025)},
   year      = {2025},
-  note      = {ArXiv:2403.19647}
+  url       = {https://openreview.net/forum?id=I4e82CIDxv}
 }
 
-@article{marks2023geometry,
-  author  = {Marks, Samuel and Tegmark, Max},
-  title   = {The geometry of truth: Emergent linear structure in large language model representations of true/false
-             datasets},
-  journal = {arXiv preprint arXiv:2310.06824},
-  year    = {2023}
+@inproceedings{marks2023geometry,
+  author    = {Marks, Samuel and Tegmark, Max},
+  title     = {The geometry of truth: Emergent linear structure in large language model representations of true/false datasets},
+  booktitle = {First Conference on Language Modeling ({COLM} 2024)},
+  year      = {2024},
+  url       = {https://openreview.net/forum?id=aajyHYjjsk}
 }
 
 @inproceedings{meng2022locating,
   author    = {Meng, Kevin and Bau, David and Andonian, Alex and Belinkov, Yonatan},
   title     = {Locating and editing factual associations in {GPT}},
   booktitle = {Advances in Neural Information Processing Systems 35 ({NeurIPS} 2022)},
+  pages     = {17359--17372},
   year      = {2022},
-  doi       = {10.52202/068431-1262},
-  note      = {arXiv:2202.05262}
+  doi       = {10.52202/068431-1262}
 }
 
-@misc{transformerlens2022,
-  author       = {Nanda, Neel and Bloom, Joseph},
-  title        = {{TransformerLens}},
-  howpublished = {\url{https://github.com/TransformerLensOrg/TransformerLens}},
-  year         = {2022},
-  note         = {Library used for model loading, activation caching, and hook-based interventions}
+@software{transformerlens2022,
+  author    = {Nanda, Neel and Bloom, Joseph},
+  title     = {{TransformerLens}},
+  year      = {2022},
+  publisher = {GitHub},
+  url       = {https://github.com/TransformerLensOrg/TransformerLens},
+  urldate   = {2026-12-05}
 }
 
 @article{olah2020zoom,
   author  = {Olah, Chris and Cammarata, Nick and Schubert, Ludwig and Goh, Gabriel and Petrov, Michael and Carter, Shan},
   title   = {Zoom in: An introduction to circuits},
   journal = {Distill},
+  volume  = {5},
+  number  = {3},
   year    = {2020},
   doi     = {10.23915/distill.00024.001}
 }
-% new; verified: Crossref 10.23915/distill.00024.001
 
 @article{olshausen1996emergence,
   author  = {Olshausen, Bruno A. and Field, David J.},
   title   = {Emergence of simple-cell receptive field properties by learning a sparse code for natural images},
   journal = {Nature},
   volume  = {381},
+  number  = {6583},
   pages   = {607--609},
   year    = {1996},
   doi     = {10.1038/381607a0}
 }
-% new; verified: Crossref 10.1038/381607a0
+
+@inproceedings{paszke2019pytorch,
+  author    = {Paszke, Adam and Gross, Sam and Massa, Francisco and Lerer, Adam and Bradbury, James and Chanan, Gregory and Killeen, Trevor and Lin, Zeming and Gimelshein, Natalia and Antiga, Luca and Desmaison, Alban and Kopf, Andreas and Yang, Edward and DeVito, Zachary and Raison, Martin and Tejani, Alykhan and Chilamkurthy, Sasank and Steiner, Benoit and Fang, Lu and Bai, Junjie and Chintala, Soumith},
+  title     = {{PyTorch}: An imperative style, high-performance deep learning library},
+  booktitle = {Advances in Neural Information Processing Systems 32 ({NeurIPS} 2019)},
+  year      = {2019},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2019/hash/bdbca288fee7f92f2bfa9f7012727740-Abstract.html}
+}
 
 @inproceedings{paulo2024automatic,
   author    = {Paulo, Gon{\c{c}}alo Santos and Mallen, Alex Troy and Juang, Caden and Belrose, Nora},
   title     = {Automatically interpreting millions of features in large language models},
   booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {267},
+  pages     = {48393--48421},
   year      = {2025},
-  note      = {First posted as arXiv:2410.13928 (2024)}
+  url       = {https://proceedings.mlr.press/v267/paulo25a.html}
 }
 
-@article{radford2019gpt2,
-  author  = {Radford, Alec and Wu, Jeffrey and Child, Rewon and Luan, David and Amodei, Dario and Sutskever, Ilya},
-  title   = {Language models are unsupervised multitask learners},
-  journal = {OpenAI Technical Report},
-  year    = {2019}
+@report{radford2019gpt2,
+  author      = {Radford, Alec and Wu, Jeffrey and Child, Rewon and Luan, David and Amodei, Dario and Sutskever, Ilya},
+  title       = {Language models are unsupervised multitask learners},
+  type        = {Technical report},
+  institution = {OpenAI},
+  year        = {2019},
+  url         = {https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf},
+  urldate     = {2026-12-05}
 }
 
-@article{rajamanoharan2024jumping,
-  author  = {Rajamanoharan, Senthooran and Lieberum, Tom and Sonnerat, Nicolas and Conmy, Arthur and Varma, Vikrant and Kramar, Janos and Nanda, Neel},
-  title   = {Jumping ahead: Improving reconstruction fidelity with {JumpReLU} sparse autoencoders},
-  journal = {arXiv preprint arXiv:2407.14435},
-  year    = {2024}
+@online{rajamanoharan2024jumping,
+  author    = {Rajamanoharan, Senthooran and Lieberum, Tom and Sonnerat, Nicolas and Conmy, Arthur and Varma, Vikrant and Kram{\'a}r, J{\'a}nos and Nanda, Neel},
+  title     = {Jumping ahead: Improving reconstruction fidelity with {JumpReLU} sparse autoencoders},
+  year      = {2024},
+  organization = {arXiv},
+  doi       = {10.48550/arXiv.2407.14435}
 }
 
 @inproceedings{syed2023attribution,
   author    = {Syed, Aaquib and Rager, Can and Conmy, Arthur},
   title     = {Attribution patching outperforms automated circuit discovery},
   booktitle = {Proceedings of the 7th BlackboxNLP Workshop: Analyzing and Interpreting Neural Networks for NLP},
-  publisher = {Association for Computational Linguistics},
   pages     = {407--416},
   year      = {2024},
-  doi       = {10.18653/v1/2024.blackboxnlp-1.25},
-  note      = {{ACL} Anthology 2024.blackboxnlp-1.25; arXiv:2310.10348}
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2024.blackboxnlp-1.25}
 }
 
-@article{templeton2024scaling,
-  author  = {Templeton, Adly and Conerly, Tom and Marcus, Jonathan and Lindsey, Jack and Bricken, Trenton and Chen, Brian
-             and others},
-  title   = {Scaling monosemanticity: Extracting interpretable features from {Claude 3 Sonnet}},
-  journal = {Transformer Circuits Thread},
-  year    = {2024},
-  url     = {https://transformer-circuits.pub/2024/scaling-monosemanticity/}
-}
-% new; verified: page title at the URL
-
-@article{vig2020causal,
-  author  = {Vig, Jesse and Gehrmann, Sebastian and Belinkov, Yonatan and Qian, Sharon and Nevo, Daniel and Sakenis, Simas
-             and Huang, Jason and Singer, Yaron and Shieber, Stuart},
-  title   = {Causal mediation analysis for interpreting neural {NLP}: The case of gender bias},
-  journal = {arXiv preprint arXiv:2004.12265},
-  year    = {2020}
+@online{templeton2024scaling,
+  author       = {Templeton, Adly and Conerly, Tom and Marcus, Jonathan and Lindsey, Jack and Bricken, Trenton and Chen, Brian and Pearce, Adam and Citro, Craig and Ameisen, Emmanuel and Jones, Andy and Cunningham, Hoagy and Turner, Nicholas L. and McDougall, Callum and MacDiarmid, Monte and Tamkin, Alex and Durmus, Esin and Hume, Tristan and Mosconi, Francesco and Freeman, C. Daniel and Sumers, Theodore R. and Rees, Edward and Batson, Joshua and Jermyn, Adam and Carter, Shan and Olah, Chris and Henighan, Tom},
+  title        = {Scaling monosemanticity: Extracting interpretable features from {Claude 3 Sonnet}},
+  organization = {Transformer Circuits Thread},
+  date         = {2024-05-21},
+  url          = {https://transformer-circuits.pub/2024/scaling-monosemanticity/},
+  urldate      = {2026-12-05}
 }
 
-@article{wang2022interpretability,
-  author  = {Wang, Kevin and Variengien, Alexandre and Conmy, Arthur and Shlegeris, Buck and Steinhardt, Jacob},
-  title   = {Interpretability in the wild: a circuit for indirect object identification in {GPT-2} small},
-  journal = {arXiv preprint arXiv:2211.00593},
-  year    = {2022}
+@online{vig2020causal,
+  author    = {Vig, Jesse and Gehrmann, Sebastian and Belinkov, Yonatan and Qian, Sharon and Nevo, Daniel and Sakenis, Simas and Huang, Jason and Singer, Yaron and Shieber, Stuart},
+  title     = {Causal mediation analysis for interpreting neural {NLP}: The case of gender bias},
+  year      = {2020},
+  organization = {arXiv},
+  doi       = {10.48550/arXiv.2004.12265}
 }
-% new; verified: arXiv:2211.00593
+
+@inproceedings{wang2022interpretability,
+  author    = {Wang, Kevin and Variengien, Alexandre and Conmy, Arthur and Shlegeris, Buck and Steinhardt, Jacob},
+  title     = {Interpretability in the wild: A circuit for indirect object identification in {GPT-2} small},
+  booktitle = {The Eleventh International Conference on Learning Representations ({ICLR} 2023)},
+  year      = {2023},
+  url       = {https://openreview.net/forum?id=NpsVSN6o4ul}
+}
 
 @inproceedings{wu2025axbench,
-  author    = {Wu, Zhengxuan and Arora, Aryaman and Geiger, Atticus and Wang, Zheng and Huang, Jing and Jurafsky, Dan and
-               Manning, Christopher D. and Potts, Christopher},
-  title     = {{AxBench}: Steering {LLMs}? even simple baselines outperform sparse autoencoders},
+  author    = {Wu, Zhengxuan and Arora, Aryaman and Geiger, Atticus and Wang, Zheng and Huang, Jing and Jurafsky, Dan and Manning, Christopher D. and Potts, Christopher},
+  title     = {{AxBench}: Steering {LLMs}? {Even} simple baselines outperform sparse autoencoders},
   booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {267},
   pages     = {67035--67080},
   year      = {2025},
-  note      = {ArXiv:2501.17148}
+  url       = {https://proceedings.mlr.press/v267/wu25a.html}
 }
 
-@article{zhang2023patching,
-  author  = {Zhang, Fred and Nanda, Neel},
-  title   = {Towards best practices of activation patching in language models: Metrics and methods},
-  journal = {arXiv preprint arXiv:2309.16042},
-  year    = {2023}
-}
-% new; verified: arXiv:2309.16042
-
-@article{zou2023representation,
-  author  = {Zou, Andy and Phan, Long and Chen, Sarah and Campbell, James and Guo, Phillip and Ren, Richard and Pan,
-             Alexander and Yin, Xuwang and Mazeika, Mantas and Dombrowski, Ann-Kathrin and Goel, Shashwat and Li,
-             Nathaniel and Byun, Michael J. and Wang, Zifan and Mallen, Alex and Basart, Steven and Koyejo, Sanmi and Song,
-             Dawn and Fredrikson, Matt and Kolter, J. Zico and Hendrycks, Dan},
-  title   = {Representation engineering: A top-down approach to {AI} transparency},
-  journal = {arXiv preprint arXiv:2310.01405},
-  year    = {2023}
+@inproceedings{zhang2023patching,
+  author    = {Zhang, Fred and Nanda, Neel},
+  title     = {Towards best practices of activation patching in language models: Metrics and methods},
+  booktitle = {The Twelfth International Conference on Learning Representations ({ICLR} 2024)},
+  year      = {2024},
+  url       = {https://openreview.net/forum?id=Hf17y6u9BC}
 }
 
-@misc{neuronpedia,
-  title        = {Neuronpedia: An Open Platform for Interpretability},
-  author       = {{Neuronpedia}},
-  howpublished = {\url{https://www.neuronpedia.org}},
-  year         = {2024},
-  note         = {Used for cross-checking auto-generated feature labels (e.g. Feature 974, "mentions of Paris").}
+@online{zou2023representation,
+  author    = {Zou, Andy and Phan, Long and Chen, Sarah and Campbell, James and Guo, Phillip and Ren, Richard and Pan, Alexander and Yin, Xuwang and Mazeika, Mantas and Dombrowski, Ann-Kathrin and Goel, Shashwat and Li, Nathaniel and Byun, Michael J. and Wang, Zifan and Mallen, Alex and Basart, Steven and Koyejo, Sanmi and Song, Dawn and Fredrikson, Matt and Kolter, J. Zico and Hendrycks, Dan},
+  title     = {Representation engineering: A top-down approach to {AI} transparency},
+  year      = {2023},
+  organization = {arXiv},
+  doi       = {10.48550/arXiv.2310.01405}
+}
+
+@dataset{shukla2026saecheckpoints,
+  author    = {Shukla, Aditi and Jafari, Amir Hossein and Rai, Dhruv and Simbanegavi, Simbarashe},
+  title     = {{GPT-2 Small Sparse Autoencoder Checkpoints (OpenWebText-Trained), v1}},
+  year      = {2026},
+  version   = {v1},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24915440}
 }

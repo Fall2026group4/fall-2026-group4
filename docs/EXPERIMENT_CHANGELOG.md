@@ -853,6 +853,35 @@ No result changed. The history scan found no other rewritten row (only `9446e56`
 | `reports/Latex_report/tables/ms/t_rlm_finetune_split.tex` (new), `sections/A_appendix.tex` | 9-column RLM-RP table split into two tables with identical rows; IMP-L L0 table alone on a landscape page; Gemma appendix figure placement | readability; no value removed |
 | `reports/Latex_report/main.tex`, `sections/00_titlepage.tex`, `00_abstract.tex`, `00_reading_guide.tex`, `16_evidence.tex` | TOC number widths and caption line breaking; "Submission deadline"; pre-registration scope in the abstract; compact reading guide; Section 16 held-out evidence listed in full, XF and XC-3 rows added | presentation and scientific-wording review |
 
+## 2026-12-01: journal manuscript revision for Professor Jafari's review (uncommitted; no experiment rerun)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/main.tex` | Amir Hossein Jafari added as second author with GW Data Science Program affiliation; comment on provisional status | co-authorship agreed 2026-12-01 |
+| `research_paper/Latex/sections/00_abstract.tex`, `01_introduction.tex`, `03_background.tex`, `04_methodology.tex`, `05_results.tex`, `06_discussion.tex`, `07_limitations.tex`, `08_conclusion.tex` | scientific qualifications and corrections (items A–K) and language revision | instructor review |
+| `research_paper/Latex/sections/09_declarations.tex` | CRediT for Professor Jafari; acknowledgement removed; data statement names public SAEs | authorship |
+| `research_paper/Latex/sections/10_appendix.tex` | R2 schedule; base-SAE convergence; bootstrap formula, floor and post hoc result; S5 ranges and input-specific wording; Gemma Holm families; final-phase table moved here | corrections |
+| `research_paper/Latex/tables/t_findings.tex` (new) | one-page finding-to-evidence table | item G |
+| `research_paper/Latex/tables/t_finalphase.tex`, `t_r5.tex` | caption and row qualifications; 0.93–0.97 | items J, K2 |
+| `research_paper/Latex/references.bib` | PMLR pages for `paulo2024automatic` | verified citation (report check) |
+| `research_paper/Latex/main.pdf` | rebuilt (53 pages; main article 29) | |
+| `scripts/shared/build_paper_artifacts.py` | R5 caption string 0.94 → 0.93 | keep regenerated table consistent with Table D.4 |
+| `scripts/cross_model/26_posthoc_xb_highres_bootstrap.py` (new), `results/cross_model/posthoc_xb_highres_bootstrap/` (new) | post hoc 200,000-resample re-analysis of XB_H1 | item J (exploratory) |
+| `research_paper/verification/` (new) | claims ledger, checker, check output, numerical verification report | verification |
+| `research_paper/submission/` (new) | response matrix, contribution audit, cover letter, readiness checklist, file inventory, checkpoint archival plan | publication preparation |
+| `research_paper/AUTHOR_CHECKLIST.md`, `research_paper/HIGHLIGHTS_DRAFT.md` | four-author approvals; revised highlights | authorship; item F/H |
+| `docs/RESEARCH_PROGRESS.md` §73, this file, `docs/EXPERIMENT_RESULTS_SUMMARY.md`, `docs/RESEARCH_DECISIONS.md` D58, `docs/RESEARCH_ROADMAP.md`, `docs/results_registry.md`, `docs/experiment_manifest.csv` | records | documentation rule |
+
+## 2026-12-01 (closeout): R4 percentage, checkpoint-archive preparation, proofreading (uncommitted; nothing uploaded)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/sections/05_results.tex` | R4 means printed to four decimals with a note on unrounded means; Figures 6 and 8 `[!t]`; "norm-matched" | Task A; layout |
+| `research_paper/Latex/sections/02_related_work.tex`, `08_conclusion.tex`, `04_methodology.tex`, `10_appendix.tex`, `tables/t_findings.tex` | "shows"; repetition removed; Table J.32 moved to end of App. H; terminology | proofreading |
+| `research_paper/Latex/main.pdf` | rebuilt (54 pages) | |
+| `research_paper/submission/R4_RESOLUTION.md` (new) | R4 comparison table and draft reply | Task A |
+| `research_paper/archive/` (new) | inventory (`CHECKPOINT_MANIFEST.csv`, `SHA256SUMS.txt`, `EXPERIMENT_CHECKPOINT_MAPPING.csv`, `tier_summary.csv`, `build_archive_manifest.py`) and archive documents; guarded `zenodo_upload.py` | Task B |
+| `research_paper/submission/CHECKPOINT_ARCHIVAL_PLAN.md` | marked superseded by `research_paper/archive/` (content kept) | Task B |
+| `research_paper/submission/PROFESSOR_FEEDBACK_RESPONSE_MATRIX.md`, `JOURNAL_READINESS_CHECKLIST.md`, `SUBMISSION_FILE_INVENTORY.md`, `research_paper/AUTHOR_CHECKLIST.md`, `research_paper/verification/{claims_ledger.csv,claims_check.*,NUMERICAL_VERIFICATION_REPORT.md}` | statuses, R4 rows, page counts | records |
+| `docs/RESEARCH_PROGRESS.md` §74, this file, `docs/RESEARCH_DECISIONS.md` D59, `docs/RESEARCH_ROADMAP.md` | records | documentation rule |
 
 ## 2026-12-04: checkpoint release handover (documentation only; no experiment run, no result or checkpoint changed)
 
@@ -869,6 +898,52 @@ instance. The 21 archives were dry-run packed and every member re-hashed (897/89
 the 11 shared archives were re-downloaded and verified (512/512 checkpoints, 11/11 archive SHA-256, 0 problems). No
 presigned links, credentials, private download scripts, bucket locations or checkpoint weights are committed.
 
+## 2026-12-04: checkpoint availability in the manuscript (uncommitted; PR #67 read only, not merged)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/sections/09_declarations.tex` | Data and code availability: 897 verified, 512 prepared for Zenodo (pending), 385 withheld with reasons | PR #67 handover |
+| `research_paper/Latex/sections/07_limitations.tex` | pointer to the availability statement | consistency |
+| `research_paper/Latex/main.pdf` | rebuilt (53 pages) | |
+| `research_paper/archive/{ARCHIVAL_STATUS,README,MISSING_CHECKPOINTS,LICENSING_AUDIT,UPLOAD_CHECKLIST,ARCHIVE_METADATA,DATA_AVAILABILITY_STATEMENTS}.md`, `zenodo_upload.py` | status rewritten; superseded material marked | PR #67 is the operational handover |
+| `research_paper/submission/{PROFESSOR_FEEDBACK_RESPONSE_MATRIX,JOURNAL_READINESS_CHECKLIST,SUBMISSION_FILE_INVENTORY}.md`, `research_paper/AUTHOR_CHECKLIST.md`, `research_paper/verification/NUMERICAL_VERIFICATION_REPORT.md` | statuses and page counts | records |
+| `docs/RESEARCH_PROGRESS.md` §75, this file, `docs/RESEARCH_ROADMAP.md` | records | documentation rule |
+
+## 2026-12-05: Neural Networks journal-compliance revision (branch paper/neural-networks-submission-prep; uncommitted)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/main.tex` | biblatex-apa (APA 7) with elsarticle `nonatbib`; appendix counters reset per appendix; `\graphicspath` to `Latex_Fig_journal_nn` | journal requirements |
+| `research_paper/Latex/references.bib` | verified published versions, DOIs, URLs, access dates; OpenWebText, PyTorch added; Neuronpedia removed | APA 7, reference audit |
+| `research_paper/Latex/sections/00_abstract.tex` | 238 words | 250-word limit margin |
+| `research_paper/Latex/sections/04_methodology.tex`, `10_appendix.tex` | citations of Table 1 and 13 appendix tables and 3 figures; OWT and PyTorch citations | every table and figure cited |
+| `research_paper/Latex/sections/09_declarations.tex` | release-documentation path; figure sentence in the AI declaration | declarations |
+| `research_paper/Latex/main.pdf` | rebuilt (54 pages) | |
+| `scripts/shared/build_final_paper_figures.py` | `--publication` option (Type 42 fonts, vector heatmap and colour bars); default output unchanged | artwork requirements |
+| `research_paper/Latex_Fig_journal_nn/` (new) | publication figure set + README | artwork requirements |
+| `research_paper/submission/` | highlights.docx, EDITORIAL_MANAGER_METADATA, DATA_AND_CODE_AVAILABILITY, SUBMISSION_CHECKLIST, REFERENCE_VERIFICATION_REPORT, FIGURE_PROVENANCE_REPORT (new); cover letter, readiness checklist, file inventory (rewritten) | submission preparation |
+| `research_paper/AUTHOR_CHECKLIST.md`, `research_paper/HIGHLIGHTS_DRAFT.md` | statuses | approvals |
+| `docs/RESEARCH_PROGRESS.md` §76, this file, `docs/RESEARCH_ROADMAP.md` | records | documentation rule |
+
+## 2026-12-05: final handover package (uncommitted)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/sections/09_declarations.tex` | generative-AI declaration covers ChatGPT and Claude | team confirmation |
+| `research_paper/Latex/main.pdf` | rebuilt (54 pages) | |
+| `research_paper/AUTHOR_CHECKLIST.md`, `docs/RESEARCH_PROGRESS.md` §77, this file | confirmations recorded | documentation rule |
+
+## 2026-12-05: Professor Jafari's final corrections (uncommitted)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/sections/{00_abstract,01_introduction,03_background,05_results,06_discussion,07_limitations,08_conclusion,10_appendix}.tex`, `tables/{t_findings,t_finalphase}.tex`, `main.pdf` | seven textual corrections | instructor review |
+| `research_paper/verification/claims_ledger.csv` (+ checks) | ABS01 snippet; 10 rows for the new PCA counts and the regression | verification |
+| `research_paper/HIGHLIGHTS_DRAFT.md`, `submission/highlights.docx` | highlights 1, 3, 5 | consistency |
+| `research_paper/submission/{JAFARI_FINAL_CORRECTIONS_MATRIX,CONCEPTUALIZATION_RECOMMENDATION}.md` (new) | response matrix; CRediT recommendation | instructor request |
+
+## 2026-12-05: CRediT Conceptualization (uncommitted)
+| File | Change | Reason |
+|---|---|---|
+| `research_paper/Latex/sections/09_declarations.tex`, `main.pdf` | Conceptualization for the three student authors | documented contributions |
+| `research_paper/submission/CONCEPTUALIZATION_RECOMMENDATION.md`, `research_paper/AUTHOR_CHECKLIST.md`, `docs/RESEARCH_PROGRESS.md` §79, this file | status and rationale | documentation rule |
+
 ## 2026-12-05: Splice Lab presentation demo (branch `demo/splice-lab`; no experiment run, no result file changed)
 * **Added** `splice_lab/` (all new):
   * `backend/`: FastAPI service, verification gate and fallback recorder;
@@ -878,7 +953,7 @@ presigned links, credentials, private download scripts, bucket locations or chec
   * `scripts/`: launchers and the research export;
   * `PROGRESS.md`, `README.md`.
   * **Reason:** the approved presentation deliverable (`docs/2026-12-05_DEMO_FRONTEND_BACKEND_PDF_PLAN.md`).
-* **Modified:** `docs/RESEARCH_PROGRESS.md` (§73), `docs/RESEARCH_ROADMAP.md` and this file, for status tracking.
+* **Modified:** `docs/RESEARCH_PROGRESS.md` (§80), `docs/RESEARCH_ROADMAP.md` and this file, for status tracking.
 * **Not changed:** research scripts, results, checkpoints and the original website. No checkpoint or activation cache
   is committed.
 
@@ -889,7 +964,7 @@ presigned links, credentials, private download scripts, bucket locations or chec
   * `splice_lab/frontend/src/sections/SpliceLab.tsx`: shows "backend is loading GPT-2" while starting.
   * **Reason:** after a reboot the site was unreachable, and during startup it misreported the backend status.
 * **Added:** `splice_lab/scripts/start_tmux.sh`, an idempotent tmux launcher meant for `@reboot` cron.
-* **Modified for documentation:** `splice_lab/PROGRESS.md`, `splice_lab/README.md`, `docs/RESEARCH_PROGRESS.md` (§73),
+* **Modified for documentation:** `splice_lab/PROGRESS.md`, `splice_lab/README.md`, `docs/RESEARCH_PROGRESS.md` (§80),
   `docs/RESEARCH_ROADMAP.md` and this file.
 * **Unchanged:** `service.py` and every file in the verification hash. `verification_report.json` is still valid.
 
@@ -908,7 +983,7 @@ presigned links, credentials, private download scripts, bucket locations or chec
   * `backend/tests/test_backend.py` (data provenance test);
   * `pdf/build_pdf.py` and `pdf/main.tex` (read `demo_gpt2.json`);
   * `splice_lab/README.md` and `splice_lab/PROGRESS.md` (including deviations 1–3 for the Gemma gate);
-  * `docs/RESEARCH_PROGRESS.md` (§73) and `docs/RESEARCH_ROADMAP.md`.
+  * `docs/RESEARCH_PROGRESS.md` (§80) and `docs/RESEARCH_ROADMAP.md`.
 * **Unchanged:** `service.py` and every file in the verification hash (`verification_report.json` still valid); all
   research results, the manuscript and `website/`.
 
@@ -926,7 +1001,7 @@ presigned links, credentials, private download scripts, bucket locations or chec
     (`/api` proxy);
   * `backend/tests/test_backend.py`: input cleaning and report-hash tests;
   * `splice_lab/README.md` and `splice_lab/PROGRESS.md`;
-  * `docs/RESEARCH_PROGRESS.md` (§73) and `docs/RESEARCH_ROADMAP.md`.
+  * `docs/RESEARCH_PROGRESS.md` (§80) and `docs/RESEARCH_ROADMAP.md`.
 * **Removed:** `frontend/src/lib/data.ts`, the static prompt sidebar.
   * **Reason:** the user asked for a live playground for arbitrary input.
 * **Unchanged:** `service.py` and the G1–G17 verification; the recordings `demo_*.json`, now used by gate L2 and for the
@@ -940,7 +1015,7 @@ presigned links, credentials, private download scripts, bucket locations or chec
   * frontend: `App.tsx` (three panels and the comparison table), `lib/types.ts`, `tailwind.config.js` (architecture
     accents), tests, `e2e.mjs`;
   * `splice_lab/README.md` and `PROGRESS.md`;
-  * `docs/RESEARCH_PROGRESS.md` (§73) and `docs/RESEARCH_ROADMAP.md`.
+  * `docs/RESEARCH_PROGRESS.md` (§80) and `docs/RESEARCH_ROADMAP.md`.
   * **Reason:** the user asked for a comparison of SAE architectures instead of a without/with view.
 * **Added:**
   * `data/live_verification.json` (new);
@@ -953,7 +1028,7 @@ presigned links, credentials, private download scripts, bucket locations or chec
     **Reason:** a request sent during Gemma's load took ~48 s and the page showed loading dots without explanation.
   * `splice_lab/frontend/src/lib/api.ts`: request timeouts (predict 60 s, health 10 s) with an error message.
   * `splice_lab/PROGRESS.md`: plan and gates G1–G8 for paragraph generation, written before implementation.
-  * `docs/RESEARCH_ROADMAP.md`, `docs/RESEARCH_PROGRESS.md` (§74): status.
+  * `docs/RESEARCH_ROADMAP.md`, `docs/RESEARCH_PROGRESS.md` (§81): status.
 * **Tests:** vitest 8/8; backend 12/12; `src/tests` 289 passed, 8 failed, 1 skipped. The same 8 fail unchanged in the
   untouched `demo/splice-lab` worktree (CPU/GPU device mismatch in `test_followup_part3.py`, one regex in
   `test_gemma_r3_ladder.py`): pre-existing, unrelated to this change.
@@ -977,7 +1052,7 @@ presigned links, credentials, private download scripts, bucket locations or chec
   `src/lib/api.ts` (streamed `generate` with idle timeout and Stop), `src/lib/types.ts`, `vite.config.ts` (dev server
   may read `../data` for the recordings), `src/test/ui.test.tsx` (6 tests), `e2e/e2e.mjs` (paragraph checks; 29/29),
   regenerated screenshots and `e2e_results.json`; `splice_lab/README.md`, `splice_lab/PROGRESS.md` (outcome);
-  `docs/RESEARCH_DECISIONS.md`, `docs/RESEARCH_ROADMAP.md`, `docs/RESEARCH_PROGRESS.md` (§74).
+  `docs/RESEARCH_DECISIONS.md`, `docs/RESEARCH_ROADMAP.md`, `docs/RESEARCH_PROGRESS.md` (§81).
 * **Not applicable:** results registry, experiment manifest and checkpoint registry (no research result, no checkpoint).
 
 ## 2026-12-07: Splice Lab decoding study (branch `demo/paragraph-gen`; no research result changed)
@@ -991,7 +1066,7 @@ presigned links, credentials, private download scripts, bucket locations or chec
   `scripts/verify_generation.py` (forward now returns logits), `backend/tests/test_generation.py` (11 tests);
   `data/generation_verification.json` (re-run, passed); frontend `App.tsx`, `Paragraph.tsx`, `shared.tsx`,
   `lib/api.ts`, `lib/types.ts`, `test/ui.test.tsx` (Greedy / Sampled, seed, decoding note), `e2e/e2e.mjs` (32 checks),
-  screenshots; `splice_lab/README.md`, `splice_lab/PROGRESS.md`; `docs/RESEARCH_PROGRESS.md` (§75),
+  screenshots; `splice_lab/README.md`, `splice_lab/PROGRESS.md`; `docs/RESEARCH_PROGRESS.md` (§82),
   `RESEARCH_ROADMAP.md`, `RESEARCH_DECISIONS.md`.
 * **Not applicable:** results registry, experiment manifest, checkpoint registry (no research result, no checkpoint).
 
@@ -1007,7 +1082,7 @@ presigned links, credentials, private download scripts, bucket locations or chec
   * `backend/tests/test_generation.py`: busy-cap test;
   * `splice_lab/README.md` (public link, test counts);
   * `splice_lab/PROGRESS.md`;
-  * `docs/RESEARCH_PROGRESS.md` (§76), `RESEARCH_DECISIONS.md` and `RESEARCH_ROADMAP.md`.
+  * `docs/RESEARCH_PROGRESS.md` (§83), `RESEARCH_DECISIONS.md` and `RESEARCH_ROADMAP.md`.
 * **Git:**
   * pushed `demo/paragraph-gen`;
   * pushed tag `archive/demo-splice-lab` (= 0e0f3a8, the old `demo/splice-lab` head, including the demo video);
@@ -1023,7 +1098,7 @@ presigned links, credentials, private download scripts, bucket locations or chec
   * `splice_lab/backend/public.py`: opt-in trusted visitor header, unset outside Modal;
   * `backend/tests/test_public.py`: a test for it;
   * `frontend/e2e/e2e.mjs`: opt-in `E2E_PACE` request pacing, off by default; assertions unchanged;
-  * `docs/RESEARCH_PROGRESS.md` (§76 superseded, §77), `RESEARCH_ROADMAP.md` and `RESEARCH_DECISIONS.md`.
+  * `docs/RESEARCH_PROGRESS.md` (§83 superseded, §84), `RESEARCH_ROADMAP.md` and `RESEARCH_DECISIONS.md`.
 * **Not committed:** model weights, checkpoints and secrets. They are on the Modal volume and in Modal secrets only.
 * **Not applicable:** results registry, experiment manifest, checkpoint registry.
 

@@ -517,6 +517,24 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
 * PROPOSED (not run): behavioural covariance-matched and shuffled-error controls; re-fit-under-noise reference;
   higher-resolution bootstrap re-analysis of XB/A4 (post hoc); depth x position design; public checkpoint archive.
 
+## 2026-12-01 (journal manuscript revision, Professor Jafari's review)
+* DONE locally (uncommitted): manuscript revision for items A–L, language, provisional four-author title page,
+  finding-to-evidence table, claims ledger (79/79), post hoc 200,000-resample bootstrap (exploratory), submission
+  documents in `research_paper/submission/`. See `docs/RESEARCH_PROGRESS.md` §73.
+* NEXT: author review on 2026-12-02 (Professor Jafari, Aditi Shukla, Dhruv Rai); approval by all four authors;
+  instructor confirmation of R4 17.4 %; browser check of the Neural Networks Guide for Authors; checkpoint archive
+  decision; user commit/merge; submission by the corresponding author (F3; evidence due 2026-12-08).
+* PROPOSED (not run): behavioural covariance-matched and shuffled-error controls; variance-matched enrichment reference;
+  re-fit-under-noise reader; depth × token-position causal design; post hoc re-analysis of the A4 context-change
+  comparison (324 rows); public checkpoint archive (`research_paper/submission/CHECKPOINT_ARCHIVAL_PLAN.md`).
+
+## 2026-12-01 (closeout)
+* DONE locally: R4 percentage numerically resolved (instructor confirmation pending); checkpoint inventory and archive
+  package documents (`research_paper/archive/`); proofreading. See `docs/RESEARCH_PROGRESS.md` §74.
+* NEXT (archive, F3): Aditi's read-only AWS/EBS access check; Dhruv: Kaggle rebuild location; author approval of
+  release, licence and creators; package + verify + Zenodo sandbox + draft + publish + download-verify; then the
+  post-publication data statement in the manuscript.
+
 ## 2026-12-04 (checkpoint release)
 * DONE: checkpoint archive prepared (`docs/checkpoint_release/`). 11 licence-cleared archives (512 checkpoints, 19.59 GB)
   verified after a private upload (512/512 SHA-256); teammates download them onto the Capstone instance with a private link script.
@@ -525,9 +543,21 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
 * BLOCKED (permissions): 385 held-back checkpoints. Geometry-of-Truth fine-tunes (357): upstream dataset unlicensed,
   permission requested. RepE fine-tunes (28): upstream MIT, authors to confirm. See `docs/checkpoint_release/LICENSING.md`.
 
+## 2026-12-04 (checkpoint availability)
+* DONE locally: manuscript availability statement updated from PR #67 (512 cleared and staged, 385 withheld, no DOI).
+* NEXT: review and merge PR #67; Zenodo metadata approval by all four authors; publish the 512; Geometry of Truth
+  permission and RepE agreement for the 385; post-publication statement with the verified DOI.
+
+## 2026-12-05 (Neural Networks compliance)
+* DONE locally on `paper/neural-networks-submission-prep`: abstract, cross-references, appendix numbering, APA 7
+  references, publication figures, declarations, submission documents and the draft package. See §76.
+* NEXT (F3): author approvals; Elsevier declarations-tool document; corresponding-author contact details; compute
+  disclosure; two reference decisions; Editorial Manager biber check; Zenodo DOI; then submission by the corresponding
+  author.
+
 ## 2026-12-05 (presentation deliverable: Splice Lab demo, branch `demo/splice-lab`)
 * DONE (2026-12-07, branch `deploy/modal` from c1157ca, local commits only): public deployment on Modal at
-  https://aditi650--sae-faithfulness-demo.us-east.modal.run. It supersedes the Tailscale Funnel link (§76).
+  https://aditi650--sae-faithfulness-demo.us-east.modal.run. It supersedes the Tailscale Funnel link (§83).
   * Parity with EC2: 16/16 requests within 1e-5, max abs diff 2.0e-6.
   * Browser test on the public URL: 32/32.
   * The GPU scales to zero.

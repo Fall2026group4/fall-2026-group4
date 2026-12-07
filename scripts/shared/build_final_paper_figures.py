@@ -19,6 +19,11 @@ The manuscript includes the recovered originals from research_paper/Latex_Fig/ a
 results/gemma2_pile/gemma_scope_splicing/figures_vector/; this script never writes there. Run from the repository root:
     python scripts/shared/build_final_paper_figures.py [--out-dir research_paper/figures_regenerated]
 The output folder must not exist yet (the script refuses to overwrite).
+
+--publication (added 2026-12-05 for the Neural Networks submission; use with --set journal): the same figures and data,
+saved with embedded TrueType (Type 42) fonts instead of Type 3, and with the Fig. 7 heatmap and every colour bar drawn as
+vector artwork (pcolormesh on the same cell coordinates as imshow; colour-bar solids not rasterised). Without the option
+the output is unchanged, so the existing research_paper/Latex_Fig_journal set stays reproducible.
 """
 import argparse
 import importlib.util
@@ -201,6 +206,7 @@ def fig_framework_journal(out):
 
 
 _ORIG_SAVEFIG = matplotlib.figure.Figure.savefig
+PUBLICATION = False     # set by --publication: Type 42 fonts and vector heatmap / colour bars (see module docstring)
 
 
 def _journal_savefig(self, fname, *a, **k):
@@ -215,6 +221,14 @@ def _journal_savefig(self, fname, *a, **k):
         for ax in self.axes:
             if ax.get_legend() is not None:
                 ax.get_legend().set_loc('upper left')
+    if PUBLICATION:
+        from matplotlib.collections import QuadMesh
+        for qm in self.findobj(QuadMesh):     # colour-bar solids are rasterised by matplotlib for >= 50 colours
+            qm.set_rasterized(False)
+            qm.set_edgecolor('face')          # hairline edge in the cell's own colour: no anti-aliasing seams
+            qm.set_linewidth(0.3)
+        with matplotlib.rc_context({'pdf.fonttype': 42, 'ps.fonttype': 42}):
+            return _ORIG_SAVEFIG(self, fname, *a, **k)
     return _ORIG_SAVEFIG(self, fname, *a, **k)
 
 
@@ -628,7 +642,13 @@ def fig_causal_journal(art, out):
     fig = plt.figure(figsize=(6.5, 3.6))
     gs = fig.add_gridspec(1, 3, width_ratios=[1.0, 0.045, 0.95], wspace=0.12)
     ax, cax, bx = fig.add_subplot(gs[0]), fig.add_subplot(gs[1]), fig.add_subplot(gs[2])
-    im = ax.imshow(M, aspect='auto', cmap='viridis', vmin=0, vmax=1, origin='lower')
+    if PUBLICATION:   # vector cells at exactly the imshow cell positions (centres at integer row and column indices)
+        im = ax.pcolormesh(np.arange(M.shape[1] + 1) - 0.5, np.arange(M.shape[0] + 1) - 0.5, np.ma.masked_invalid(M),
+                           cmap='viridis', vmin=0, vmax=1, shading='flat', edgecolors='none', rasterized=False)
+        ax.set_xlim(-0.5, M.shape[1] - 0.5)
+        ax.set_ylim(-0.5, M.shape[0] - 0.5)
+    else:
+        im = ax.imshow(M, aspect='auto', cmap='viridis', vmin=0, vmax=1, origin='lower')
     ax.set_xticks(range(len(groups)), glab)
     ax.set_yticks(range(12))
     ax.set_ylabel('GPT-2 layer (resid_pre)')
@@ -768,6 +788,8 @@ def main():
     ap.add_argument('--set', choices=['recovered', 'journal'], default='recovered',
                     help='recovered: the layouts of the recovered 45-page manuscript; journal: the restructured '
                          'manuscript (simplified Fig. 1, 2 x 2 Figs. 6 and 8, one reader term, no embedded titles)')
+    ap.add_argument('--publication', action='store_true',
+                    help='Type 42 fonts and vector heatmap / colour bars (Neural Networks artwork requirements)')
     ap.add_argument('--out-dir', type=Path, default=None,
                     help='new output folder (default research_paper/figures_regenerated or research_paper/Latex_Fig_journal); '
                          'must not exist (the recovered originals are never overwritten)')
@@ -780,6 +802,11 @@ def main():
     out.mkdir(parents=True)
     if journal:
         matplotlib.figure.Figure.savefig = _journal_savefig
+    if args.publication:
+        if not journal:
+            sys.exit('--publication requires --set journal')
+        global PUBLICATION
+        PUBLICATION = True
 
     fig_framework_journal(out) if journal else fig_framework(out)
     plt.rcParams.update({'font.size': 8, 'svg.fonttype': 'none', 'font.family': 'DejaVu Sans'})

@@ -79,7 +79,9 @@ the same size, we splice in
 \end{equation}
 drawn independently for every token, and report the damage ratio $\rho=\Delta\mathrm{CE}(\hat{x})/\Delta\mathrm{CE}
 (\tilde{x})$ or the paired difference $\Delta\mathrm{CE}(\hat{x})-\Delta\mathrm{CE}(\tilde{x})$. A ratio above one
-means that the SAE error is more harmful than a random error of equal norm.
+means that the SAE error is more harmful than an isotropic random error of equal norm. It does not mean that the SAE
+error is more harmful than every error of that norm: an anisotropic reference, for example noise drawn with the
+covariance of the SAE errors, could be more harmful than isotropic noise, and no such behavioural reference was run.
 
 \subsection{Information preservation}\label{sec:bg-info}
 
@@ -100,8 +102,11 @@ references separate SAE-specific loss from generic perturbation: the gap under i
 $\lVert e\rVert_2$ (Eq.~\ref{eq:random}) and the gap under a PCA reconstruction (below). To test whether the SAE error
 is concentrated along the task direction, we compare the squared error along the unit mass-mean direction $\hat{w}$
 with its average per dimension: the enrichment $\frac{1}{n}\sum_j(e_j^{\top}\hat{w})^2/(\lVert e_j\rVert_2^2/d)$ over
-the $n$ evaluation statements is one in expectation for an isotropic error and larger when the error is aligned with
-the task direction.
+the $n$ evaluation statements is one in expectation for an isotropic error and larger when the error is concentrated
+along the task direction. The reference is isotropic: the metric does not control for the possibility that $\hat{w}$
+lies in high-variance directions of the activations, along which SAE errors may be larger whatever the task. An
+enrichment above one therefore shows that the error is not isotropic along $\hat{w}$, not that it is specific to the
+task; a reference built from directions matched to $\hat{w}$ in activation variance was not computed.
 
 \paragraph{PCA under three constraints} A PCA reference fitted on OWT activations reconstructs
 $\hat{x}_{\mathrm{PCA}}=\bar{x}+U_kU_k^{\top}(x-\bar{x})$ with the top-$k$ principal directions $U_k$. We choose $k$ in
@@ -136,8 +141,9 @@ into the forward pass so that later layers receive reconstructions (Section~\ref
 
 \subsection{Targeted training objectives}\label{sec:bg-objectives}
 
-Three fine-tuning objectives start from a trained SAE and add one term to Eq.~(\ref{eq:loss}), always against a control
-trained on identical tokens without that term. \emph{Truth-focused reconstruction} (Method~A) adds the reconstruction
+Three fine-tuning objectives start from a trained SAE and add one term to Eq.~(\ref{eq:loss}), each against a control
+without that term: for the output-KL and truth-subspace objectives a control trained on identical tokens, and for
+Method~A the base SAE and an OWT-only fine-tune with the same replay. \emph{Truth-focused reconstruction} (Method~A) adds the reconstruction
 loss of truth statements from city group A to OWT replay. \emph{Behaviour-targeted training} adds
 $\alpha\,\mathrm{KL}(p\,\Vert\,\hat{p})$ on OWT \citep{karvonen2025kl}, with $\alpha$ set by matching the scale of the two
 terms on the first batch. \emph{Truth-subspace preservation} (TSP) adds

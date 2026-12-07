@@ -31,3 +31,16 @@ The 512 shared checkpoints were verified after upload: every archive and every c
   Share it only by direct message or email, and **never commit it** to this repository or post it.
 * Never commit `.tar` or `.pt` files. Download outside the repository folder (CI rejects `.pt` files anyway).
 * Zenodo tokens go in an environment variable, never in a file in this repository.
+
+## Published release (2026-12-07)
+
+The v1 dataset is publicly available on Zenodo:
+
+- DOI: https://doi.org/10.5281/zenodo.24915440
+- Checkpoints: 512 OpenWebText-trained SAEs
+- Archives: 11
+- Total archive size: 19.59 GB
+- License: MIT
+- Integrity: 512/512 checkpoint and 11/11 archive SHA-256 checks passed, as documented in the release verification report.
+- Withheld: 385 checkpoints (357 Geometry of Truth and 28 RepE), pending redistribution clearance.
+

@@ -17,8 +17,9 @@ set and the next 64 as a disjoint reference set for the mean-ablation vector; ea
 truncated to 1{,}024 tokens. The Pile test file was never downloaded.
 
 \paragraph{Base SAE training} Each base SAE was trained in one uninterrupted run of 15{,}000 Adam steps (learning rate
-$3\times10^{-4}$, batch 256 sampled with replacement, gradient clipping at 10), about 38 passes over the training
-tokens. The sparsity controller (Section~\ref{sec:background}) adjusted $\lambda$ every 25 steps towards L0 $=128$ for
+$3\times10^{-4}$, batch 256 sampled with replacement, gradient clipping at 10), about 38 passes over the 101{,}600
+training tokens. Checkpoint selection on validation data always chose the final step, and validation EV was still
+rising, so the base SAEs are not converged. The sparsity controller (Section~\ref{sec:background}) adjusted $\lambda$ every 25 steps towards L0 $=128$ for
 ReLU and JumpReLU (surrogate temperature $\tau=0.1$); TopK fixes L0 by construction. Decoder columns were renormalised
 to unit norm after every step. ReLU runs 2--6\,\% above the target L0; a within-layer adjustment using the L0 elasticity
 measured in an earlier sweep changes no ranking except two near-ties. Of 3{,}072 latents, ReLU keeps 2{,}920--3{,}063
@@ -26,8 +27,9 @@ alive, TopK 1{,}711--2{,}851 and JumpReLU 469--2{,}941.
 
 \paragraph{Scaled SAEs and behaviour-targeted fine-tune} The scaled SAEs (TopK with an auxiliary dead-latent loss
 \citep{gao2024scaling}, BatchTopK \citep{bussmann2024batchtopk} and ReLU controlled to L0 $=128$; width 12{,}288; three
-seeds) were trained on activations streamed from GPT-2, with the encoder initialised to the decoder transpose, input
-scaling folded into the weights and cosine decay; 39 runs were evaluated: 36 trained SAEs and 3 frozen-random-decoder
+seeds) were trained on activations streamed from GPT-2 (Adam, learning rate $2\times10^{-4}$, batch 4{,}096 tokens,
+gradient clipping at 1.0), with the encoder initialised to the decoder transpose, input scaling folded into the weights,
+a 500-step linear warm-up and linear learning-rate decay over the last 20\,\% of training; 39 runs were evaluated: 36 trained SAEs and 3 frozen-random-decoder
 baselines, run in 5.5 hours on one NVIDIA A10G. Checkpoints after 10M, 25M and 50M tokens were kept for the
 token-exposure analysis. A comparison is an improvement only if all nine new/old seed pairs favour the new SAE and the
 Welch 95\,\% interval excludes zero. The behaviour-targeted fine-tune trains the scaled TopK SAEs for 5M tokens at
@@ -61,7 +63,7 @@ teacher 0.165). Under output-KL fine-tuning, OWT L0 rose by 3.5--8.1\,\% for ReL
         correction over four primary tests.
   \item \textbf{Information.} Statement-grouped paired bootstrap, one-sided tests against noise and PCA references,
         Benjamini--Hochberg correction across SAEs per task; a 0.02 AUROC tolerance defines ``preserved''.
-  \item \textbf{Causal.} Holm correction over 65 cells; 200 matched-norm random vectors per cell; synonym and neutral
+  \item \textbf{Causal.} Holm correction over 65 cells; 200 norm-matched random vectors per cell; synonym and neutral
         controls; for latent patches, 200 random latent sets matched on activation frequency and magnitude.
   \item \textbf{Fine-tuning.} Paired by seed; mean, sd, per-seed values and a 95\,\% $t$-interval with two degrees of
         freedom. The ``consistent'' rule (all three seeds and $|$mean$|>2$\,sd) is not equivalent to that interval. No
@@ -73,9 +75,18 @@ teacher 0.165). Under output-KL fine-tuning, OWT L0 rose by 3.5--8.1\,\% for ReL
         three and eight cells.
   \item \textbf{Truth-subspace penalty.} Hierarchical seed and city-cluster bootstrap; Holm over cells; a smallest
         effect of interest of $\pm0.010$ AUROC defines ``no meaningful effect'' when the 90\,\% interval lies inside it.
-  \item \textbf{Cross-model splicing.} Document-bootstrap intervals (1{,}000 resamples) per SAE; Holm within model,
-        corpus and context; the resolution limit is discussed in Section~\ref{sec:methods}. A higher-resolution
-        re-analysis would be post hoc and was not run.
+  \item \textbf{Cross-model splicing.} Document-bootstrap intervals (1{,}000 resamples, seed 0) per SAE;
+        $p=\min(1,\,2\min(\hat{P}(d^{*}\le0),\hat{P}(d^{*}\ge0))+1/1000)$, so the smallest attainable $p$ is 0.001; Holm
+        within model, corpus and context (GPT-2 families of 159 cells, smallest adjusted $p$ 0.159; Gemma families of
+        26 or 6 cells, 0.026 or 0.006). \emph{Post hoc sensitivity analysis} (not pre-registered; manuscript revision):
+        the same statistic, document resampling unit, pairing and Holm families with 200{,}000 resamples (seed
+        20261201; smallest attainable $p$ $5\times10^{-6}$, smallest Holm-adjusted $p$ over 159 cells
+        $7.95\times10^{-4}$), after reproducing all 752 frozen $p$-values and intervals at 1{,}000 resamples. No
+        uncorrected interval verdict changed. At 128 tokens, Holm supports the hypothesis in 287 of 318 GPT-2 cells
+        (146 OWT, 141 Pile; none contradicted), against 0 of 318 at 1{,}000 resamples; the Gemma outcomes are unchanged
+        (26/26 and 23/26). The pre-registered classifications are not changed by this analysis
+        (\texttt{results/\allowbreak{}cross\_model/\allowbreak{}posthoc\_xb\_highres\_bootstrap/}). The A4 context-change
+        comparison (324 rows) was not re-analysed.
   \item \textbf{Minimum detectable effect} (MDE $=2.80\times$SE at two-sided $\alpha=0.05$ and power 0.80): one SAE's
         truth re-fit gap on test 0.030--0.048 AUROC; between-family truth comparisons about 0.05--0.09 AUROC; one SAE's
         causal preservation share 0.013--0.017 at layer 1, 0.036--0.069 at layer 11 and 0.054--0.107 at layer 8.
@@ -110,9 +121,13 @@ only (no test row read). None is a new confirmatory test, and none changes a fro
         \texttt{cities} with \texttt{neg\_cities} makes the label truth combined with negation: within one polarity a
         linear reader recovers truth from layer 1 (0.75--0.77), while the pooled reader stays at 0.52--0.59 at layers
         1--2 (a post-hoc reading).
-  \item \textbf{S5, noise references.} The SAE's own error, reassigned at random to other statements, reproduces only
-        50--67\,\% of the frozen logistic truth drop at layers 6--11, so 33--50\,\% of that drop is aligned with the
-        input and its label (92 of 99 cells).
+  \item \textbf{S5, noise references.} The frozen logistic truth drop at layers 6--11 is 0.26--0.31 AUROC for the
+        SAE error, 0.23--0.30 for isotropic noise, 0.20--0.26 for noise with the covariance of the SAE errors and
+        0.15--0.20 for the SAE error reassigned at random to other statements. The reassigned error reproduces only
+        50--67\,\% of the drop, so 33--50\,\% of it depends on which input the error belongs to (input-specific
+        alignment; 92 of 99 cells, base SAEs at layers 3--11 and scaled SAEs at layers 8 and 11). Because the reassignment ignores labels, it cannot separate
+        alignment with the truth label from alignment with other statement-specific features. These references are
+        for the frozen reader only; no re-fitted reader was trained under noise.
   \item \textbf{S6, reader regularisation.} An 11-value regularisation grid changes no comparison class, and no reader
         selects a grid edge.
 \end{itemize}
@@ -168,10 +183,11 @@ retention is less specific to the persona change.
 \section{Detailed GPT-2 results: within-layer reanalysis and information (M0--M2)}\label{app:gpt2}
 
 This appendix holds the detailed tables behind Findings 1 and 2: the reconstruction table (Table~\ref{tab:recon}), the
-splicing table, the within-layer regressions (M0),
+splicing table (Table~\ref{tab:splice}), the within-layer regressions (M0; Table~\ref{tab:m0}),
 the construction gates of the persona-instruction task (M1) and the per-architecture information gaps (M2). The splicing
 table also reports the model's preference for true over false truth statements (0.82 originally), which is unchanged
-within $\pm0.025$ through layer 8 and drops by 0.04--0.09 at layers 9--11. In the persona analysis, the frozen reader
+within $\pm0.025$ through layer 8 and drops by 0.04--0.09 at layers 9--11. Persona preservation by layer is shown in
+Fig.~\ref{fig:rlm} and Table~\ref{tab:rlm_layers}. In the persona analysis, the frozen reader
 transfers only weakly to the held-out wordings T5/T6 even on original activations (AUROC 0.54--0.69), honest-synonym
 prompts behave like honest prompts (synonym gap within 0.024 of the persona gap), and dropping the 14 validation
 statements with an opposite-label near duplicate in training changes any gap by at most 0.02. An exploratory control
@@ -204,7 +220,9 @@ on persona preservation.
 Table~\ref{tab:h1test} the RepE-LM held-out test of Section~\ref{sec:f4}. Within the training runs, held-out NMSE
 improved between the 25M- and 50M-token checkpoints in all 12 runs and splice damage in 11 of 12, so the recipe was not
 saturated at half its budget (\evlabel{validation}, descriptive). The width ablation at 3{,}072 latents shows that
-equal-width retraining accounts for 23--35\,\% of the NMSE reduction on validation data. Dead latents are reported in
+equal-width retraining accounts for 23--35\,\% of the NMSE reduction on validation data. The validation before-and-after
+comparisons of the three old-to-scaled pairs are in Tables~\ref{tab:r2_c1}, \ref{tab:r2_c2} and~\ref{tab:r2_c3}, and
+Table~\ref{tab:r2_counts} counts the classifications over all ladder metrics. Dead latents are reported in
 \ref{app:details}.
 
 \input{tables/t_m5}
@@ -216,7 +234,12 @@ group A with OWT replay, passed every guard and cut reconstruction error on trut
 the consistency criterion are the base SAE and the OWT-only fine-tune. All reported results use readers that no
 objective sees (the earlier, circular objective is described in \ref{app:details}). The output-KL term improved
 behaviour on every seed; the L0 guard it violated is $\pm5\,\%$, and its only causal gains occurred in cells that
-violated the guard.
+violated the guard. Table~\ref{tab:ft6} gives the earlier layer-6 fine-tunes and Table~\ref{tab:impl_summary} the
+pre-registered classifications at layers 3, 8 and 9; the paired differences per layer are in
+Tables~\ref{tab:impl3}, \ref{tab:impl8} and~\ref{tab:impl9}, and Fig.~\ref{fig:impl} shows the per-arm means.
+Table~\ref{tab:rlm_finetune} reports the effect of fine-tuning on the persona gaps. Causal preservation after
+fine-tuning is in Table~\ref{tab:e3}, its paired comparisons and classifications in Table~\ref{tab:e3_classes},
+and Fig.~\ref{fig:e3} plots it.
 
 \paragraph{Truth-subspace penalty} On held-out folds of the training and validation cities, the penalty of
 Eq.~(\ref{eq:tsp}) lowered the re-fitted logistic truth gap from 0.032 (control) to 0.012 (base SAE 0.068), with OWT
@@ -274,7 +297,7 @@ with the 90\,\% interval inside $\pm0.010$, and one was inconclusive.
 To check that the GPT-2 conclusions are not an artefact of small, in-house SAEs, we applied the same evaluation to the
 public \texttt{gpt2-small-res-jb} SAEs at layers 8 and 10, with layers 1 and 11 as a labelled extension
 (\evlabel{validation}; Table~\ref{tab:e2}). The pattern holds: the frozen truth reader again exaggerates the loss, the
-persona loss is real and survives re-fitting, the SAE does not beat PCA at equal reconstruction error, and the
+persona contrast is less decodable even for a re-fitted reader, the SAE does not beat PCA at equal reconstruction error, and the
 reconstruction carries only part of the persona effect at layers 8 and 11 (0.56 and 0.61). The one exception is the
 re-fitted truth gap at layer 8, which is small with an interval touching zero, as for our own SAEs. This is a single
 public family, so it shows that the conclusions do not depend on our training recipe, not that they hold for every
@@ -346,7 +369,8 @@ a gap cannot be measured; GPT-2 loses cities information in 35 of 56 cells and l
 \texttt{common\_claim} families.
 
 \paragraph{Cross-model splicing and the 1{,}024-token problem} The cross-model analysis of Section~\ref{sec:f1}
-compares the two models directly on a shared span of OWT and Pile text. In Gemma the SAE splice was more harmful than random error in all 64 cells after Holm correction. The GPT-2
+compares the two models directly on a shared span of OWT and Pile text. In Gemma the SAE splice was more harmful than random error in all 64 cells after Holm correction within
+the 26- and 6-cell Gemma families, where the correction is attainable. The GPT-2
 arm, however, exposed a threat to validity: every GPT-2 SAE in the study was trained on 128-token contexts, whereas the
 shared span averaged 512--703 GPT-2 tokens, so most scored positions lay beyond any position the SAEs had seen. There
 the GPT-2 SAEs break down: the res-jb layer-1 SAE activates 580 latents per token instead of 15, and at layer 3 its
@@ -359,11 +383,14 @@ trained at 1{,}024 tokens and remain in distribution (EV 0.74--0.88).
 A pre-registered amendment repeated the comparison on a 128-token span, where the GPT-2 SAEs are back in distribution
 (res-jb L0 15, 67 and 61 at layers 1, 8 and 11, matching their training values). At matched context loss recovered is
 0.91--1.00 in GPT-2 and 0.97--1.00 in Gemma. Of the cells not supported by the uncorrected bootstrap interval, 3 GPT-2
-cells and 1 Gemma cell (at a Pile layer near the input) are contradicted. The Holm labels of both analyses carry no weight, because
+cells and 1 Gemma cell (at a Pile layer near the input) are contradicted. The Holm labels of the GPT-2 families of both analyses carry no weight,
+because
 1{,}000 resamples cannot reach Holm significance over 159 cells (Section~\ref{sec:methods}); the uncorrected verdicts
-are descriptive. Most cross-model differences seen at 1{,}024 tokens shrink at 128 tokens (269 of 324, including loss
+are descriptive. The Gemma families (26 cells) can reach it, and at 128 tokens 49 of 52 Gemma cells pass Holm; the
+exceptions are Pile layers 0--2. Most cross-model differences seen at 1{,}024 tokens shrink at 128 tokens (269 of 324, including loss
 recovered in all 54), so the apparent gap between the models was largely the GPT-2 context mismatch.
 
+\input{tables/t_finalphase}
 \FloatBarrier
 \section{Leakage controls and test exposure}\label{app:leakage}
 
@@ -386,7 +413,7 @@ committed result files. The figures are drawn from the same files by
 \texttt{scripts/\allowbreak{}shared/\allowbreak{}build\_final\_paper\_figures.py -{}-set journal}, which re-runs the plotting
 code of \texttt{build\_paper\_artifacts.py} and \texttt{scripts/\allowbreak{}gemma/\allowbreak{}04\_pile\_gemma\_scope\_figures.py}
 on the same data. GPT-2 experiments
-used PyTorch, TransformerLens \citep{transformerlens2022} and SAELens \citep{saelens2024} on one NVIDIA A10G. Several
+used PyTorch \citep{paszke2019pytorch}, TransformerLens \citep{transformerlens2022} and SAELens \citep{saelens2024} on one NVIDIA A10G. Several
 earlier analyses were corrected during the project (an architecture summary over unmatched runs, length-confounded
 persona prompts, the circular objective, and correlations pooled across layers); the superseded results are kept in the
 repository with their status labels and are not used as evidence.
