@@ -10,7 +10,7 @@ authoritative archival procedure.
 > The Gemma Scope and gpt2-small-res-jb SAEs are publicly available from their authors. The in-house GPT-2 SAE checkpoints
 > are not in the repository because of their size. All 897 registered checkpoints have been recovered and verified against
 > their registered SHA-256 hashes. Of these, 512 checkpoints trained only on OpenWebText have been prepared for public
-> archival on Zenodo; their publication is pending. The remaining 385 checkpoints are temporarily withheld: 357 fine-tuned
+> archival on Zenodo and are now publicly available under the MIT License (https://doi.org/10.5281/zenodo.24915440). The remaining 385 checkpoints are temporarily withheld: 357 fine-tuned
 > on Geometry of Truth statements, pending clarification of redistribution permissions, and 28 fine-tuned on statements
 > from the representation-engineering repository, pending author agreement. The withheld Geometry of Truth checkpoints
 > include those behind the truth-focused and truth-subspace fine-tuning results of Section 5.4. The checkpoint registry
@@ -23,7 +23,7 @@ authoritative archival procedure.
 | Datasets | public (OpenWebText, The Pile uncopyrighted, Geometry of Truth); RepE-LM prompts in the repository |
 | Third-party SAEs | public (Gemma Scope revision `fd571b47…`; `jbloom/GPT2-Small-SAEs`) |
 | 897 checkpoints | recovered and hash-verified (reported by Aditi Shukla, PR #67) |
-| 512 OpenWebText-only | prepared for Zenodo; **publication and DOI pending** |
+| 512 OpenWebText-only | **Published on Zenodo (v1):** https://doi.org/10.5281/zenodo.24915440 |
 | 357 Geometry of Truth | withheld pending redistribution clarification (permission requested from the dataset's authors) |
 | 28 RepE | withheld pending author agreement |
 | Reproducibility procedures | `docs/checkpoint_release/` (download, verify, Zenodo upload); `research_paper/archive/REPRODUCTION_GUIDE.md` |

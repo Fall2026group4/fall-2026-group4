@@ -11,7 +11,7 @@ Built from branch `paper/neural-networks-submission-prep` (uncommitted working t
 | Highlights | `highlights/highlights.docx` | `research_paper/submission/highlights.docx` | yes | awaiting approval |
 | Cover letter | `cover_letter/COVER_LETTER_DRAFT.md` | `research_paper/submission/COVER_LETTER_DRAFT.md` | yes | draft; brackets to resolve |
 | Declarations-tool document | — | — | yes | **outstanding** (official Elsevier tool, after author confirmation) |
-| Data and code statement | `data_and_code/DATA_AND_CODE_AVAILABILITY.md` | `research_paper/submission/` | encouraged | ready; DOI pending |
+| Data and code statement | `data_and_code/DATA_AND_CODE_AVAILABILITY.md` | `research_paper/submission/` | encouraged | ready; Zenodo v1 published: https://doi.org/10.5281/zenodo.24915440 |
 | Editorial Manager metadata | `metadata/EDITORIAL_MANAGER_METADATA.md` | `research_paper/submission/` | internal | ready |
 | Checklists and reports | `internal_reports/` | `research_paper/submission/`, `research_paper/verification/` | internal | not uploaded |
 | Supplementary material | — | — | no | none (appendices are in the article) |

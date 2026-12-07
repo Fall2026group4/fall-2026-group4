@@ -66,7 +66,7 @@ manuscript has no red `\authortodo` placeholders. Everything below needs an auth
 - Existing scientific findings and CRediT contributions remain unchanged.
 - Aditi is coordinating the Zenodo deposit.
 - Simbarashe has registered a Zenodo account.
-- Zenodo publication and verified DOI remain pending.
+- Update (2026-12-07): Zenodo v1 published with 512 OpenWebText checkpoints in 11 archives (19.59 GB), under the MIT License. DOI: https://doi.org/10.5281/zenodo.24915440. Release integrity checks passed according to VERIFICATION_REPORT.md.
 - Final author approval of the submission version remains required.
 - Simbarashe will submit to Neural Networks and retain the official submission confirmation for Blackboard.
 - Planned submission date: 2026-12-07.

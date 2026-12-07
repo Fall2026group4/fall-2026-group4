@@ -54,7 +54,7 @@ also passed.
 **Data and code.** All code, pre-registrations, result files and figure-generating scripts are public at
 https://github.com/Fall2026group4/fall-2026-group4. All 897 registered SAE checkpoints have been recovered and verified
 against their registered SHA-256 hashes; 512 checkpoints trained only on OpenWebText have been prepared for public
-archival on Zenodo, and their publication is pending [replace with the verified DOI once published]. The remaining 385
+archival on Zenodo and are now publicly available under the MIT License (https://doi.org/10.5281/zenodo.24915440). The remaining 385
 checkpoints are temporarily withheld: 357 fine-tuned on Geometry of Truth statements pending clarification of
 redistribution permissions, and 28 fine-tuned on representation-engineering statements pending author agreement.
 

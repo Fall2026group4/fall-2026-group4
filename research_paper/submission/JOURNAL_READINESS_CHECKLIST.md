@@ -33,7 +33,7 @@ overfull boxes, 4 underfull boxes.
 | Competing interests | none declared | PENDING EXTERNAL CONFIRMATION (each author) |
 | Elsevier declarations-tool Word document | not generated (must come from the official tool after author confirmation) | ACTION REQUIRED (authors) |
 | Generative-AI declaration before references | present; covers code, figures, tables, checks and text; states no generative image tool | PASS (each author confirms) |
-| Research data (Option C) | code and results public; checkpoint status and restrictions stated; procedures referenced | PASS; Zenodo DOI pending |
+| Research data (Option C) | code and results public; checkpoint status and restrictions stated; procedures referenced | PASS; Zenodo v1 published: https://doi.org/10.5281/zenodo.24915440 |
 | Originality, exclusive submission | no preprint; course report in the repository | PENDING EXTERNAL CONFIRMATION |
 | Article type, section, open-access route | Original full-length Article; Mathematical and Computational Analysis; subscription | PENDING EXTERNAL CONFIRMATION |
 | biblatex/biber accepted by Editorial Manager's LaTeX build | not verified; `main.bbl` is included in the package | NOT VERIFIED (fallback: `elsarticle-harv`) |
