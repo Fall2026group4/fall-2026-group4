@@ -42,6 +42,21 @@ def test_visitor_uses_last_forwarded_entry():
     assert public.visitor(R) == '203.0.113.7'
 
 
+def test_visitor_header_trusted_only_when_configured(monkeypatch):
+    class R:
+        headers = {'x-forwarded-for': '10.0.0.9', 'x-splice-visitor': '198.51.100.4'}
+        client = None
+    monkeypatch.setattr(public, 'VISITOR_HEADER', None)              # default: the header is ignored
+    assert public.visitor(R) == '10.0.0.9'
+    monkeypatch.setattr(public, 'VISITOR_HEADER', 'x-splice-visitor')  # behind the authenticated Modal proxy
+    assert public.visitor(R) == '198.51.100.4'
+
+    class NoHeader:
+        headers = {'x-forwarded-for': '10.0.0.9'}
+        client = None
+    assert public.visitor(NoHeader) == '10.0.0.9'
+
+
 @pytest.fixture
 def site(tmp_path, monkeypatch):
     (tmp_path / 'index.html').write_text('<!doctype html><title>site</title>')

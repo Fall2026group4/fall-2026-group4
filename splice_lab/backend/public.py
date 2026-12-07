@@ -45,7 +45,15 @@ HEADERS = {
 }
 
 
+# Behind the authenticated Modal proxy (deploy/modal), every request reaches this app from the proxy, so X-Forwarded-For
+# names the proxy, not the visitor. The proxy then sends the visitor in this header. It is trusted only because the GPU
+# app refuses any request without the proxy's shared secret. Unset everywhere else.
+VISITOR_HEADER = os.environ.get('SPLICE_LAB_VISITOR_HEADER')
+
+
 def visitor(request):
+    if VISITOR_HEADER and request.headers.get(VISITOR_HEADER):
+        return request.headers[VISITOR_HEADER]
     xff = request.headers.get('x-forwarded-for')
     if xff:
         return xff.split(',')[-1].strip()
