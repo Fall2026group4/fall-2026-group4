@@ -526,6 +526,14 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
   permission requested. RepE fine-tunes (28): upstream MIT, authors to confirm. See `docs/checkpoint_release/LICENSING.md`.
 
 ## 2026-12-05 (presentation deliverable: Splice Lab demo, branch `demo/splice-lab`)
+* DONE (2026-12-07, branch `deploy/modal` from c1157ca, local commits only): public deployment on Modal at
+  https://aditi650--sae-faithfulness-demo.us-east.modal.run. It supersedes the Tailscale Funnel link (§76).
+  * Parity with EC2: 16/16 requests within 1e-5, max abs diff 2.0e-6.
+  * Browser test on the public URL: 32/32.
+  * The GPU scales to zero.
+  * Cost: at most $20/month above the $30 credit.
+
+  See `splice_lab/deploy/modal/`. OPEN: push the branch and open the PR, only with the user's approval.
 * DONE (2026-12-05; all phases 0–7 complete, see `splice_lab/PROGRESS.md`). Optional follow-ups: rehearse the
   presentation through the laptop SSH tunnel; decide whether to merge `demo/splice-lab` (needs the user's approval).
 * DONE (2026-12-06, branch `demo/paragraph-gen` from 683b1db, local commits only): paragraph generation in the

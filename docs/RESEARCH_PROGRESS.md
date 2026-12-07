@@ -2043,7 +2043,7 @@ result); the report labels every result it reports.
   scored, so compare architectures within one decoding setting.
 * **Evidence label:** exploratory; qualitative generation is not evidence of truth or causal preservation.
 
-## 76. Splice Lab public link (2026-12-07). Status: IN PROGRESS, Funnel pending the user's Tailscale login (deliverable, not an experiment)
+## 76. Splice Lab public link (2026-12-07). Status: SUPERSEDED by §77 (Modal); Funnel never enabled (deliverable, not an experiment)
 * **Goal:** the live playground at a stable public HTTPS address, with no cost. The address is Tailscale Funnel to
   127.0.0.1:8000; the user chose Funnel because a Cloudflare named tunnel needs a paid domain.
 * **Done:**
@@ -2057,4 +2057,29 @@ result); the report labels every result it reports.
 * **Tests:** backend 40/40, vitest 16/16, browser 32/32 against the service build.
 * **Next:** the user installs Tailscale and logs in; enable the Funnel; test from outside. Details:
   `splice_lab/PROGRESS.md`, "Public link".
+* **Evidence label:** none (no research result).
+
+## 77. Public deployment on Modal (2026-12-07). Status: DONE, local commits only (deliverable, not an experiment)
+* **Goal:** a permanent public HTTPS site with live inference that does not depend on EC2, SSH or the laptop.
+  Budget approved by the user: $30 credit plus a $20 spend limit.
+* **Design:**
+  * `web`: CPU proxy and static site;
+  * `gpu`: A10G running the unchanged backend in public mode, behind a Modal proxy token and a shared secret;
+  * a private volume (10.6 GiB) holding only the cleared GPT-2 L8 SAEs, GPT-2, Gemma-2-2B and the Gemma Scope L12
+    parameters.
+
+  One backend change: an opt-in trusted visitor header, with a test.
+* **Verification:**
+  * API parity with the EC2 backend: 16/16 requests, 1,933 numbers, max abs diff 2.0e-6; all tokens and texts
+    identical.
+  * Headless-Chrome suite on the public URL: 32/32.
+  * Rate limits, input errors, security headers, direct-GPU refusal (401), cold start of about 26 s and scale to zero
+    all checked.
+  * Deployment and testing cost: $0.46.
+* **Tests:**
+  * backend 41/41;
+  * vitest 16/16;
+  * `src/tests` 289 passed, 8 failed. The same failures occur on the base `c1157ca`; no research code was changed.
+* **Next:** the user's approval to push `deploy/modal` and open a PR; it will not be merged.
+* **Details:** `splice_lab/deploy/modal/README.md` and `DEPLOY_PROGRESS.md`.
 * **Evidence label:** none (no research result).

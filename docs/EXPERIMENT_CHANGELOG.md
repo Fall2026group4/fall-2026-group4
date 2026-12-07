@@ -1013,3 +1013,17 @@ presigned links, credentials, private download scripts, bucket locations or chec
   * pushed tag `archive/demo-splice-lab` (= 0e0f3a8, the old `demo/splice-lab` head, including the demo video);
   * nothing deleted or merged.
 * **Not applicable:** results registry, experiment manifest, checkpoint registry.
+
+## 2026-12-07: public deployment on Modal (branch `deploy/modal`)
+* **Added:** `splice_lab/deploy/modal/`. It contains:
+  * `modal_app.py`, `deploy.sh`, `stage_assets.sh`, `create_edge_token.py` and `requirements-gpu.txt`;
+  * `parity_check.py` and `verification/{parity_report,e2e_public_url}.json`;
+  * `README.md` (operations) and `DEPLOY_PROGRESS.md`.
+* **Modified:**
+  * `splice_lab/backend/public.py`: opt-in trusted visitor header, unset outside Modal;
+  * `backend/tests/test_public.py`: a test for it;
+  * `frontend/e2e/e2e.mjs`: opt-in `E2E_PACE` request pacing, off by default; assertions unchanged;
+  * `docs/RESEARCH_PROGRESS.md` (§76 superseded, §77), `RESEARCH_ROADMAP.md` and `RESEARCH_DECISIONS.md`.
+* **Not committed:** model weights, checkpoints and secrets. They are on the Modal volume and in Modal secrets only.
+* **Not applicable:** results registry, experiment manifest, checkpoint registry.
+

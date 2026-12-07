@@ -15,6 +15,21 @@ fs.mkdirSync(OUT, { recursive: true });
 const load = (f) => JSON.parse(fs.readFileSync(new URL(`../../data/${f}`, import.meta.url)));
 const REC = { gpt2: load('demo_gpt2.json'), gemma: load('demo_gemma.json') };
 const CHROME = process.env.CHROME ?? '/usr/bin/google-chrome';
+// E2E_PACE=1 (public deployment): space out predict and generate calls, from the page and from this script alike, so
+// one visitor stays inside the public rate limits (predict 20/min, generate 4/min). Off by default; assertions unchanged.
+const GAP = process.env.E2E_PACE ? { predict: 3200, generate: 16000 } : { predict: 0, generate: 0 };
+const lastCall = { predict: 0, generate: 0 };
+let paceChain = Promise.resolve();
+const pace = (url) => {
+  const kind = /\/api\/predict$/.test(url) ? 'predict' : /\/api\/generate$/.test(url) ? 'generate' : null;
+  if (!kind || !GAP[kind]) return Promise.resolve();
+  paceChain = paceChain.then(async () => {
+    const wait = lastCall[kind] + GAP[kind] - Date.now();
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    lastCall[kind] = Date.now();
+  });
+  return paceChain;
+};
 const results = [];
 const check = (name, ok, detail = '') => {
   results.push({ name, ok: !!ok, detail });
@@ -33,6 +48,7 @@ const small = (x) => {
 };
 const pct0 = (x) => `${(100 * x).toFixed(0)}%`;
 const gen = async (model, text, max_new, decoding) => {
+  await pace(`${BASE}/api/generate`);
   const r = await fetch(`${BASE}/api/generate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, text, max_new, decoding }) });
   const blocks = (await r.text()).trim().split('\n\n');
   const last = blocks.at(-1);
@@ -42,6 +58,7 @@ const REC_GEN = load('generation_recordings.json');
 const PRESETS = (await (await fetch(`${BASE}/api/health`)).json()).generation.presets;
 const dec = (name, seed = 0) => { const { label, ...d } = PRESETS[name]; return { ...d, seed: d.method === 'sample' ? seed : 0 }; };
 const api = async (model, text) => {
+  await pace(`${BASE}/api/predict`);
   const r = await fetch(`${BASE}/api/predict`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, text }) });
   return { status: r.status, body: await r.json() };
 };
@@ -58,7 +75,7 @@ try {
   page.on('response', (r) => r.status() >= 400 && !(r.status() === 422 && /\/api\/(predict|generate)$/.test(r.url())) && failed.push(`${r.status()} ${r.url()}`));
   let blockGenerate = false;
   await page.setRequestInterception(true);
-  page.on('request', (req) => (blockGenerate && req.url().endsWith('/api/generate') ? (blocked++, req.abort()) : req.continue()));
+  page.on('request', (req) => (blockGenerate && req.url().endsWith('/api/generate') ? (blocked++, req.abort()) : pace(req.url()).then(() => req.continue())));
 
   const settled = async () => {
     await page.waitForFunction(() => {

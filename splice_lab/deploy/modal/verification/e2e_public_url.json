@@ -1,0 +1,166 @@
+{
+ "base": "https://aditi650--sae-faithfulness-demo.us-east.modal.run",
+ "date": "2026-12-07T08:01:27.864Z",
+ "results": [
+  {
+   "name": "page loads",
+   "ok": true,
+   "detail": "224 ms"
+  },
+  {
+   "name": "first prediction appears without user action",
+   "ok": true,
+   "detail": "629 ms after navigation"
+  },
+  {
+   "name": "exactly two model tabs",
+   "ok": true,
+   "detail": "GPT-2 Small | Gemma-2-2B"
+  },
+  {
+   "name": "controls: tabs, one input, mode toggle, Predict, suggestions only",
+   "ok": true,
+   "detail": "tab,tab,radio,radio,predict,suggestion,suggestion,suggestion,suggestion,suggestion"
+  },
+  {
+   "name": "no LIVE badges, recordings or technical selectors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "GPT-2 TopK panel equals the verified recording",
+   "ok": true,
+   "detail": "floor; Original model: floor 8.7%"
+  },
+  {
+   "name": "three GPT-2 panels and held-out row shown",
+   "ok": true,
+   "detail": "72.2% / 78.2% / 77.9%"
+  },
+  {
+   "name": "no Without-SAE panel",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "gpt2: typed prompts show exactly the live API result (and repeat identically)",
+   "ok": true,
+   "detail": "4/4"
+  },
+  {
+   "name": "gpt2: suggestion fills the input and runs",
+   "ok": true,
+   "detail": "Water freezes at zero degrees"
+  },
+  {
+   "name": "tab switch reruns the last prompt on Gemma",
+   "ok": true,
+   "detail": "Celsius"
+  },
+  {
+   "name": "Gemma: ReLU and TopK shown as not available, JumpReLU live",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "gemma: typed prompts show exactly the live API result (and repeat identically)",
+   "ok": true,
+   "detail": "4/4"
+  },
+  {
+   "name": "gemma: suggestion fills the input and runs",
+   "ok": true,
+   "detail": "Water freezes at zero degrees"
+  },
+  {
+   "name": "paragraph toggle: lengths 64/128/256 and Generate",
+   "ok": true,
+   "detail": "64,128,256"
+  },
+  {
+   "name": "GPT-2: text streams in while generating (Stop shown)",
+   "ok": true,
+   "detail": "18 → 34 → 48 → 59"
+  },
+  {
+   "name": "decoding selector: Greedy / Sampled, the study default (Sampled) selected",
+   "ok": true,
+   "detail": "Greedy,Sampled*; preset Top-p 0.9, temperature 0.7"
+  },
+  {
+   "name": "GPT-2 sampled (seed 0): reference, three cards and all metric cells equal a direct /api/generate call (reproducible)",
+   "ok": true,
+   "detail": "122 of 128 new tokens · context limit · 9.5 s"
+  },
+  {
+   "name": "GPT-2: context limit reported (prompt + generated <= 127)",
+   "ok": true,
+   "detail": "122 of 128 new tokens · context limit · 9.5 s"
+  },
+  {
+   "name": "new seed: resampled with seed 1, equal to a direct call, different text from seed 0",
+   "ok": true,
+   "detail": "Decoding: sampled (top-p 0.9, temperature 0.7), seed 1, with the same random numbers for every model. Paragraphs are illustrative, not evidence of truth or causal preservation; the teacher-forced rows are the comparison."
+  },
+  {
+   "name": "Greedy: equal to a direct greedy call; seed control hidden; note says greedy",
+   "ok": true,
+   "detail": "Decoding: greedy, identical for every model. Paragraphs are illustrative, not evidence of truth or causal preservation; the teacher-forced rows are the comparison."
+  },
+  {
+   "name": "Gemma paragraph (256): reference, JumpReLU card and metrics equal a direct /api/generate call; ReLU/TopK unavailable",
+   "ok": true,
+   "detail": "256/256 tokens"
+  },
+  {
+   "name": "Stop ends a running generation",
+   "ok": true,
+   "detail": "Stopped after 14 tokens"
+  },
+  {
+   "name": "live failure: labelled recorded output equal to the recording",
+   "ok": true,
+   "detail": "Recorded output (not live, greedy)"
+  },
+  {
+   "name": "paragraph mode: no horizontal overflow at 390 px",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "paragraph: prompt with no room left refused with a message",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "over-limit prompt refused with a clear message",
+   "ok": true,
+   "detail": "prompt has 300 tokens; GPT-2 accepts at most 127 (the context length the SAEs were trained on)"
+  },
+  {
+   "name": "no stale result shown after an error",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no horizontal overflow at 1280 px",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no horizontal overflow at 390 px",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no unexpected failed requests",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

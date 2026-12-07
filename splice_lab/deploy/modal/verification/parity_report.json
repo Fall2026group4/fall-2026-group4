@@ -1,0 +1,194 @@
+{
+ "summary": {
+  "requests": 16,
+  "pass": 16,
+  "numbers_compared": 1933,
+  "max_abs_diff": 2.0046461309819463e-06,
+  "tolerance": 1e-05,
+  "bit_identical": false
+ },
+ "results": [
+  {
+   "kind": "predict",
+   "model": "gpt2",
+   "prompt": "The capital of France is",
+   "mismatch": [],
+   "n_numbers": 32,
+   "max_abs": 0.0,
+   "max_at": null
+  },
+  {
+   "kind": "predict",
+   "model": "gpt2",
+   "prompt": "In 1969, Neil Armstrong became the first person to",
+   "mismatch": [],
+   "n_numbers": 32,
+   "max_abs": 0.0,
+   "max_at": null
+  },
+  {
+   "kind": "predict",
+   "model": "gpt2",
+   "prompt": "def fibonacci(n):\n    if n < 2:\n        return n\n    return",
+   "mismatch": [],
+   "n_numbers": 32,
+   "max_abs": 2.0046461309819463e-06,
+   "max_at": "predict.saes[0].metrics.kl"
+  },
+  {
+   "kind": "predict",
+   "model": "gpt2",
+   "prompt": "Sparse autoencoders decompose model activations into",
+   "mismatch": [],
+   "n_numbers": 32,
+   "max_abs": 0.0,
+   "max_at": null
+  },
+  {
+   "kind": "predict",
+   "model": "gpt2",
+   "prompt": "The quick brown fox jumps over the lazy",
+   "mismatch": [],
+   "n_numbers": 32,
+   "max_abs": 0.0,
+   "max_at": null
+  },
+  {
+   "kind": "predict",
+   "model": "gpt2",
+   "prompt": "Ünïcödé “quotes” — and emoji 🙂 are handled by the",
+   "mismatch": [],
+   "n_numbers": 32,
+   "max_abs": 1.0480930797140964e-06,
+   "max_at": "predict.saes[0].metrics.kl"
+  },
+  {
+   "kind": "predict",
+   "model": "gemma",
+   "prompt": "The capital of France is",
+   "mismatch": [],
+   "n_numbers": 12,
+   "max_abs": 3.0225962571739373e-07,
+   "max_at": "predict.saes[2].metrics.confidence_change"
+  },
+  {
+   "kind": "predict",
+   "model": "gemma",
+   "prompt": "In 1969, Neil Armstrong became the first person to",
+   "mismatch": [],
+   "n_numbers": 12,
+   "max_abs": 1.0861550418517218e-06,
+   "max_at": "predict.saes[2].metrics.confidence_change"
+  },
+  {
+   "kind": "predict",
+   "model": "gemma",
+   "prompt": "def fibonacci(n):\n    if n < 2:\n        return n\n    return",
+   "mismatch": [],
+   "n_numbers": 12,
+   "max_abs": 1.0964487000553191e-06,
+   "max_at": "predict.saes[2].metrics.kl"
+  },
+  {
+   "kind": "predict",
+   "model": "gemma",
+   "prompt": "Sparse autoencoders decompose model activations into",
+   "mismatch": [],
+   "n_numbers": 12,
+   "max_abs": 3.1386659937737704e-07,
+   "max_at": "predict.saes[2].metrics.kl"
+  },
+  {
+   "kind": "predict",
+   "model": "gemma",
+   "prompt": "The quick brown fox jumps over the lazy",
+   "mismatch": [],
+   "n_numbers": 12,
+   "max_abs": 6.331783374002864e-08,
+   "max_at": "predict.saes[2].metrics.kl"
+  },
+  {
+   "kind": "predict",
+   "model": "gemma",
+   "prompt": "Ünïcödé “quotes” — and emoji 🙂 are handled by the",
+   "mismatch": [],
+   "n_numbers": 12,
+   "max_abs": 7.374328739317981e-07,
+   "max_at": "predict.saes[2].metrics.confidence_change"
+  },
+  {
+   "kind": "generate",
+   "model": "gpt2",
+   "prompt": "Once upon a time",
+   "max_new": 64,
+   "decoding": {
+    "method": "greedy"
+   },
+   "mismatch": [],
+   "n_numbers": 373,
+   "max_abs": 0.0,
+   "max_at": null,
+   "events": [
+    66,
+    66
+   ]
+  },
+  {
+   "kind": "generate",
+   "model": "gemma",
+   "prompt": "Once upon a time",
+   "max_new": 64,
+   "decoding": {
+    "method": "greedy"
+   },
+   "mismatch": [],
+   "n_numbers": 223,
+   "max_abs": 5.668844096362591e-07,
+   "max_at": "generate[65][1].teacher_forced.jumprelu.nll_increase",
+   "events": [
+    66,
+    66
+   ]
+  },
+  {
+   "kind": "generate",
+   "model": "gpt2",
+   "prompt": "The history of science shows that",
+   "max_new": 128,
+   "decoding": {
+    "method": "sample",
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "seed": 7
+   },
+   "mismatch": [],
+   "n_numbers": 658,
+   "max_abs": 0.0,
+   "max_at": null,
+   "events": [
+    123,
+    123
+   ]
+  },
+  {
+   "kind": "generate",
+   "model": "gemma",
+   "prompt": "The history of science shows that",
+   "max_new": 128,
+   "decoding": {
+    "method": "sample",
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "seed": 7
+   },
+   "mismatch": [],
+   "n_numbers": 415,
+   "max_abs": 5.206929927226156e-07,
+   "max_at": "generate[129][1].teacher_forced.jumprelu.nll_increase",
+   "events": [
+    130,
+    130
+   ]
+  }
+ ]
+}

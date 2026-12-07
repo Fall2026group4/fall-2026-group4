@@ -819,3 +819,13 @@ Each entry: decision, date, reason, alternatives considered, consequence, and th
   and no API docs.
 * **Branches:** `demo/paragraph-gen` pushed. `demo/splice-lab` archived as `archive/demo-splice-lab` but **not
   deleted** for now, because deleting it would close the open PR #70 (user decision). Nothing merged into `main`.
+
+## Public deployment on Modal (2026-12-07; deliverable, no research claim)
+* **Hosting:** Modal serverless A10G, chosen by the user over EC2 + Tailscale Funnel and a Hugging Face Space.
+  * It is independent of the EC2 instance and costs nothing while idle.
+  * The cap is the $30 credit plus a $20 spend limit, set by the user.
+* **GPU locked to the proxy:** a Modal proxy token plus a shared secret. Without the token, requests could start GPU
+  containers.
+* **Numerics:** fp32 as on EC2, so the verified numbers carry over. bf16 and smaller GPUs were rejected.
+* **Idle policy:** scale to zero after 5 minutes. No warm container, which would cost about $850/month.
+
