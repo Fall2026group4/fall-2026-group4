@@ -5,8 +5,9 @@ Two functions in one app:
 * ``web``: a small CPU container that serves the built site (``splice_lab/frontend/dist``, unchanged) with the same
   security headers as public mode, and forwards ``/api/*`` to ``gpu``. A plain page fetch, such as a crawler's,
   never wakes the GPU; the browser's health poll does, which warms the models while the visitor reads the page.
-* ``gpu``: the unchanged FastAPI backend (``splice_lab.backend.server:app``) in public mode on one A10G. It accepts
-  only requests carrying the proxy's shared secret, so its own URL cannot be used to bypass the proxy. The backend's
+* ``gpu``: the unchanged FastAPI backend (``splice_lab.backend.server:app``) in public mode on one A10G. Two locks:
+  * Modal's edge requires a workspace proxy token, so unauthenticated requests never start a GPU container;
+  * the app also requires the proxy's shared secret. The backend's
   per-visitor rate limits key on ``X-Splice-Visitor``, which only the proxy sets.
 
 Cost controls:
@@ -16,10 +17,11 @@ Cost controls:
 * a request-body limit at the proxy;
 * the Modal workspace budget ($30/month; set in the dashboard, Usage & Billing).
 
+(No `from __future__ import annotations`: FastAPI must resolve the `Request` annotations of the routes defined inside
+``web``.)
+
 Deploy from the repository root:  ~/sae-project/modal-venv/bin/modal deploy splice_lab/deploy/modal/modal_app.py
 """
-from __future__ import annotations
-
 import os
 from pathlib import Path
 
@@ -27,7 +29,9 @@ import modal
 
 APP_NAME = 'sae-faithfulness-demo'
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[2]                                    # splice_lab/deploy/modal -> repository root
+# splice_lab/deploy/modal -> repository root. Only meaningful where the app is deployed from: inside a container this
+# file is /root/modal_app.py and the image (with its local files) is already built, so the paths below are not read.
+REPO = HERE.parents[2] if modal.is_local() else Path('/')
 APP_DIR = '/root/app'
 SECRET_NAME = 'sae-faithfulness-demo-proxy'             # PROXY_SECRET (random; created by deploy.sh)
 PROXY_HEADER = 'x-splice-proxy'
@@ -37,6 +41,7 @@ MAX_BODY = 32 * 1024                                     # the largest valid req
 app = modal.App(APP_NAME)
 assets = modal.Volume.from_name('sae-faithfulness-demo-assets')
 proxy_secret = modal.Secret.from_name(SECRET_NAME)
+edge_secret = modal.Secret.from_name('sae-faithfulness-demo-edge')   # MODAL_KEY / MODAL_SECRET (workspace proxy token)
 health_cache = modal.Dict.from_name('sae-faithfulness-demo-health', create_if_missing=True)
 
 # Exactly the research files the backend reads (code-hash inputs and reference tables); nothing else from the repository.
@@ -75,7 +80,8 @@ web_image = (
 @app.function(image=gpu_image, gpu='A10G', cpu=2.0, memory=12288, volumes={'/assets': assets}, secrets=[proxy_secret],
               min_containers=0, max_containers=1, scaledown_window=300, timeout=900)
 @modal.concurrent(max_inputs=16)
-@modal.asgi_app(label='sae-faithfulness-gpu')
+@modal.asgi_app(label='sae-faithfulness-gpu', requires_proxy_auth=True)   # Modal's edge refuses requests without the
+#                     workspace proxy token, before any container starts, so the GPU URL cannot be used to wake the GPU
 def gpu():
     import hmac
     import sys
@@ -97,7 +103,7 @@ def gpu():
     return api
 
 
-@app.function(image=web_image, cpu=0.25, memory=512, secrets=[proxy_secret], min_containers=0, max_containers=2,
+@app.function(image=web_image, cpu=0.25, memory=512, secrets=[proxy_secret, edge_secret], min_containers=0, max_containers=2,
               scaledown_window=120, timeout=900)
 @modal.concurrent(max_inputs=200)
 @modal.asgi_app(label='sae-faithfulness-demo')
@@ -116,7 +122,9 @@ def web():
     HEADERS = ph.HEADERS                                     # the exact security headers of public mode
 
     gpu_url = modal.Function.from_name(APP_NAME, 'gpu').get_web_url()
-    client = httpx.AsyncClient(base_url=gpu_url, headers={PROXY_HEADER: os.environ['PROXY_SECRET']},
+    client = httpx.AsyncClient(base_url=gpu_url, headers={PROXY_HEADER: os.environ['PROXY_SECRET'],
+                                                           'Modal-Key': os.environ['MODAL_KEY'],
+                                                           'Modal-Secret': os.environ['MODAL_SECRET']},
                                timeout=httpx.Timeout(connect=20, read=120, write=30, pool=30), follow_redirects=False)
     site = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 

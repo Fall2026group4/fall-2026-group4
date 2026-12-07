@@ -36,9 +36,27 @@ private volume sae-faithfulness-demo-assets: 3 cleared GPT-2 SAEs, GPT-2, Gemma-
 | # | Step | Status |
 |---|---|---|
 | 1 | Branch, Modal app, staging and deploy scripts, visitor-header test | DONE (checkpoint commit) |
-| 2 | User: `modal token new`, and workspace budget $30 | waiting for user |
-| 3 | Stage and upload assets (hash-checked) | pending |
-| 4 | Deploy; check the proxy secret, the trusted visitor IP and the cold-start loading state | pending |
+| 2 | User: `modal token new`; $30 free credit plus $20 spend limit (user-confirmed; not readable via CLI or SDK) | DONE |
+| 3 | Stage and upload assets: 22 files, 10.6 GiB; SAE hashes checked; volume names and sizes equal to staging | DONE |
+| 4 | Deploy. GPU endpoint behind a Modal proxy token (edge 401, no container start) plus the shared secret. Cold start to both models ready about 26 s | DONE (visitor-IP check: step 6) |
 | 5 | Verify inference parity on Modal against the local verification reports | pending |
 | 6 | External browser test: both models, custom prompts, paragraph generation, metrics, loading and errors, rate limits | pending |
 | 7 | Docs (maintain, restart, shut down), push branch, PR (not merged) | pending |
+
+## Issues found and fixed during deployment
+
+1. **The secret step needed `python-dotenv`.** The failed run left a temporary secret file behind; it was deleted
+   unused. `deploy.sh` now removes the file on any exit.
+2. **The web function crash-looped** because `REPO = HERE.parents[2]` fails inside the container. The path is now
+   resolved only when `modal.is_local()`. No GPU time was used.
+3. **The secret-existence check missed the secret** because the CLI table truncates names; it now reads the JSON
+   output.
+4. **The GPU endpoint could be woken by unauthenticated requests:** the app refused them with 404, but only after a
+   container had started. It now uses `requires_proxy_auth=True`, so Modal's edge refuses them with 401 in about
+   25 ms and no container starts.
+5. **The proxy token was refused,** for two reasons:
+   * the wrong JSON field was read;
+   * new tokens are scoped and must be allowed on the environment.
+
+   Both are fixed in `create_edge_token.py`, which reads the named fields and runs `proxy-tokens allow ... main`.
+6. **HTTP 422 on POST routes:** `from __future__ import annotations` hid the `Request` type from FastAPI. Removed.
