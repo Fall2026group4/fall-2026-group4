@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import { pct, small } from './lib/format';
-import type { Arch, GenStart, Generation, SaeInfo, Stop, StreamName, StreamResult, TeacherForced } from './lib/types';
-import { ARCH, ARCHS, Label } from './shared';
+import type { Arch, Decoding, GenStart, Generation, SaeInfo, Stop, StreamName, StreamResult, TeacherForced } from './lib/types';
+import { ARCH, ARCHS, Label, describe } from './shared';
 
 /** One paragraph run as the page holds it: streamed texts, then the final payload. */
 export type GenRun = {
   text: string;                                           // the prompt
   maxNew: number;
+  decoding: Decoding;                                     // identical for every stream
   start: GenStart | null;
   texts: Partial<Record<StreamName, string>>;
   steps: number;
@@ -38,7 +39,7 @@ export function Reference({ run, streaming }: { run: GenRun; streaming: boolean 
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="text-sm text-mute">Original model</h2>
         <p className="text-xs text-faint" data-testid="reference-meta">
-          {run.recorded && <span className="mr-3 text-warn" data-testid="recorded">Recorded output (not live)</span>}
+          {run.recorded && <span className="mr-3 text-warn" data-testid="recorded">Recorded output (not live, greedy)</span>}
           {res ? stopLabel(res.n_generated, res.stop) : streaming ? `${run.steps} tokens…` : run.stopped ? 'Stopped' : ''}
           {res?.repeated_4gram_rate != null && <> · repeated 4-grams {pct(res.repeated_4gram_rate, 0)}</>}
         </p>
@@ -97,7 +98,7 @@ export function SequenceTable({ run, available, saes }: { run: GenRun; available
   const tf = (a: Arch, f: (t: TeacherForced) => ReactNode) => { const t = d?.teacher_forced[a]; return t ? f(t) : '…'; };
   const groups: { id: string; title: string; tip: string; rows: Row[] }[] = [
     {
-      id: 'free', title: 'Free-running', tip: 'Each model continues its own text from the same prompt with the same greedy decoding. Descriptive only: after the first difference the models condition on different text.',
+      id: 'free', title: 'Free-running', tip: 'Each model continues its own text from the same prompt with the same decoding settings and, when sampling, the same random numbers. Descriptive only: after the first difference the models condition on different text.',
       rows: [
         { id: 'prefix', label: 'Same as original', tip: 'Generated tokens identical to the original model’s before the first difference.',
           cell: (a) => fr(a, (s) => `${s.identical_prefix} / ${s.n_generated}`) },
@@ -166,7 +167,12 @@ export function SequenceTable({ run, available, saes }: { run: GenRun; available
           </tr>
         </tbody>
       </table>
-      <p className="mt-4 text-xs text-faint">Greedy decoding, identical for every model. Paragraphs are illustrative, not evidence of truth or causal preservation.</p>
+      <p className="mt-4 text-xs text-faint" data-testid="decoding-note">
+        {run.decoding.method === 'greedy'
+          ? `Decoding: ${describe(run.decoding)}, identical for every model.`
+          : `Decoding: sampled (${describe(run.decoding)}), seed ${run.decoding.seed}, with the same random numbers for every model.`}
+        {' '}Paragraphs are illustrative, not evidence of truth or causal preservation; the teacher-forced rows are the comparison.
+      </p>
     </section>
   );
 }

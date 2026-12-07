@@ -1,4 +1,4 @@
-import type { GenLength, GenStart, GenStep, Generation, Health, ModelKey, Prediction } from './types';
+import type { GenLength, GenStart, GenStep, Generation, Health, ModelKey, Prediction, Decoding } from './types';
 
 export class ApiError extends Error {}
 
@@ -33,7 +33,7 @@ export class Aborted extends Error {}
 
 /** Streamed paragraph generation (server-sent events over a POST). Rejects with ApiError on failure, with Aborted if
  *  ``signal`` fires, and with ApiError if no event arrives for ``idleMs``. */
-export async function generate(model: ModelKey, text: string, maxNew: GenLength, onEvent: (e: GenEvent) => void,
+export async function generate(model: ModelKey, text: string, maxNew: GenLength, decoding: Decoding, onEvent: (e: GenEvent) => void,
                                signal: AbortSignal, idleMs = 30_000): Promise<Generation> {
   const ctrl = new AbortController();
   let idle = false;
@@ -50,7 +50,7 @@ export async function generate(model: ModelKey, text: string, maxNew: GenLength,
     let res: Response;
     try {
       res = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-                                           body: JSON.stringify({ model, text, max_new: maxNew }), signal: ctrl.signal });
+                                           body: JSON.stringify({ model, text, max_new: maxNew, decoding }), signal: ctrl.signal });
     } catch {
       return fail();
     }

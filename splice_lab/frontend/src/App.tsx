@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Aborted, ApiError, generate, getHealth, predict, type GenEvent } from './lib/api';
 import { pct, pp, small, tok } from './lib/format';
 import { recorded } from './lib/recordings';
-import type { Arch, GenLength, Health, Metrics, ModelKey, Prediction, SaeInfo, SaeResult } from './lib/types';
+import type { Arch, Decoding, DecodingName, GenLength, Health, Metrics, ModelKey, Prediction, SaeInfo, SaeResult } from './lib/types';
 import { ParagraphCard, Reference, SequenceTable, type GenRun } from './Paragraph';
-import { ARCH, ARCHS, Dots, Label, Segmented } from './shared';
+import { ARCH, ARCHS, Dots, GREEDY, Label, Segmented, describe } from './shared';
 
 const TABS: { key: ModelKey; label: string }[] = [
   { key: 'gpt2', label: 'GPT-2 Small' },
@@ -13,6 +13,7 @@ const TABS: { key: ModelKey; label: string }[] = [
 
 type Mode = 'token' | 'paragraph';
 const MODES: { value: Mode; label: string }[] = [{ value: 'token', label: 'Next token' }, { value: 'paragraph', label: 'Full paragraph' }];
+const DECODINGS: { value: DecodingName; label: string }[] = [{ value: 'greedy', label: 'Greedy' }, { value: 'sample', label: 'Sampled' }];
 const LENGTHS: { value: GenLength; label: string }[] = [{ value: 64, label: '64' }, { value: 128, label: '128' }, { value: 256, label: '256' }];
 
 const SUGGESTIONS = [
@@ -138,6 +139,8 @@ export function App() {
   // Paragraph mode
   const [mode, setMode] = useState<Mode>('token');
   const [length, setLength] = useState<GenLength>(128);
+  const [decName, setDecName] = useState<DecodingName | null>(null);   // null = the default chosen by the decoding study
+  const [seed, setSeed] = useState(0);
   const [gens, setGens] = useState<Partial<Record<ModelKey, GenRun>>>({});
   const [genBusy, setGenBusy] = useState(false);
   const genCtrl = useRef<AbortController | null>(null);
@@ -190,7 +193,7 @@ export function App() {
   }, []);
 
   /** Live paragraph generation, streamed into the cards; a recorded output only if live generation fails. */
-  const runGenerate = useCallback(async (m: ModelKey, t: string, n: GenLength, live: boolean) => {
+  const runGenerate = useCallback(async (m: ModelKey, t: string, n: GenLength, dec: Decoding, live: boolean) => {
     if (!t.trim()) { setError('Type a prompt first.'); return; }
     genCtrl.current?.abort();
     setError(null);
@@ -199,14 +202,14 @@ export function App() {
     const showRecording = () => {
       if (!rec) return false;
       const texts = Object.fromEntries(Object.entries(rec.streams).map(([k, v]) => [k, v!.text]));
-      setGens((g) => ({ ...g, [m]: { text: t.trimEnd(), maxNew: n, start: null, texts, steps: rec.budget, done: rec, recorded: true, stopped: false } }));
+      setGens((g) => ({ ...g, [m]: { text: t.trimEnd(), maxNew: n, decoding: GREEDY, start: null, texts, steps: rec.budget, done: rec, recorded: true, stopped: false } }));
       return true;
     };
     if (!live) { showRecording(); return; }
     const ctrl = new AbortController();
     genCtrl.current = ctrl;
     setGenBusy(true);
-    setGens((g) => ({ ...g, [m]: { text: t.trimEnd(), maxNew: n, start: null, texts: {}, steps: 0, done: null, recorded: false, stopped: false } }));
+    setGens((g) => ({ ...g, [m]: { text: t.trimEnd(), maxNew: n, decoding: dec, start: null, texts: {}, steps: 0, done: null, recorded: false, stopped: false } }));
     const apply = (e: GenEvent) => setGens((g) => {
       const cur = g[m];
       if (!cur || ctrl.signal.aborted) return g;
@@ -220,7 +223,7 @@ export function App() {
       return { ...g, [m]: { ...cur, texts, steps: e.data.i + 1 } };
     });
     try {
-      await generate(m, t, n, apply, ctrl.signal);
+      await generate(m, t, n, dec, apply, ctrl.signal);
     } catch (e) {
       if (e instanceof Aborted) {
         setGens((g) => (g[m] ? { ...g, [m]: { ...g[m]!, stopped: true } } : g));
@@ -245,16 +248,28 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, model, mode]);
 
+  const presets = health?.generation?.presets;
+  const decEff: DecodingName = decName ?? (presets?.sample ? 'sample' : 'greedy');
+  const decoding: Decoding = useMemo(() => {
+    const p = presets?.[decEff] ?? { ...GREEDY, label: 'Greedy' };
+    const { label: _label, ...d } = p;
+    return { ...d, seed: d.method === 'sample' ? seed : 0 };
+  }, [presets, decEff, seed]);
+  const newSample = () => {
+    const next = seed + 1;
+    setSeed(next);
+    if (genReady && !genBusy) runGenerate(model, text, length, { ...decoding, seed: next }, true);
+  };
   const canRecord = !genReady && !!recorded(model, text, length);
   const submit = () => {
     if (mode === 'token') { if (ready && !busy) run(model, text); return; }
     if (genBusy) { genCtrl.current?.abort(); return; }
-    if (genReady || canRecord) runGenerate(model, text, length, genReady);
+    if (genReady || canRecord) runGenerate(model, text, length, decoding, genReady);
   };
   const pick = (s: string) => {
     setText(s);
     if (mode === 'token') { if (ready && !busy) run(model, s); return; }
-    if (!genBusy && (genReady || recorded(model, s, length))) runGenerate(model, s, length, genReady);
+    if (!genBusy && (genReady || recorded(model, s, length))) runGenerate(model, s, length, decoding, genReady);
   };
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); }
@@ -279,7 +294,7 @@ export function App() {
   const r = current?.result;
   const stale = !!r && (busy || current.text !== text);
   const g = gens[model];
-  const gStale = !!g && !genBusy && (g.text !== text.trimEnd() || g.maxNew !== length);
+  const gStale = !!g && !genBusy && (g.text !== text.trimEnd() || g.maxNew !== length || (!g.recorded && JSON.stringify(g.decoding) !== JSON.stringify(decoding)));
   const baseStatus = offline
     ? 'Inference server unavailable'
     : !health ? 'Connecting…'
@@ -294,7 +309,7 @@ export function App() {
     : null;
   const genStatus = () => {
     if (!g || gStale) return 'Enter to generate · Shift+Enter for a new line';
-    if (g.recorded) return 'Recorded output (not live)';
+    if (g.recorded) return 'Recorded output (not live, greedy)';
     const budget = g.done?.budget ?? g.start?.budget;
     const cut = (g.done ?? g.start)?.context_cut ? ' · context limit' : '';
     if (genBusy) return budget ? `Generating ${g.steps} / ${budget}${cut}` : 'Starting…';
@@ -354,7 +369,26 @@ export function App() {
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 px-2">
               <Segmented label="Mode" value={mode} options={MODES} onChange={setMode} testid="mode" />
               {mode === 'paragraph' && <Segmented label="New tokens" value={length} options={LENGTHS} onChange={setLength} testid="length" />}
-              <p className="min-w-0 flex-1 truncate text-xs text-faint" data-testid="status" aria-live="polite" title={cutTitle}>
+              {mode === 'paragraph' && presets?.sample && (
+                <div className="flex items-center gap-1.5">
+                  <span title={`Greedy: always the most likely token (deterministic). Sampled: ${describe(presets.sample)}, chosen by the decoding study; every model uses the same random numbers.`}>
+                    <Segmented label="Decoding" value={decEff} options={DECODINGS} onChange={(v) => setDecName(v)} testid="decoding" />
+                  </span>
+                  {decEff === 'sample' && (
+                    <button
+                      type="button"
+                      onClick={newSample}
+                      disabled={genBusy}
+                      title="Draw a new sample: a new seed, the same random numbers for every model"
+                      className="rounded-lg border border-line px-2 py-0.5 text-xs text-mute transition-colors hover:text-fg disabled:opacity-40"
+                      data-testid="seed"
+                    >
+                      Seed {seed} ↻
+                    </button>
+                  )}
+                </div>
+              )}
+              <p className={`min-w-0 truncate text-xs text-faint ${mode === 'paragraph' ? 'order-last basis-full' : 'flex-1'}`} data-testid="status" aria-live="polite" title={cutTitle}>
                 {mode === 'token'
                   ? status ?? (r && !stale ? `${r.n_tokens} token${r.n_tokens === 1 ? '' : 's'} · ${Math.round(r.elapsed_ms)} ms` : 'Enter to predict · Shift+Enter for a new line')
                   : status ?? genStatus()}

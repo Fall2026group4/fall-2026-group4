@@ -42,11 +42,15 @@ export interface Health {
   verified: boolean;
   max_chars: number;
   models: Record<ModelKey, ModelInfo>;
-  generation?: { verified: boolean; lengths: number[]; limits: Record<ModelKey, number>; decoding: string };
+  generation?: { verified: boolean; lengths: number[]; limits: Record<ModelKey, number>; presets?: Partial<Record<DecodingName, Preset>> };
 }
 
 // ---------------------------------------------------------------------------------------- paragraph generation
 export type GenLength = 64 | 128 | 256;
+export type DecodingName = 'greedy' | 'sample';
+/** Decoding settings, identical for every stream of a request (backend ``generation.Decoding``). */
+export interface Decoding { method: 'greedy' | 'sample'; temperature: number; top_k: number; top_p: number; repetition_penalty: number; seed: number }
+export interface Preset extends Decoding { label: string }
 export type StreamName = 'original' | Arch;
 export type Stop = 'eos' | 'length' | 'context_limit';
 
@@ -79,7 +83,7 @@ export interface Generation {
   budget: number;
   context_cut: boolean;
   limit: number;
-  decoding: string;
+  decoding: Decoding | string;     // recordings made before the decoding options say 'greedy'
   streams: Partial<Record<StreamName, StreamResult>>;
   teacher_forced: Partial<Record<Arch, TeacherForced>>;
   timing: { prefill_ms: number; decode_ms: number; ms_per_token: number; metrics_ms: number };

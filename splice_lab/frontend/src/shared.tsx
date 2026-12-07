@@ -1,5 +1,20 @@
 import type { ReactNode } from 'react';
-import type { Arch } from './lib/types';
+import type { Arch, Decoding } from './lib/types';
+
+export const GREEDY: Decoding = { method: 'greedy', temperature: 1, top_k: 0, top_p: 1, repetition_penalty: 1, seed: 0 };
+
+/** Plain-language decoding settings, e.g. "top-p 0.9, temperature 0.7, repetition penalty 1.2". */
+export function describe(d: Decoding) {
+  const parts = d.method === 'greedy' ? ['greedy'] : [];
+  if (d.method === 'sample') {
+    if (d.top_k > 0) parts.push(`top-k ${d.top_k}`);
+    if (d.top_p < 1) parts.push(`top-p ${d.top_p}`);
+    if (d.temperature !== 1) parts.push(`temperature ${d.temperature}`);
+    if (!parts.length) parts.push('full distribution');
+  }
+  if (d.repetition_penalty !== 1) parts.push(`repetition penalty ${d.repetition_penalty}`);
+  return parts.join(', ');
+}
 
 /** Architecture identity: label and accent colours, used by both modes. */
 export const ARCH: Record<Arch, { label: string; text: string; bar: string; border: string }> = {

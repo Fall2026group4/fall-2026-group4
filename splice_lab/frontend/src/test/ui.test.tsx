@@ -23,11 +23,14 @@ describe('formatting', () => {
   });
 });
 
+const GREEDY_D = { method: 'greedy' as const, temperature: 1, top_k: 0, top_p: 1, repetition_penalty: 1, seed: 0 };
+const SAMPLE_D = { method: 'sample' as const, temperature: 0.7, top_k: 0, top_p: 0.9, repetition_penalty: 1, seed: 0 };
+const PRESETS = { greedy: { label: 'Greedy', ...GREEDY_D }, sample: { label: 'Top-p 0.9, temperature 0.7', ...SAMPLE_D } };
 const heldout = (top1: number) => ({ top1_agreement: top1, n_predictions: 12600, l0: 130, data: 'OWT', ev: 'validation' });
 const health = (status: 'ready' | 'loading' = 'ready', verified = true, genVerified = true): Health => ({
   verified,
   max_chars: 4000,
-  generation: { verified: genVerified, lengths: [64, 128, 256], limits: { gpt2: 127, gemma: 1023 }, decoding: 'greedy' },
+  generation: { verified: genVerified, lengths: [64, 128, 256], limits: { gpt2: 127, gemma: 1023 }, presets: PRESETS },
   models: {
     gpt2: { label: 'GPT-2 Small', max_tokens: 127, status, saes: [
       { arch: 'relu', available: true, width: 3072, layer: 8, heldout: heldout(0.7222) },
@@ -177,7 +180,7 @@ function sseBody(model: 'gpt2' | 'gemma', n: number, cut = false) {
 }
 
 function mockGen(h: Health = health(), opts: { fail?: boolean; cut?: boolean } = {}) {
-  const gens: { model: string; text: string; max_new: number }[] = [];
+  const gens: { model: string; text: string; max_new: number; decoding?: unknown }[] = [];
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     if (url === '/api/health') return new Response(JSON.stringify(h));
     const body = JSON.parse(String(init?.body));
@@ -215,7 +218,8 @@ describe('paragraph mode', () => {
     await act(async () => { fireEvent.click(within(screen.getByTestId('length')).getByText('64')); });
     await act(async () => { fireEvent.click(screen.getByTestId('predict')); });
     await waitFor(() => expect(screen.getByTestId('seq-cell-kl-topk')).toHaveTextContent('0.1'));
-    expect(gens.at(-1)).toEqual({ model: 'gpt2', text: 'The cat sat on the', max_new: 64 });
+    expect(gens.at(-1)).toEqual({ model: 'gpt2', text: 'The cat sat on the', max_new: 64, decoding: SAMPLE_D });
+    expect(screen.getByTestId('decoding-note')).toHaveTextContent('sampled (top-p 0.9, temperature 0.7), seed 0, with the same random numbers for every model');
     expect(screen.getByTestId('reference-text')).toHaveTextContent('The cat sat on the floor of the room');
     expect(within(screen.getByTestId('gen-panel-relu')).getByTestId('gen-text')).toHaveTextContent('The cat sat on the floor of a house');
     expect(within(screen.getByTestId('gen-panel-relu')).getByTestId('gen-meta')).toHaveTextContent('Same for 2 tokens');
@@ -253,7 +257,7 @@ describe('paragraph mode', () => {
     await toParagraph();
     await act(async () => { fireEvent.click(screen.getByTestId('predict')); });
     const rec = recorded('gpt2', 'The cat sat on the', 128)!;
-    await waitFor(() => expect(screen.getByTestId('recorded')).toHaveTextContent('Recorded output (not live)'));
+    await waitFor(() => expect(screen.getByTestId('recorded')).toHaveTextContent('Recorded output (not live, greedy)'));
     expect(screen.getByTestId('reference-text')).toHaveTextContent(rec.streams.original!.text.replace(/\s+/g, ' ').trim().slice(0, 40));
     expect(screen.getByTestId('error')).toHaveTextContent('Showing a recorded output instead');
   });
@@ -268,5 +272,33 @@ describe('paragraph mode', () => {
     fireEvent.change(screen.getByTestId('input'), { target: { value: 'An unrecorded prompt' } });
     expect(screen.getByTestId('predict')).toBeDisabled();
   });
-});
 
+  it('decoding: the study default is sampled; Greedy is deterministic; a new seed resamples with the same settings', async () => {
+    const gens = mockGen();
+    await toParagraph();
+    const dec = screen.getByTestId('decoding');
+    expect(within(dec).getByText('Sampled')).toHaveAttribute('aria-checked', 'true');
+    await act(async () => { fireEvent.click(screen.getByTestId('seed')); });
+    await waitFor(() => expect(gens).toHaveLength(1));
+    expect(gens[0].decoding).toEqual({ ...SAMPLE_D, seed: 1 });
+    await waitFor(() => expect(screen.getByTestId('seq-cell-kl-topk')).toHaveTextContent('0.1'));
+    await act(async () => { fireEvent.click(within(dec).getByText('Greedy')); });
+    expect(screen.queryByTestId('seed')).toBeNull();
+    expect(screen.getByTestId('status')).toHaveTextContent('Enter to generate');            // result is stale
+    await act(async () => { fireEvent.click(screen.getByTestId('predict')); });
+    await waitFor(() => expect(gens).toHaveLength(2));
+    expect(gens[1].decoding).toEqual(GREEDY_D);
+    await waitFor(() => expect(screen.getByTestId('decoding-note')).toHaveTextContent('Decoding: greedy, identical for every model'));
+  });
+
+  it('without a study preset only greedy is offered', async () => {
+    const h = health();
+    h.generation = { ...h.generation!, presets: { greedy: PRESETS.greedy } };
+    const gens = mockGen(h);
+    await toParagraph();
+    expect(screen.queryByTestId('decoding')).toBeNull();
+    await act(async () => { fireEvent.click(screen.getByTestId('predict')); });
+    await waitFor(() => expect(gens).toHaveLength(1));
+    expect(gens[0].decoding).toEqual(GREEDY_D);
+  });
+});

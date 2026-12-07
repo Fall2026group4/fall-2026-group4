@@ -1,16 +1,16 @@
 {
  "base": "http://127.0.0.1:5173",
- "date": "2026-12-06T22:44:43.234Z",
+ "date": "2026-12-07T01:00:35.325Z",
  "results": [
   {
    "name": "page loads",
    "ok": true,
-   "detail": "187 ms"
+   "detail": "238 ms"
   },
   {
    "name": "first prediction appears without user action",
    "ok": true,
-   "detail": "399 ms after navigation"
+   "detail": "446 ms after navigation"
   },
   {
    "name": "exactly two model tabs",
@@ -80,17 +80,32 @@
   {
    "name": "GPT-2: text streams in while generating (Stop shown)",
    "ok": true,
-   "detail": "18 → 31 → 46 → 57"
+   "detail": "18 → 34 → 47 → 53"
   },
   {
-   "name": "GPT-2 paragraph: reference, three cards and all metric cells equal a direct /api/generate call",
+   "name": "decoding selector: Greedy / Sampled, the study default (Sampled) selected",
    "ok": true,
-   "detail": "122 of 128 new tokens · context limit · 11.0 s"
+   "detail": "Greedy,Sampled*; preset Top-p 0.9, temperature 0.7"
+  },
+  {
+   "name": "GPT-2 sampled (seed 0): reference, three cards and all metric cells equal a direct /api/generate call (reproducible)",
+   "ok": true,
+   "detail": "122 of 128 new tokens · context limit · 11.4 s"
   },
   {
    "name": "GPT-2: context limit reported (prompt + generated <= 127)",
    "ok": true,
-   "detail": "122 of 128 new tokens · context limit · 11.0 s"
+   "detail": "122 of 128 new tokens · context limit · 11.4 s"
+  },
+  {
+   "name": "new seed: resampled with seed 1, equal to a direct call, different text from seed 0",
+   "ok": true,
+   "detail": "Decoding: sampled (top-p 0.9, temperature 0.7), seed 1, with the same random numbers for every model. Paragraphs are illustrative, not evidence of truth or causal preservation; the teacher-forced rows are the comparison."
+  },
+  {
+   "name": "Greedy: equal to a direct greedy call; seed control hidden; note says greedy",
+   "ok": true,
+   "detail": "Decoding: greedy, identical for every model. Paragraphs are illustrative, not evidence of truth or causal preservation; the teacher-forced rows are the comparison."
   },
   {
    "name": "Gemma paragraph (256): reference, JumpReLU card and metrics equal a direct /api/generate call; ReLU/TopK unavailable",
@@ -100,12 +115,12 @@
   {
    "name": "Stop ends a running generation",
    "ok": true,
-   "detail": "Stopped after 14 tokens"
+   "detail": "Stopped after 13 tokens"
   },
   {
    "name": "live failure: labelled recorded output equal to the recording",
    "ok": true,
-   "detail": "Recorded output (not live)"
+   "detail": "Recorded output (not live, greedy)"
   },
   {
    "name": "paragraph mode: no horizontal overflow at 390 px",

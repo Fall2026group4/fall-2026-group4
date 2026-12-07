@@ -32,13 +32,15 @@ const small = (x) => {
   return `${m}×10${e.replace('+', '').split('').map((c) => sup[c] ?? c).join('')}`;
 };
 const pct0 = (x) => `${(100 * x).toFixed(0)}%`;
-const gen = async (model, text, max_new) => {
-  const r = await fetch(`${BASE}/api/generate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, text, max_new }) });
+const gen = async (model, text, max_new, decoding) => {
+  const r = await fetch(`${BASE}/api/generate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, text, max_new, decoding }) });
   const blocks = (await r.text()).trim().split('\n\n');
   const last = blocks.at(-1);
   return { status: r.status, done: /^event: done/.test(last) ? JSON.parse(last.split('\ndata: ')[1]) : null };
 };
 const REC_GEN = load('generation_recordings.json');
+const PRESETS = (await (await fetch(`${BASE}/api/health`)).json()).generation.presets;
+const dec = (name, seed = 0) => { const { label, ...d } = PRESETS[name]; return { ...d, seed: d.method === 'sample' ? seed : 0 }; };
 const api = async (model, text) => {
   const r = await fetch(`${BASE}/api/predict`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, text }) });
   return { status: r.status, body: await r.json() };
@@ -170,7 +172,7 @@ try {
   const radio = (group, label) => page.evaluate((g, l) => [...document.querySelectorAll(`[data-testid=${g}] [role=radio]`)].find((b) => b.textContent === l).click(), group, label);
   const genShown = () => page.evaluate(() => {
     const t = (sel) => document.querySelector(sel)?.textContent ?? null;
-    const out = { status: t('[data-testid=status]'), btn: t('[data-testid=predict]'), ref: t('[data-testid=reference-text]'), recorded: !!document.querySelector('[data-testid=recorded]'), cards: {}, cells: {} };
+    const out = { status: t('[data-testid=status]'), btn: t('[data-testid=predict]'), ref: t('[data-testid=reference-text]'), recorded: !!document.querySelector('[data-testid=recorded]'), note: t('[data-testid=decoding-note]'), cards: {}, cells: {} };
     for (const a of ['relu', 'topk', 'jumprelu']) {
       const c = document.querySelector(`[data-testid=gen-panel-${a}]`);
       out.cards[a] = c ? { text: c.querySelector('[data-testid=gen-text]')?.textContent ?? null, unavailable: !!c.querySelector('[data-testid=unavailable]') } : null;
@@ -212,10 +214,29 @@ try {
     check('GPT-2: text streams in while generating (Stop shown)', lengths.length >= 3 && lengths.at(-1) > lengths[0], lengths.join(' → '));
     await genDone();
     const v = await genShown();
-    const d = (await gen('gpt2', 'The cat sat on the', 128)).done;
-    check('GPT-2 paragraph: reference, three cards and all metric cells equal a direct /api/generate call', genMatches(v, d, 'The cat sat on the'), v.status);
+    const sel = await page.$$eval('[data-testid=decoding] [role=radio]', (bs) => bs.map((b) => `${b.textContent}${b.getAttribute('aria-checked') === 'true' ? '*' : ''}`));
+    check('decoding selector: Greedy / Sampled, the study default (Sampled) selected', sel.join(',') === 'Greedy,Sampled*', `${sel.join(',')}; preset ${PRESETS.sample.label}`);
+    const d = (await gen('gpt2', 'The cat sat on the', 128, dec('sample', 0))).done;
+    check('GPT-2 sampled (seed 0): reference, three cards and all metric cells equal a direct /api/generate call (reproducible)', genMatches(v, d, 'The cat sat on the'), v.status);
     check('GPT-2: context limit reported (prompt + generated <= 127)', d.context_cut && d.n_prompt + d.budget === 127 && /context limit/.test(v.status), v.status);
     await page.screenshot({ path: `${OUT}/desktop_paragraph_gpt2.png`, fullPage: true });
+    await page.click('[data-testid=seed]');
+    await page.waitForFunction(() => document.querySelector('[data-testid=seed]')?.textContent.includes('Seed 1'));
+    await page.waitForFunction(() => document.querySelector('[data-testid=predict]')?.textContent === 'Stop', { timeout: 10000 });
+    await genDone();
+    const v1 = await genShown();
+    const d1 = (await gen('gpt2', 'The cat sat on the', 128, dec('sample', 1))).done;
+    check('new seed: resampled with seed 1, equal to a direct call, different text from seed 0',
+      genMatches(v1, d1, 'The cat sat on the') && d1.streams.original.text !== d.streams.original.text, v1.note);
+    await radio('decoding', 'Greedy');
+    await page.click('[data-testid=predict]');
+    await page.waitForFunction(() => document.querySelector('[data-testid=predict]')?.textContent === 'Stop', { timeout: 10000 });
+    await genDone();
+    const vg = await genShown();
+    const dg = (await gen('gpt2', 'The cat sat on the', 128, dec('greedy'))).done;
+    check('Greedy: equal to a direct greedy call; seed control hidden; note says greedy',
+      genMatches(vg, dg, 'The cat sat on the') && !(await page.$('[data-testid=seed]')) && /Decoding: greedy/.test(vg.note), vg.note);
+    await radio('decoding', 'Sampled');
   }
   {
     await (await page.$$('[role=tab]'))[1].click();
@@ -224,7 +245,7 @@ try {
     await typeAndEnter(text);
     await genDone(90000);
     const v = await genShown();
-    const d = (await gen('gemma', text, 256)).done;
+    const d = (await gen('gemma', text, 256, dec('sample', 1))).done;          // the seed chosen above persists
     check('Gemma paragraph (256): reference, JumpReLU card and metrics equal a direct /api/generate call; ReLU/TopK unavailable',
       genMatches(v, d, text) && v.cards.relu.unavailable && v.cards.topk.unavailable, `${d.streams.original.n_generated}/${d.streams.jumprelu.n_generated} tokens`);
     await page.screenshot({ path: `${OUT}/desktop_paragraph_gemma.png`, fullPage: true });
@@ -244,7 +265,7 @@ try {
     blockGenerate = false;
     const v = await genShown();
     const e = REC_GEN.entries.find((x) => x.model === 'gpt2' && x.text === 'The cat sat on the' && x.max_new === 64).result;
-    check('live failure: labelled recorded output equal to the recording', v.recorded && genMatches(v, e, 'The cat sat on the') && /Recorded output \(not live\)/.test(v.status), v.status);
+    check('live failure: labelled recorded output equal to the recording', v.recorded && genMatches(v, e, 'The cat sat on the') && /Recorded output \(not live, greedy\)/.test(v.status), v.status);
     failed.splice(0, failed.length, ...failed.filter((u) => !u.endsWith('/api/generate')));       // the blocked request
     await page.setViewport({ width: 390, height: 844 });
     await new Promise((r) => setTimeout(r, 150));
