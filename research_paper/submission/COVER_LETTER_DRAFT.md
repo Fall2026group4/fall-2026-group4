@@ -6,7 +6,7 @@ Manager on the day of submission.
 
 ---
 
-[Date]
+December 7, 2026
 
 The Editor-in-Chief
 *Neural Networks*
@@ -71,9 +71,9 @@ data availability and the use of AI-assisted tools.
 
 Yours sincerely,
 
-Aditi Shukla (corresponding author)
+Simbarashe Simbanegavi (corresponding author)
 The George Washington University, Washington, DC, United States
-as650@gwu.edu
+s.simbanegavi@gwu.edu
 [postal address and telephone to be supplied by the corresponding author]
 
 on behalf of all authors

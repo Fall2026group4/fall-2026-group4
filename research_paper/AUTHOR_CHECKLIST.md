@@ -17,7 +17,7 @@ manuscript has no red `\authortodo` placeholders. Everything below needs an auth
 
 | Author | Approves manuscript | Approves own CRediT roles | Competing interests | Funding | AI declaration matches own use | ORCID (optional) |
 |---|---|---|---|---|---|---|
-| Aditi Shukla (corresponding) | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| Aditi Shukla | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Amir Hossein Jafari | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ (not supplied) |
 | Dhruv Rai | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Simbarashe Simbanegavi | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
@@ -27,8 +27,8 @@ manuscript has no red `\authortodo` placeholders. Everything below needs an auth
 | # | Item | Where | Current text | Still needed | Who |
 |---|---|---|---|---|---|
 | 1 | Author order | `main.tex` | Shukla, Jafari, Rai, Simbanegavi (provisional) | all four approve | all |
-| 2 | Corresponding author | `main.tex` | Aditi Shukla, as650@gwu.edu | confirm; **supply postal address and telephone** for Editorial Manager | Aditi |
-| 3 | E-mails | `main.tex` | as650@gwu.edu; ajafari@gwu.edu; dhruvrai01@gmail.com; s.simbanegavi@gwu.edu | Dhruv: personal or institutional address | Dhruv |
+| 2 | Corresponding author | `main.tex` | Simbarashe Simbanegavi, s.simbanegavi@gwu.edu | agreed; supply postal address and telephone for Editorial Manager | Simbarashe |
+| 3 | E-mails | `main.tex` | as650@gwu.edu; ajafari@gwu.edu; dhruv.rai@gwmail.gwu.edu; s.simbanegavi@gwu.edu | Dhruv: personal or institutional address | Dhruv |
 | 4 | Affiliations | `main.tex` | students: The George Washington University, Washington, DC, United States; Professor Jafari: Data Science Program, Columbian College of Arts and Sciences, The George Washington University, Washington, DC 20052, United States (from the official GW faculty page, read 2026-12-01) | confirm; students may add a department | all |
 | 5 | CRediT | `sections/09_declarations.tex` | Students' roles unchanged; Professor Jafari: Methodology, Validation, Supervision, Writing – review & editing | each author approves; decide on Conceptualization for Professor Jafari (not substantiated by the record; see `submission/JAFARI_CONTRIBUTION_AUDIT.md`) | each author |
 | 6 | Competing interests | declarations | "no known competing financial interests or personal relationships" | each author, including Professor Jafari, confirms | each |
@@ -52,3 +52,23 @@ manuscript has no red `\authortodo` placeholders. Everything below needs an auth
 
 | 19 | References | APA 7 via biblatex-apa; two decisions outstanding (Engels TMLR year; Vig arXiv vs NeurIPS 2020 version), see `submission/REFERENCE_VERIFICATION_REPORT.md` | authors |
 | 20 | Section and route | Mathematical and Computational Analysis; subscription (check fees and institutional agreements) | all |
+
+
+## Submission update — 2026-12-06
+
+- Original author order retained: Aditi Shukla, Amir Hossein Jafari, Dhruv Rai, Simbarashe Simbanegavi.
+- Simbarashe Simbanegavi designated as corresponding author by team agreement.
+- Corresponding author email: s.simbanegavi@gwu.edu.
+- Corresponding author ORCID: 0009-0007-9645-6748.
+- Dhruv Rai approved PR #69 and confirmed his CRediT roles, affiliation and AI declaration.
+- Dhruv's requested university email correction has been implemented.
+- CI validation passed at the reviewed commit.
+- Existing scientific findings and CRediT contributions remain unchanged.
+- Aditi is coordinating the Zenodo deposit.
+- Simbarashe has registered a Zenodo account.
+- Zenodo publication and verified DOI remain pending.
+- Final author approval of the submission version remains required.
+- Simbarashe will submit to Neural Networks and retain the official submission confirmation for Blackboard.
+- Planned submission date: 2026-12-07.
+
+This update supersedes conflicting administrative details in the historical entries above.
