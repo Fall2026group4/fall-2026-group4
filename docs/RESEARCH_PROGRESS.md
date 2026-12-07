@@ -2027,3 +2027,18 @@ result); the report labels every result it reports.
 * **Limitations:** GPT-2 paragraphs stop at its 127-token context; greedy decoding is repetitive (the original model
   too); free-running metrics are descriptive only. Not pushed or merged.
 
+## 75. Splice Lab decoding study (2026-12-06/07). Status: DONE, local commits only (deliverable; exploratory, not a research result)
+* **Question:** are the repetitive, often wrong paragraphs caused by greedy decoding, the models, the SAEs or the
+  implementation? Plan, gates and selection rule written before implementation (`splice_lab/PROGRESS.md`,
+  "Decoding study"; commit cbff782).
+* **Implementation verified:** original greedy = Hugging Face `generate` token for token (16/16 prompts × models,
+  1,968 tokens); with repetition penalty 16/16 after Deviation 2 (run 1 failed for GPT-2: TransformerLens centres the
+  logits and the CTRL penalty is not shift-invariant; fixed by restoring the HF-scale offset, gate R6 max |Δ| 7.6e-5).
+* **Findings (exploratory):** repetition comes from greedy decoding of the original models (repeated 4-grams GPT-2
+  0.63, Gemma 0.29), and every sampling setting or penalty reduces it; factual errors come from the models (the
+  original GPT-2 says Washington "was born in 1776"). Default by the pre-registered rule: top-p 0.9, temperature 0.7
+  (tied with top-k 40 at mean rank 3.75; tie rule chose it). It still repeats (0.17 / 0.25) but has the lowest
+  cross-model NLL of the sampling settings. SAE paragraphs leave the original after ~1-3 tokens (GPT-2) under every
+  decoding, so free-running comparisons are descriptive only; teacher-forced metrics depend on which continuation is
+  scored, so compare architectures within one decoding setting.
+* **Evidence label:** exploratory; qualitative generation is not evidence of truth or causal preservation.

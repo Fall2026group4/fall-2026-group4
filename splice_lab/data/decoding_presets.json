@@ -1,0 +1,25 @@
+{
+ "generated_utc": "2026-12-07T00:49:53Z",
+ "source": "decoding_study.json",
+ "default": "sample",
+ "presets": {
+  "greedy": {
+   "label": "Greedy",
+   "method": "greedy",
+   "temperature": 1.0,
+   "top_k": 0,
+   "top_p": 1.0,
+   "repetition_penalty": 1.0,
+   "seed": 0
+  },
+  "sample": {
+   "label": "Top-p 0.9, temperature 0.7",
+   "method": "sample",
+   "temperature": 0.7,
+   "top_k": 0,
+   "top_p": 0.9,
+   "repetition_penalty": 1.0,
+   "seed": 0
+  }
+ }
+}

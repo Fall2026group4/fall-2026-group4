@@ -534,6 +534,11 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
   frontend. Also carries the startup fix (no predictions while a model is loading; request timeouts). Plan:
   `splice_lab/PROGRESS.md`, "Paragraph generation". Gates G1–G8 passed (run 2; Deviation 1); browser 29/29.
   OPEN: user review; push or merge only with approval. NOT STARTED (by request): causal steering in the playground.
+* DONE (2026-12-07, branch `demo/paragraph-gen`, local commits only): decoding study for paragraph generation
+  (pre-registered plan, gates R0-R6 against Hugging Face, 7 configurations × 8 prompts × 3 seeds × 2 models). Default
+  sampled preset top-p 0.9 / temperature 0.7 by the pre-registered rule; Greedy kept. Greedy / Sampled + seed control
+  in the page; browser 32/32. OPEN (optional): stronger coupling of the streams' random numbers (e.g. shared Gumbel
+  noise) so sampled SAE paragraphs stay with the original longer.
 * DONE (2026-12-06, local commits only): three-architecture playground (ReLU / TopK / JumpReLU panels; GPT-2 L8
   matched-L0 checkpoints; Gemma JumpReLU only, the others not available). Gates L1–L8 passed. OPEN: user review; push
   or merge only with approval. Supersedes the next item.

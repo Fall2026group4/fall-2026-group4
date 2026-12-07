@@ -128,6 +128,8 @@ def test_generate_refuses_before_streaming(monkeypatch):
     c = _client(monkeypatch)
     assert c.post('/api/generate', json={'model': 'gpt2', 'text': 'a', 'max_new': 100}).status_code == 422
     assert c.post('/api/generate', json={'model': 'gpt2', 'text': ' '.join(['a'] * 127)}).status_code == 422
+    assert c.post('/api/generate', json={'model': 'gpt2', 'text': 'a', 'decoding': {'method': 'sample', 'top_p': 0}}).status_code == 422
+    assert c.post('/api/generate', json={'model': 'gpt2', 'text': 'a', 'decoding': {'method': 'beam'}}).status_code == 422
     assert c.post('/api/generate', json={'model': 'gemma', 'text': 'a'}).status_code == 503        # still loading
     c = _client(monkeypatch, verified=False)
     assert c.post('/api/generate', json={'model': 'gpt2', 'text': 'a'}).status_code == 503
@@ -137,3 +139,64 @@ def test_generation_verification_report_matches_code():
     import json
     rep = json.loads(g.GEN_REPORT.read_text())
     assert rep['passed'] and rep['gen_code_hash'] == g.gen_code_hash()
+
+
+# ----------------------------------------------------------------------------------------------------- decoding
+CONFIGS = [g.Decoding(), g.Decoding(repetition_penalty=1.2), g.Decoding('sample', temperature=0.7),
+           g.Decoding('sample', top_k=40), g.Decoding('sample', top_p=0.9), g.Decoding('sample', temperature=0.7, top_p=0.9),
+           g.Decoding('sample', temperature=0.7, top_p=0.9, repetition_penalty=1.2)]
+
+
+def _hf_processed(logits, history, d):
+    from transformers import (LogitsProcessorList, RepetitionPenaltyLogitsProcessor, TemperatureLogitsWarper,
+                              TopKLogitsWarper, TopPLogitsWarper)
+    procs = []
+    if d.repetition_penalty != 1.0:
+        procs.append(RepetitionPenaltyLogitsProcessor(d.repetition_penalty))
+    if d.method == 'sample':
+        if d.temperature != 1.0:
+            procs.append(TemperatureLogitsWarper(d.temperature))
+        if d.top_k > 0:
+            procs.append(TopKLogitsWarper(d.top_k))
+        if d.top_p < 1.0:
+            procs.append(TopPLogitsWarper(d.top_p))
+    return LogitsProcessorList(procs)(torch.tensor([history]), logits[None].clone())[0]
+
+
+@pytest.mark.parametrize('d', CONFIGS)
+def test_processing_equals_hugging_face(d):
+    gen = torch.Generator().manual_seed(1)
+    logits = torch.randn(5000, generator=gen) * 4
+    history = [0, 17, 17, 300, 4999, 42]
+    ours, ref = g.process(logits, history, d), _hf_processed(logits, history, d)
+    assert torch.equal(torch.isfinite(ours), torch.isfinite(ref))
+    assert (ours.softmax(-1) - ref.softmax(-1)).abs().max() <= 1e-6
+
+
+def test_sampling_is_seeded_shared_and_reproducible():
+    d = g.Decoding('sample', temperature=1.5, seed=7)
+    run = lambda d_: {x.name: x.ids for x in list(g.run(FakeAdapter(), g.Plan('gpt2', [0, 1, 2], 20, 20, d_), threading.Lock()))[-1][1]['streams']}  # noqa: E731
+    assert run(d) == run(d)
+    assert g.uniforms(d, 5) == g.uniforms(d, 5) and g.uniforms(d, 5) != g.uniforms(g.Decoding('sample', seed=8), 5)
+
+
+def test_sampling_never_picks_a_masked_token():
+    logits = torch.tensor([5.0, 4.0, -1.0, 3.0])
+    plan = g.Plan('gpt2', [0], 1, 1, g.Decoding('sample', top_k=2))
+    for u in (0.0, 1e-12, 0.5, 0.999999, 1.0):
+        s = g.Stream('original', None, logits=logits)
+        assert g._choose(s, plan, u) in (0, 1)
+
+
+def test_identical_distributions_give_identical_samples():
+    logits = torch.randn(300, generator=torch.Generator().manual_seed(3))
+    plan = g.Plan('gpt2', [0], 1, 1, g.Decoding('sample', top_p=0.9, seed=0))
+    for u in g.uniforms(g.Decoding('sample', seed=5), 50):
+        a, b = g.Stream('original', None, logits=logits), g.Stream('x', None, logits=logits.clone())
+        assert g._choose(a, plan, u) == g._choose(b, plan, u)
+
+
+def test_decoding_validation():
+    for bad in (dict(method='beam'), dict(temperature=0), dict(top_p=0), dict(repetition_penalty=0.5), dict(top_k=-1)):
+        with pytest.raises(lv.InputError):
+            g.Decoding(**bad)

@@ -5,7 +5,7 @@ Gemma-2-2B predicts the next token with each SAE's reconstruction spliced in. Th
 JumpReLU SAE**), each with its top token and five alternatives, plus a comparison table: top token preserved,
 confidence change, KL, cosine, normalized error, L0 and held-out top-1. The original model runs internally as the
 reference and has no panel. A **Full paragraph** mode (toggle in the input box; 64 / 128 / 256 new tokens) streams a
-greedy continuation by the original model (shown as the reference) and by each SAE into the same three cards, with
+continuation (Greedy, or Sampled with the decoding study's preset and a seed) by the original model (shown as the reference) and by each SAE into the same three cards, with
 free-running and teacher-forced sequence metrics (see "Paragraph generation" below). Everything is computed live for
 the submitted text; a labelled recorded output is shown only if live generation fails. Progress, decisions and deviations are
 in `splice_lab/PROGRESS.md`.
@@ -87,7 +87,7 @@ serves Gemma in float32. The held-out line is M6's bf16 result; R3 found bf16 wi
 
 ## Paragraph generation (`backend/generation.py`, `POST /api/generate`)
 
-Greedy continuation (64, 128 or 256 new tokens) by the original model and by each available SAE, streamed as
+Continuation (64, 128 or 256 new tokens) by the original model and by each available SAE, streamed as
 server-sent events (`start`, one `step` per position with text deltas, `done`, `error`). Same prompt tokens and
 decoding for every stream; the SAE replaces every non-BOS position, prompt and generated tokens alike, under a
 per-stream KV cache. Context limits include the generated tokens: GPT-2 127 (so at most 127 − prompt tokens are
@@ -100,8 +100,20 @@ generated, reported as "context limit"), Gemma 1023.
 
 Paragraphs are qualitative: they are not evidence of truth-information or causal preservation.
 
-**Verification** (`scripts/verify_generation.py` → `data/generation_verification.json`, run 2 passed; run 1 kept as
-`generation_verification_v1_failed.json`, see PROGRESS.md "Deviation 1"). `/api/generate` answers 503 unless the report
+**Decoding** (`Decoding` in `generation.py`; request field `decoding`). Greedy (deterministic, for comparisons) or
+sampled with temperature / top-k / top-p and an optional repetition penalty, processed in the Hugging Face order and
+identical for every stream; one seeded uniform per step is shared by all streams (same seed → same output). The page
+offers Greedy and Sampled = **top-p 0.9, temperature 0.7**, chosen by the pre-registered decoding study
+(`scripts/decoding_study.py` → `data/decoding_study.json`, `data/decoding_presets.json`; PROGRESS.md "Decoding
+study"). Repetition and factual errors are mostly greedy decoding and the models themselves (the original model too).
+Gates R0-R6 (`scripts/verify_decoding.py` → `data/decoding_verification.json`; run 1 kept as
+`decoding_verification_v1_failed.json`, Deviation 2): greedy unchanged; original greedy and greedy + penalty = HF
+`generate` token for token (16/16 each); processed distributions = HF processors; sampling reproducible and
+seed-dependent; GPT-2 penalty on HF-scale logits (TransformerLens centres them). `/api/generate` needs both reports.
+
+**Verification** (`scripts/verify_generation.py` → `data/generation_verification.json`, re-run for the decoding code
+and passed; earlier reports kept: run 1 `generation_verification_v1_failed.json` (Deviation 1), run 2
+`generation_verification_v2.json`, `generation_verification_v3_superseded.json`). `/api/generate` answers 503 unless the report
 passed for `gen_code_hash()`.
 
 | Gate | Result |
@@ -115,11 +127,11 @@ passed for `gen_code_hash()`.
 | G7 repeatability | bit-identical |
 | G8 latency (A10G, warm), 256 requested | GPT-2 4 streams × 122 tokens 10.4 s (84 ms/step); Gemma 2 streams × 256 tokens 15.4 s (60–73 ms/step); +0.3 / +1.5 GB peak; 27/27 runs completed |
 
-**Tests:** vitest 14/14, backend 21/21, browser 29/29 (`e2e/e2e.mjs`, paragraph checks included).
+**Tests:** vitest 16/16, backend 32/32, browser 32/32 (`e2e/e2e.mjs`, paragraph and decoding checks included).
 
 **Fallback:** `scripts/build_generation_recordings.py` → `data/generation_recordings.json` (5 suggested prompts × 3
 lengths × 2 models, recorded with the verified code). The page shows them only when live generation is unavailable,
-labelled "Recorded output (not live)".
+labelled "Recorded output (not live, greedy)"; greedy outputs are unchanged by the decoding work (gate R0).
 
 ## Tests and rebuild
 

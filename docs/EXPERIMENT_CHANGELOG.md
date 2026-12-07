@@ -980,3 +980,17 @@ presigned links, credentials, private download scripts, bucket locations or chec
   `docs/RESEARCH_DECISIONS.md`, `docs/RESEARCH_ROADMAP.md`, `docs/RESEARCH_PROGRESS.md` (§74).
 * **Not applicable:** results registry, experiment manifest and checkpoint registry (no research result, no checkpoint).
 
+## 2026-12-07: Splice Lab decoding study (branch `demo/paragraph-gen`; no research result changed)
+* **Added:** `splice_lab/scripts/verify_decoding.py` (gates R0-R6), `splice_lab/scripts/decoding_study.py`;
+  `splice_lab/data/decoding_verification.json` (run 2, passed), `decoding_verification_v1_failed.json` (run 1, kept),
+  `decoding_study.json`, `decoding_presets.json`; `generation_verification_v2.json` (renamed from
+  `generation_verification.json`, run 2, kept for gate R0) and `generation_verification_v3_superseded.json` (G1-G8 for
+  the code before Deviation 2).
+* **Modified:** `splice_lab/backend/generation.py` (`Decoding`, `process`, shared uniforms, GPT-2 HF-scale offset;
+  greedy path unchanged), `server.py` (`decoding` request field, both reports required, presets in `/api/health`),
+  `scripts/verify_generation.py` (forward now returns logits), `backend/tests/test_generation.py` (11 tests);
+  `data/generation_verification.json` (re-run, passed); frontend `App.tsx`, `Paragraph.tsx`, `shared.tsx`,
+  `lib/api.ts`, `lib/types.ts`, `test/ui.test.tsx` (Greedy / Sampled, seed, decoding note), `e2e/e2e.mjs` (32 checks),
+  screenshots; `splice_lab/README.md`, `splice_lab/PROGRESS.md`; `docs/RESEARCH_PROGRESS.md` (§75),
+  `RESEARCH_ROADMAP.md`, `RESEARCH_DECISIONS.md`.
+* **Not applicable:** results registry, experiment manifest, checkpoint registry (no research result, no checkpoint).

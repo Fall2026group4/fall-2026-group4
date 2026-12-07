@@ -1,6 +1,6 @@
 {
- "generated_utc": "2026-12-06T22:21:12Z",
- "gen_code_hash": "496f297f87af3e11a57220672b2f9e6ef1f5c86bb1e0ad4cd44f74c6e0ca0b39",
+ "generated_utc": "2026-12-06T23:50:37Z",
+ "gen_code_hash": "c6b71bfdb4528d49fa9867d1d792d6f460b272c250926be016cdef3200c16e48",
  "live_code_hash": "3f8cd417a64dddb29842d87d95ef4a53332b28bf4093d14ce9c7ba1bc8aaac77",
  "passed": true,
  "critical_gates": [
@@ -2027,9 +2027,9 @@
      "budget": 64,
      "streams": 4,
      "steps": 64,
-     "prefill_ms": 82.9,
-     "ms_per_step": 84.0,
-     "generation_s": 5.46,
+     "prefill_ms": 82.2,
+     "ms_per_step": 81.2,
+     "generation_s": 5.28,
      "metrics_s": 0.11,
      "peak_extra_gb": 0.229,
      "resident_gb": 11.05,
@@ -2046,9 +2046,9 @@
      "budget": 122,
      "streams": 4,
      "steps": 122,
-     "prefill_ms": 83.2,
-     "ms_per_step": 84.7,
-     "generation_s": 10.42,
+     "prefill_ms": 81.9,
+     "ms_per_step": 82.1,
+     "generation_s": 10.1,
      "metrics_s": 0.11,
      "peak_extra_gb": 0.306,
      "resident_gb": 11.05,
@@ -2065,9 +2065,9 @@
      "budget": 122,
      "streams": 4,
      "steps": 122,
-     "prefill_ms": 84.7,
-     "ms_per_step": 84.3,
-     "generation_s": 10.37,
+     "prefill_ms": 83.2,
+     "ms_per_step": 82.2,
+     "generation_s": 10.11,
      "metrics_s": 0.11,
      "peak_extra_gb": 0.306,
      "resident_gb": 11.05,
@@ -2084,9 +2084,9 @@
      "budget": 64,
      "streams": 2,
      "steps": 64,
-     "prefill_ms": 78.5,
-     "ms_per_step": 72.7,
-     "generation_s": 4.73,
+     "prefill_ms": 76.2,
+     "ms_per_step": 70.9,
+     "generation_s": 4.61,
      "metrics_s": 0.18,
      "peak_extra_gb": 0.613,
      "resident_gb": 11.05,
@@ -2101,9 +2101,9 @@
      "budget": 128,
      "streams": 2,
      "steps": 128,
-     "prefill_ms": 78.8,
-     "ms_per_step": 73.2,
-     "generation_s": 9.44,
+     "prefill_ms": 77.0,
+     "ms_per_step": 71.3,
+     "generation_s": 9.2,
      "metrics_s": 0.22,
      "peak_extra_gb": 1.225,
      "resident_gb": 11.05,
@@ -2118,9 +2118,9 @@
      "budget": 256,
      "streams": 2,
      "steps": 256,
-     "prefill_ms": 78.4,
-     "ms_per_step": 59.9,
-     "generation_s": 15.42,
+     "prefill_ms": 77.0,
+     "ms_per_step": 58.0,
+     "generation_s": 14.92,
      "metrics_s": 0.23,
      "peak_extra_gb": 1.502,
      "resident_gb": 11.05,
@@ -2137,7 +2137,7 @@
   "gpt2/p0": {
    "n_prompt": 5,
    "budget": 122,
-   "seconds_with_identity": 13.0,
+   "seconds_with_identity": 12.86,
    "texts": {
     "original": " floor of the room, its eyes closed.\n\n\"I'm sorry, I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said",
     "relu": " floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat is sitting on the floor of the house, and the cat is sitting on the floor of",
@@ -2156,7 +2156,7 @@
   "gpt2/p1": {
    "n_prompt": 5,
    "budget": 122,
-   "seconds_with_identity": 12.94,
+   "seconds_with_identity": 12.51,
    "texts": {
     "original": " Celsius (minus -0.5 degrees Fahrenheit) for up to 24 hours.\n\nThe temperature of the water is determined by the amount of water vapor in the air. The vapor is the amount of water vapor that is released from the water vapor.\n\nThe temperature of the water is determined by the amount of water vapor in the air. The vapor is the amount of water vapor that is released from the water vapor.\n\nThe temperature of the water is determined by the amount of water vapor in the air. The vapor is the amount of water vapor that is released from the water vapor.\n",
     "relu": ".\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees",
@@ -2175,7 +2175,7 @@
   "gpt2/p2": {
    "n_prompt": 7,
    "budget": 120,
-   "seconds_with_identity": 12.72,
+   "seconds_with_identity": 12.29,
    "texts": {
     "original": " return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n +",
     "relu": "\n\ndef fibonacci_n = n = n = n\n\ndef fibonacci_n_n\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn",
@@ -2194,7 +2194,7 @@
   "gpt2/p3": {
    "n_prompt": 10,
    "budget": 117,
-   "seconds_with_identity": 9.96,
+   "seconds_with_identity": 9.68,
    "texts": {
     "original": " the use of a high-intensity interval training program (HIIT) for the treatment of chronic pain is associated with a reduction in pain and a reduction in pain-related symptoms. The results of the study suggest that HIIT may be effective in reducing pain and improving pain-related symptoms.",
     "relu": " the effects of the use of a single-dose of the drug on the brain are not as strong as previously thought.\n\nThe study, published in the journal Frontiers in Neuroscience, was conducted in the journal Frontiers in Neuropsychology.\n\nThe researchers found that the brain is more active when the drug is taken than when it is taken orally.\n\nThe researchers found that the brain is more active when the drug is taken than when it is taken orally.\n\nThe researchers found that the brain is more active when the drug is taken than when it is taken",
@@ -2213,7 +2213,7 @@
   "gpt2/p4": {
    "n_prompt": 84,
    "budget": 43,
-   "seconds_with_identity": 4.55,
+   "seconds_with_identity": 4.43,
    "texts": {
     "original": " the committee would meet again on Wednesday to discuss the budget. The committee met again on Wednesday to discuss the budget. The committee met again on Wednesday to discuss the budget. The committee met again on Wednesday to discuss the",
     "relu": " the committee will meet again on Wednesday.\n\nThe committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to talk about the budget. The committee met again on Tuesday to talk about the",
@@ -2232,7 +2232,7 @@
   "gemma/p0": {
    "n_prompt": 5,
    "budget": 256,
-   "seconds_with_identity": 21.04,
+   "seconds_with_identity": 20.48,
    "texts": {
     "original": " windowsill, looking out at the world. It was a beautiful day, and the cat was enjoying the view. Suddenly, the cat heard a noise outside. It looked out the window and saw a man standing on the other side of the street. The man was holding a gun. The cat was scared, but it knew it had to do something. It jumped off the windowsill and ran to the man. The man was surprised to see the cat, but he didn't shoot. He just stared at the cat. The cat looked back at the man and said, \"I'm sorry, but I have to do this.\" The man nodded and said, \"I understand.\" The cat then jumped back onto the windowsill and looked out at the world again.",
     "jumprelu": " floor, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the",
@@ -2247,7 +2247,7 @@
   "gemma/p1": {
    "n_prompt": 5,
    "budget": 256,
-   "seconds_with_identity": 28.67,
+   "seconds_with_identity": 27.68,
    "texts": {
     "original": " Celsius. What is the temperature on the Fahrenheit scale?\n\nA 100-W lightbulb is placed in a cylinder equipped with a moveable piston. The lightbulb is turned on for 0.01 hour, and the assembly expands from an initial volume of 0.85 L to a final volume of 5.88 L against an external pressure of 1.0 atm. Use the wattage of the lightbulb and the time it is on to calculate $\\Delta E$ in joules (assume that the cylinder and lightbulb assembly is the system and assume two significant figures). Calculate w and q.\n\nA 100-W lightbulb generates $95 \\mathrm{~W}$ of heat, which is dissipated through a glass bulb that has a radius of $3.0 \\mathrm{~cm}$ and is $0.70 \\mathrm{~mm}$ thick. What is the difference in temperature between the inner and outer surfaces of the glass?\n\nA 100-W lightbulb generates $95 \\mathrm{~W}$ of heat, which is dissipated through a glass bulb that has a radius of $3.0 \\mathrm{~cm}$ and is $0.70 \\mathrm{~mm}$",
     "jumprelu": " Celsius. What is the freezing point of water in degrees Fahrenheit?\n\nA 1000-kg block of copper is heated from $0.3 \\mathrm{~K}$ to $3.5 \\mathrm{~K}$ in a constant-pressure process. The heat transfer is given by $Q=c_{p} m \\Delta T$. Calculate the heat transfer (in joules) for this process.\n\nA 1000-kg block of copper is heated from $0.3 \\mathrm{~K}$ to $3.5 \\mathrm{~K}$ in a constant-pressure process. The heat transfer is given by $Q=c_{p} m \\Delta T$. Calculate the heat transfer (in joules) for this process.\n\nA 1000-kg block of copper is heated from $0.3 \\mathrm{~K}$ to $3.5 \\mathrm{~K}$ in a constant-pressure process. The heat transfer is given by $Q=c_{p} m \\Delta T$. Calculate the heat transfer (in joules) for this process.\n\nA 1000-kg block of copper is heated from $0.3 \\mathrm{~K}$ to $3",
@@ -2262,7 +2262,7 @@
   "gemma/p2": {
    "n_prompt": 5,
    "budget": 256,
-   "seconds_with_identity": 9.36,
+   "seconds_with_identity": 9.12,
    "texts": {
     "original": "\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n-1) + fibonacci(n-2)\n\ndef main():\n    n = int(input(\"Enter the number of terms: \"))\n    print(fibonacci(n))\n\nif __name__ == \"__main__\":\n    main()\n",
     "jumprelu": "\n    if n == 0:\n        return 0\n    if n == 1:\n        return 1\n    return fibonacci(n-1) + fibonacci(n-2)\n\ndef main():\n    n = int(input())\n    print(fibonacci(n))\n\nif __name__ == '__main__':\n    main()\n",
@@ -2277,7 +2277,7 @@
   "gemma/p3": {
    "n_prompt": 10,
    "budget": 256,
-   "seconds_with_identity": 15.66,
+   "seconds_with_identity": 15.3,
    "texts": {
     "original": " the use of a 3D printed model of the human body can be a useful tool for teaching anatomy to medical students. The model can help students visualize the complex structures of the human body and understand the relationships between different parts of the body. However, it is important to note that the model is not a substitute for hands-on dissection and that students should still practice dissection and other forms of anatomy learning.",
     "jumprelu": " the use of the 100% ethanol solution is a good way to remove the bacteria from the surface of the glass. The 100% ethanol solution is a good way to remove the bacteria from the surface of the glass because it is a strong disinfectant that can kill bacteria. The 100% ethanol solution is also a good way to remove the bacteria from the surface of the glass because it is a good way to remove the bacteria from the surface of the glass.\n\nThe 100% ethanol solution is a good way to remove the bacteria from the surface of the glass. The 100% ethanol solution is a good way to remove the bacteria from the surface of the glass because it is a strong disinfectant that can kill bacteria. The 100% ethanol solution is also a good way to remove the bacteria from the surface of the glass because it is a good way to remove the bacteria from the surface of the glass.\n\nThe 100% ethanol solution is a good way to remove the bacteria from the surface of the glass. The 100% ethanol solution is a good way to remove the bacteria from the surface of the glass because it is a strong disinfectant that can kill bacteria. The 1",
@@ -2292,7 +2292,7 @@
   "gemma/p4": {
    "n_prompt": 84,
    "budget": 256,
-   "seconds_with_identity": 28.52,
+   "seconds_with_identity": 27.75,
    "texts": {
     "original": " that the committee will meet again on Wednesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The",
     "jumprelu": " that the committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will",
@@ -2307,7 +2307,7 @@
   "gemma/p5": {
    "n_prompt": 654,
    "budget": 256,
-   "seconds_with_identity": 28.63,
+   "seconds_with_identity": 28.66,
    "texts": {
     "original": " 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C.",
     "jumprelu": " 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C.",

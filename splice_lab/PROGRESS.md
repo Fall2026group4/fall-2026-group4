@@ -949,3 +949,81 @@ report for the current code):
   as model limitations where the original model makes them.
 * **Scope of claims:** qualitative generation and fluency proxies are not verified scientific evidence; the page keeps
   that label. The teacher-forced metrics and the held-out row are the comparisons.
+
+**Decoding verification run 1 (2026-12-06): FAILED R5; R0-R4 passed.** G1-G8 were re-run first for the changed code
+(all passed; report kept as `generation_verification_v3_superseded.json`, superseded only because the code changed
+again). R0: greedy outputs identical to run 2 (12/12). R1: original greedy = HF `generate`, 16/16 identical (1,968
+tokens). R2: processed distributions = HF processors, max |Δp| 0. R3, R4 passed. **R5 failed:** with repetition
+penalty 1.2, Gemma matched HF 8/8 but GPT-2 differed 8/8 (first difference at token 3-40; reference margins 0.13-0.97,
+so not near-ties). Report kept: `decoding_verification_v1_failed.json`.
+
+*Cause:* the playground's GPT-2 is TransformerLens with default processing, whose centred unembedding gives the HF
+logits minus their mean over the vocabulary. Softmax, temperature, top-k and top-p ignore that shift; the CTRL
+repetition penalty (divide positive, multiply negative logits) does not, so the penalty acted on different numbers
+than HF's.
+
+*Deviation 2 (made after seeing run 1):* `GPT2Adapter` records the removed mean (final normalised residual ·
+(γ ⊙ mean token embedding) + β · mean token embedding, from the original HF weights) with a read-only hook, and the
+penalty is applied to the logits plus that offset; nothing else uses it, so greedy and sampling without the penalty
+are unchanged. New gate **R6**: GPT-2 logits + offset = HF raw logits, max |Δ| ≤ 1e-3, on the 8 study prompts. All
+gates are re-run unchanged otherwise.
+
+**Decoding verification run 2 (2026-12-07): PASSED.** G1-G8 re-run for the changed code: all passed
+(`generation_verification.json`). R0 greedy unchanged 12/12; R1 original greedy = HF `generate` 16/16 identical
+(1,968 tokens); R5 greedy + penalty 1.2 = HF `generate` 16/16 identical (1,756 tokens); R6 GPT-2 logits + offset vs HF
+raw logits max |Δ| 7.6e-5; R2 max |Δp| 0 over 56 configuration × prompt × model cases; R3 same seed bit-identical,
+seeds 0 and 1 differ; R4 identity stream = original under sampling. Report: `decoding_verification.json`.
+
+### Decoding study results (2026-12-07; `data/decoding_study.json`, 272 runs, 48 min; status: DONE, exploratory)
+
+Original-model streams, means over 8 prompts (× 3 seeds for sampling), 128 tokens requested (GPT-2 cut by context).
+rep4 = repeated 4-gram rate ↓, d2 = distinct-2 ↑, xNLL = NLL under the other model, nats/token (↓; also rewards bland
+or repetitive text), rank = mean of the 4 pre-registered ranks.
+
+| Configuration | GPT-2 rep4 | d2 | xNLL | Gemma rep4 | d2 | xNLL | Mean rank |
+|---|---|---|---|---|---|---|---|
+| Greedy | 0.625 | 0.320 | 0.65 | 0.287 | 0.621 | 1.68 | 4.25 |
+| Greedy + rep. penalty 1.2 | 0.000 | 1.000 | 2.81 | 0.014 | 0.955 | 3.15 | 3.50 |
+| Temperature 0.7 | 0.113 | 0.777 | 2.20 | 0.159 | 0.726 | 2.09 | 4.00 |
+| Top-k 40 | 0.005 | 0.930 | 2.77 | 0.022 | 0.886 | 2.74 | 3.75 |
+| Top-p 0.9 | 0.020 | 0.927 | 3.62 | 0.042 | 0.850 | 2.55 | 4.75 |
+| **Top-p 0.9, temp. 0.7** | 0.168 | 0.705 | 1.70 | 0.254 | 0.632 | 1.66 | **3.75** |
+| Top-p 0.9, temp. 0.7, rep. 1.2 | 0.001 | 0.998 | 3.40 | 0.002 | 0.989 | 3.61 | 4.00 |
+
+* **Selected default (pre-registered rule): top-p 0.9, temperature 0.7.** Tied with top-k 40 on mean rank 3.75; the
+  tie rule (lower temperature) chose it. Greedy + penalty has the best mean rank but is not a sampling configuration,
+  so the rule excludes it. Applied as written; not revised after seeing the results.
+* The rule trades the two criteria: the selected setting keeps the lowest cross-model NLL of the sampling settings
+  (GPT-2 1.70, Gemma 1.66) but still repeats (rep4 0.17 / 0.25); top-k 40 repeats far less (0.005 / 0.022) but its
+  text is less likely under the other model (2.77 / 2.74). Neither number measures coherence or truth directly.
+* **Cause of the repetition:** greedy decoding of the original models (GPT-2 rep4 0.63, Gemma 0.29); every sampling
+  setting and the penalty reduce it. Not the SAEs and not the implementation (R1: original greedy = HF `generate`).
+* **Factual errors are model limitations:** e.g. the original GPT-2 with greedy decoding says Washington "was born in
+  1776", with no SAE involved; sampling changes which errors appear, not their presence. Gemma is more often correct but
+  loops under greedy ("He was the first president of the United States." repeated).
+* **SAE streams, descriptive only:** under greedy, SAE paragraphs repeat more than the original (GPT-2 rep4 0.70-0.74
+  vs 0.63; Gemma JumpReLU 0.55 vs 0.29). They leave the original early under every decoding (GPT-2 mean 2.7 identical
+  tokens greedy, 1.1 sampled; Gemma 23.0 and 16.2), so free-running comparisons say little; teacher-forced rows are the
+  comparison.
+* **Teacher-forced metrics depend on which text is scored:** their definition is unchanged, but they are computed on the
+  original model's continuation, which differs by decoding (GPT-2 JumpReLU KL 0.071 greedy, 0.116 selected setting;
+  ReLU 0.181 / 0.198). Compare architectures within one decoding setting only.
+* **Latency** (whole request ÷ steps, all streams): GPT-2 21-22 ms per step (4 streams), Gemma 36-42 ms (2 streams);
+  processing adds ≤ 6 ms per step. Peak GPU memory 11.8 GB (GPT-2 phase) / 12.8 GB (Gemma phase). 272/272 runs
+  completed; a repeated sampled run per model was bit-identical.
+* **Coupling limitation:** the shared random number is mapped through each stream's distribution in vocabulary order;
+  identical distributions give identical tokens, but small differences can change the token. A coupling such as
+  shared Gumbel noise would keep streams together longer; not implemented.
+
+### Frontend (2026-12-07)
+* Paragraph mode gains a compact **Greedy / Sampled** control (Sampled = the study's preset, read from
+  `/api/health`, which reads `data/decoding_presets.json`) and, for Sampled, **Seed N ↻** (new sample, same random
+  numbers for every model). The table note states the decoding and seed used and that paragraphs are illustrative;
+  the teacher-forced rows are named as the comparison. Paragraph status moved to its own line.
+* Recordings stay greedy (R0: greedy outputs unchanged, so they remain valid) and are labelled "Recorded output (not
+  live, greedy)".
+* Tests: vitest 16/16, backend 32/32, browser 32/32 (new: selector and default, sampled seed 0 and 1 equal direct API
+  calls, seeds differ, greedy equal to a direct greedy call).
+
+**Status:** DONE, local commits only. **Open:** user review; push or merge only with approval; optional stronger
+coupling (above).

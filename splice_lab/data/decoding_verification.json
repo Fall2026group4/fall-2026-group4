@@ -1,0 +1,1099 @@
+{
+ "generated_utc": "2026-12-07T00:01:44Z",
+ "gen_code_hash": "c6b71bfdb4528d49fa9867d1d792d6f460b272c250926be016cdef3200c16e48",
+ "passed": true,
+ "configs": {
+  "greedy": {
+   "method": "greedy",
+   "temperature": 1.0,
+   "top_k": 0,
+   "top_p": 1.0,
+   "repetition_penalty": 1.0,
+   "seed": 0
+  },
+  "greedy_rep1.2": {
+   "method": "greedy",
+   "temperature": 1.0,
+   "top_k": 0,
+   "top_p": 1.0,
+   "repetition_penalty": 1.2,
+   "seed": 0
+  },
+  "temp0.7": {
+   "method": "sample",
+   "temperature": 0.7,
+   "top_k": 0,
+   "top_p": 1.0,
+   "repetition_penalty": 1.0,
+   "seed": 0
+  },
+  "topk40": {
+   "method": "sample",
+   "temperature": 1.0,
+   "top_k": 40,
+   "top_p": 1.0,
+   "repetition_penalty": 1.0,
+   "seed": 0
+  },
+  "topp0.9": {
+   "method": "sample",
+   "temperature": 1.0,
+   "top_k": 0,
+   "top_p": 0.9,
+   "repetition_penalty": 1.0,
+   "seed": 0
+  },
+  "topp0.9_temp0.7": {
+   "method": "sample",
+   "temperature": 0.7,
+   "top_k": 0,
+   "top_p": 0.9,
+   "repetition_penalty": 1.0,
+   "seed": 0
+  },
+  "topp0.9_temp0.7_rep1.2": {
+   "method": "sample",
+   "temperature": 0.7,
+   "top_k": 0,
+   "top_p": 0.9,
+   "repetition_penalty": 1.2,
+   "seed": 0
+  }
+ },
+ "prompts": [
+  "The cat sat on the",
+  "Water freezes at zero degrees",
+  "The first president of the United States was George",
+  "Romeo and Juliet was written by William",
+  "The capital of France is Paris, and the capital of Germany is",
+  "In a statement released on Monday, the company said that",
+  "Once upon a time, in a small village by the sea,",
+  "The main advantages of renewable energy are"
+ ],
+ "environment": {
+  "torch": "2.14.1+cu130",
+  "gpu": "NVIDIA A10G"
+ },
+ "gates": {
+  "R0 greedy outputs unchanged (run-2 report)": {
+   "pass": true,
+   "rows": [
+    {
+     "run": "gpt2/p0",
+     "ok": true,
+     "differs": []
+    },
+    {
+     "run": "gpt2/p1",
+     "ok": true,
+     "differs": []
+    },
+    {
+     "run": "gpt2/p2",
+     "ok": true,
+     "differs": []
+    },
+    {
+     "run": "gpt2/p3",
+     "ok": true,
+     "differs": []
+    },
+    {
+     "run": "gpt2/p4",
+     "ok": true,
+     "differs": []
+    },
+    {
+     "run": "gemma/p0",
+     "ok": true,
+     "differs": []
+    },
+    {
+     "run": "gemma/p1",
+     "ok": true,
+     "differs": []
+    },
+    {
+     "run": "gemma/p2",
+     "ok": true,
+     "differs": []
+    },
+    {
+     "run": "gemma/p3",
+     "ok": true,
+     "differs": []
+    },
+    {
+     "run": "gemma/p4",
+     "ok": true,
+     "differs": []
+    },
+    {
+     "run": "gemma/p5",
+     "ok": true,
+     "differs": []
+    }
+   ]
+  },
+  "R1 original greedy = HF generate": {
+   "pass": true,
+   "identical": 16,
+   "n": 16,
+   "tokens": 1968,
+   "rows": [
+    {
+     "model": "gpt2",
+     "prompt": "The cat sat on the",
+     "identical": true,
+     "n": 122,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Water freezes at zero degrees",
+     "identical": true,
+     "n": 122,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The first president of the United States was George",
+     "identical": true,
+     "n": 118,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Romeo and Juliet was written by William",
+     "identical": true,
+     "n": 118,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The capital of France is Paris, and the capital of Germany is",
+     "identical": true,
+     "n": 114,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "In a statement released on Monday, the company said that",
+     "identical": true,
+     "n": 116,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Once upon a time, in a small village by the sea,",
+     "identical": true,
+     "n": 114,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The main advantages of renewable energy are",
+     "identical": true,
+     "n": 120,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The cat sat on the",
+     "identical": true,
+     "n": 128,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Water freezes at zero degrees",
+     "identical": true,
+     "n": 128,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The first president of the United States was George",
+     "identical": true,
+     "n": 128,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Romeo and Juliet was written by William",
+     "identical": true,
+     "n": 128,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The capital of France is Paris, and the capital of Germany is",
+     "identical": true,
+     "n": 128,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "In a statement released on Monday, the company said that",
+     "identical": true,
+     "n": 128,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Once upon a time, in a small village by the sea,",
+     "identical": true,
+     "n": 128,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The main advantages of renewable energy are",
+     "identical": true,
+     "n": 128,
+     "ok": true
+    }
+   ]
+  },
+  "R5 greedy + repetition penalty 1.2 = HF generate": {
+   "pass": true,
+   "identical": 16,
+   "n": 16,
+   "tokens": 1756,
+   "rows": [
+    {
+     "model": "gpt2",
+     "prompt": "The cat sat on the",
+     "identical": true,
+     "n": 122,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Water freezes at zero degrees",
+     "identical": true,
+     "n": 122,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The first president of the United States was George",
+     "identical": true,
+     "n": 118,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Romeo and Juliet was written by William",
+     "identical": true,
+     "n": 118,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The capital of France is Paris, and the capital of Germany is",
+     "identical": true,
+     "n": 114,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "In a statement released on Monday, the company said that",
+     "identical": true,
+     "n": 49,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Once upon a time, in a small village by the sea,",
+     "identical": true,
+     "n": 114,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The main advantages of renewable energy are",
+     "identical": true,
+     "n": 120,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The cat sat on the",
+     "identical": true,
+     "n": 128,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Water freezes at zero degrees",
+     "identical": true,
+     "n": 128,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The first president of the United States was George",
+     "identical": true,
+     "n": 128,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Romeo and Juliet was written by William",
+     "identical": true,
+     "n": 128,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The capital of France is Paris, and the capital of Germany is",
+     "identical": true,
+     "n": 81,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "In a statement released on Monday, the company said that",
+     "identical": true,
+     "n": 52,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Once upon a time, in a small village by the sea,",
+     "identical": true,
+     "n": 128,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The main advantages of renewable energy are",
+     "identical": true,
+     "n": 106,
+     "ok": true
+    }
+   ]
+  },
+  "R6 GPT-2 logits + offset = HF raw logits (Deviation 2)": {
+   "pass": true,
+   "rows": [
+    {
+     "prompt": "The cat sat on the",
+     "max_abs_diff": 7.62939453125e-05,
+     "ok": true
+    },
+    {
+     "prompt": "Water freezes at zero degrees",
+     "max_abs_diff": 6.866455078125e-05,
+     "ok": true
+    },
+    {
+     "prompt": "The first president of the United States was George",
+     "max_abs_diff": 0.0001220703125,
+     "ok": true
+    },
+    {
+     "prompt": "Romeo and Juliet was written by William",
+     "max_abs_diff": 0.00012969970703125,
+     "ok": true
+    },
+    {
+     "prompt": "The capital of France is Paris, and the capital of Germany is",
+     "max_abs_diff": 6.103515625e-05,
+     "ok": true
+    },
+    {
+     "prompt": "In a statement released on Monday, the company said that",
+     "max_abs_diff": 5.340576171875e-05,
+     "ok": true
+    },
+    {
+     "prompt": "Once upon a time, in a small village by the sea,",
+     "max_abs_diff": 6.103515625e-05,
+     "ok": true
+    },
+    {
+     "prompt": "The main advantages of renewable energy are",
+     "max_abs_diff": 8.392333984375e-05,
+     "ok": true
+    }
+   ]
+  },
+  "R2 processed distribution = HF logits processors": {
+   "pass": true,
+   "max_abs_dp": 0.0,
+   "n": 56,
+   "rows": [
+    {
+     "model": "gpt2",
+     "prompt": "The cat sat on the",
+     "config": "greedy",
+     "same_support": true,
+     "support": 50257,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The cat sat on the",
+     "config": "greedy_rep1.2",
+     "same_support": true,
+     "support": 50257,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The cat sat on the",
+     "config": "temp0.7",
+     "same_support": true,
+     "support": 50257,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The cat sat on the",
+     "config": "topk40",
+     "same_support": true,
+     "support": 40,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The cat sat on the",
+     "config": "topp0.9",
+     "same_support": true,
+     "support": 769,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The cat sat on the",
+     "config": "topp0.9_temp0.7",
+     "same_support": true,
+     "support": 39,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The cat sat on the",
+     "config": "topp0.9_temp0.7_rep1.2",
+     "same_support": true,
+     "support": 51,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Water freezes at zero degrees",
+     "config": "greedy",
+     "same_support": true,
+     "support": 50257,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Water freezes at zero degrees",
+     "config": "greedy_rep1.2",
+     "same_support": true,
+     "support": 50257,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Water freezes at zero degrees",
+     "config": "temp0.7",
+     "same_support": true,
+     "support": 50257,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Water freezes at zero degrees",
+     "config": "topk40",
+     "same_support": true,
+     "support": 40,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Water freezes at zero degrees",
+     "config": "topp0.9",
+     "same_support": true,
+     "support": 25,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Water freezes at zero degrees",
+     "config": "topp0.9_temp0.7",
+     "same_support": true,
+     "support": 6,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Water freezes at zero degrees",
+     "config": "topp0.9_temp0.7_rep1.2",
+     "same_support": true,
+     "support": 6,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The first president of the United States was George",
+     "config": "greedy",
+     "same_support": true,
+     "support": 50257,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The first president of the United States was George",
+     "config": "greedy_rep1.2",
+     "same_support": true,
+     "support": 50257,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The first president of the United States was George",
+     "config": "temp0.7",
+     "same_support": true,
+     "support": 50257,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The first president of the United States was George",
+     "config": "topk40",
+     "same_support": true,
+     "support": 40,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The first president of the United States was George",
+     "config": "topp0.9",
+     "same_support": true,
+     "support": 6,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The first president of the United States was George",
+     "config": "topp0.9_temp0.7",
+     "same_support": true,
+     "support": 3,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The first president of the United States was George",
+     "config": "topp0.9_temp0.7_rep1.2",
+     "same_support": true,
+     "support": 2,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "greedy",
+     "same_support": true,
+     "support": 50257,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "greedy_rep1.2",
+     "same_support": true,
+     "support": 50257,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "temp0.7",
+     "same_support": true,
+     "support": 50257,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "topk40",
+     "same_support": true,
+     "support": 40,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "topp0.9",
+     "same_support": true,
+     "support": 1029,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "topp0.9_temp0.7",
+     "same_support": true,
+     "support": 81,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "topp0.9_temp0.7_rep1.2",
+     "same_support": true,
+     "support": 198,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The cat sat on the",
+     "config": "greedy",
+     "same_support": true,
+     "support": 256000,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The cat sat on the",
+     "config": "greedy_rep1.2",
+     "same_support": true,
+     "support": 256000,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The cat sat on the",
+     "config": "temp0.7",
+     "same_support": true,
+     "support": 256000,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The cat sat on the",
+     "config": "topk40",
+     "same_support": true,
+     "support": 40,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The cat sat on the",
+     "config": "topp0.9",
+     "same_support": true,
+     "support": 85,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The cat sat on the",
+     "config": "topp0.9_temp0.7",
+     "same_support": true,
+     "support": 26,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The cat sat on the",
+     "config": "topp0.9_temp0.7_rep1.2",
+     "same_support": true,
+     "support": 30,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Water freezes at zero degrees",
+     "config": "greedy",
+     "same_support": true,
+     "support": 256000,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Water freezes at zero degrees",
+     "config": "greedy_rep1.2",
+     "same_support": true,
+     "support": 256000,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Water freezes at zero degrees",
+     "config": "temp0.7",
+     "same_support": true,
+     "support": 256000,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Water freezes at zero degrees",
+     "config": "topk40",
+     "same_support": true,
+     "support": 40,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Water freezes at zero degrees",
+     "config": "topp0.9",
+     "same_support": true,
+     "support": 11,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Water freezes at zero degrees",
+     "config": "topp0.9_temp0.7",
+     "same_support": true,
+     "support": 5,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Water freezes at zero degrees",
+     "config": "topp0.9_temp0.7_rep1.2",
+     "same_support": true,
+     "support": 10,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The first president of the United States was George",
+     "config": "greedy",
+     "same_support": true,
+     "support": 256000,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The first president of the United States was George",
+     "config": "greedy_rep1.2",
+     "same_support": true,
+     "support": 256000,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The first president of the United States was George",
+     "config": "temp0.7",
+     "same_support": true,
+     "support": 256000,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The first president of the United States was George",
+     "config": "topk40",
+     "same_support": true,
+     "support": 40,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The first president of the United States was George",
+     "config": "topp0.9",
+     "same_support": true,
+     "support": 1,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The first president of the United States was George",
+     "config": "topp0.9_temp0.7",
+     "same_support": true,
+     "support": 1,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The first president of the United States was George",
+     "config": "topp0.9_temp0.7_rep1.2",
+     "same_support": true,
+     "support": 1,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "greedy",
+     "same_support": true,
+     "support": 256000,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "greedy_rep1.2",
+     "same_support": true,
+     "support": 256000,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "temp0.7",
+     "same_support": true,
+     "support": 256000,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "topk40",
+     "same_support": true,
+     "support": 40,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "topp0.9",
+     "same_support": true,
+     "support": 1,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "topp0.9_temp0.7",
+     "same_support": true,
+     "support": 1,
+     "max_abs_dp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "topp0.9_temp0.7_rep1.2",
+     "same_support": true,
+     "support": 1,
+     "max_abs_dp": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  "R3 sampling reproducible and seed-dependent": {
+   "pass": true,
+   "rows": [
+    {
+     "model": "gpt2",
+     "prompt": "The cat sat on the",
+     "repeat_identical": true,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Water freezes at zero degrees",
+     "repeat_identical": true,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The first president of the United States was George",
+     "repeat_identical": true,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Romeo and Juliet was written by William",
+     "repeat_identical": true,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "seed_0_vs_1_differs_on": 4,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The cat sat on the",
+     "repeat_identical": true,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Water freezes at zero degrees",
+     "repeat_identical": true,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The first president of the United States was George",
+     "repeat_identical": true,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Romeo and Juliet was written by William",
+     "repeat_identical": true,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "seed_0_vs_1_differs_on": 4,
+     "ok": true
+    }
+   ]
+  },
+  "R4 identity stream = original under sampling": {
+   "pass": true,
+   "rows": [
+    {
+     "model": "gpt2",
+     "prompt": "The cat sat on the",
+     "config": "topp0.9_temp0.7_rep1.2",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The cat sat on the",
+     "config": "topk40",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Water freezes at zero degrees",
+     "config": "topp0.9_temp0.7_rep1.2",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Water freezes at zero degrees",
+     "config": "topk40",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The first president of the United States was George",
+     "config": "topp0.9_temp0.7_rep1.2",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "The first president of the United States was George",
+     "config": "topk40",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "topp0.9_temp0.7_rep1.2",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "topk40",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The cat sat on the",
+     "config": "topp0.9_temp0.7_rep1.2",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The cat sat on the",
+     "config": "topk40",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Water freezes at zero degrees",
+     "config": "topp0.9_temp0.7_rep1.2",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Water freezes at zero degrees",
+     "config": "topk40",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The first president of the United States was George",
+     "config": "topp0.9_temp0.7_rep1.2",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The first president of the United States was George",
+     "config": "topk40",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "topp0.9_temp0.7_rep1.2",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Romeo and Juliet was written by William",
+     "config": "topk40",
+     "ok": true
+    }
+   ]
+  }
+ }
+}

@@ -244,7 +244,7 @@ def main():
             want = {'original': pred['original_top']['token_id'],
                     **{r['arch']: r['top'][0]['token_id'] for r in pred['saes'] if r['available']}}
             for name, fn in [('original', None), *fns.items()]:
-                lp_c = ad.forward(plan.ids, ad.new_cache(), fn, prefill=True)
+                lp_c = ad.forward(plan.ids, ad.new_cache(), fn, prefill=True).log_softmax(-1)
                 d = float((lp_c - reference_lp(key, m, plan.ids, fn)).abs().max())
                 g1.append({'model': key, 'prompt': pi, 'stream': name, 'first': streams[name].ids[0],
                            'predict_top': want[name], 'max_abs_dlogp_prefill': d,

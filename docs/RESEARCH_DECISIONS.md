@@ -802,3 +802,12 @@ Each entry: decision, date, reason, alternatives considered, consequence, and th
 * **Deviation 1** (after verification run 1): a GPT-2 log-prob gap above tolerance with identical tokens is accepted
   only at steps with a demonstrated SAE feature-set difference (TopK near-tie). Run 1 report kept.
 
+## Splice Lab decoding (2026-12-07; deliverable, no research claim)
+* **Default decoding on the page:** Sampled, top-p 0.9 / temperature 0.7, chosen by the rule pre-registered before
+  any sampled output was seen (original-model streams only; never SAE results). Tie with top-k 40 broken by the
+  pre-registered tie rule; the rule was not revised after seeing the results. Greedy stays one click away for
+  deterministic comparisons.
+* **Common random numbers:** one seeded uniform per step, shared by all streams; seed shown and changeable.
+* **Deviation 2 (after decoding verification run 1):** the GPT-2 repetition penalty acts on Hugging Face-scale logits
+  (TransformerLens's centring offset restored); new gate R6. Run 1 report kept.
+* **Recordings stay greedy** (greedy outputs unchanged, gate R0) and are labelled as greedy.
