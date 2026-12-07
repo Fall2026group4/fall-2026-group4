@@ -141,8 +141,9 @@ into the forward pass so that later layers receive reconstructions (Section~\ref
 
 \subsection{Targeted training objectives}\label{sec:bg-objectives}
 
-Three fine-tuning objectives start from a trained SAE and add one term to Eq.~(\ref{eq:loss}), always against a control
-trained on identical tokens without that term. \emph{Truth-focused reconstruction} (Method~A) adds the reconstruction
+Three fine-tuning objectives start from a trained SAE and add one term to Eq.~(\ref{eq:loss}), each against a control
+without that term: for the output-KL and truth-subspace objectives a control trained on identical tokens, and for
+Method~A the base SAE and an OWT-only fine-tune with the same replay. \emph{Truth-focused reconstruction} (Method~A) adds the reconstruction
 loss of truth statements from city group A to OWT replay. \emph{Behaviour-targeted training} adds
 $\alpha\,\mathrm{KL}(p\,\Vert\,\hat{p})$ on OWT \citep{karvonen2025kl}, with $\alpha$ set by matching the scale of the two
 terms on the first batch. \emph{Truth-subspace preservation} (TSP) adds

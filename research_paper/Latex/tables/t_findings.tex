@@ -25,14 +25,14 @@ Gemma 36/36 SAEs and 64/64 cells at 1{,}024 tokens; 49/52 Gemma and 297/318 GPT-
 norm-matched error; identity splice; mean ablation & Isotropic reference only; three early Gemma Pile layers fail at
 128 tokens \\
 \midrule
-2a. Truth-information loss depends on the reader & M2, S5 & \evlabel{validation} & AUROC loss: frozen logistic
+2a. Measured loss of truth decodability depends on the reader & M2, S5 & \evlabel{validation} & AUROC loss: frozen logistic
 0.28--0.29, frozen mass-mean 0.02--0.03, re-fitted 0.07--0.12 & Isotropic, covariance-matched and shuffled-error
 references & No re-fit-under-noise reference; readers are finite-sample estimates \\
 2b. SAE versus PCA depends on the matching constraint & PCA-CM; PCA-CM-T & \evlabel{validation}; \evlabel{test}
-(previously exposed) & Error-matched: SAE worse in 13/20 cells (validation); $k=128$: worse in 0/20, better in 1 held-out
+(previously exposed) & Error-matched: SAE worse in 13/20 cells, never better (validation); $k=128$: worse in 0/20, better in 1 held-out
 cell; task-matched $k$: better in 4 held-out cells & Three PCA constraints; equivalence margin $\pm0.02$ & Non-inferiority
 is not equivalence (margin met in 0/40 cells) \\
-2c. Persona information lost in both models, also for a neutral swap & RLM-RP, S2, XT-G & \evlabel{validation} &
+2c. Persona contrast less decodable in both models, also for a neutral swap & RLM-RP, S2, XT-G & \evlabel{validation} &
 56/56 GPT-2 and 26/26 Gemma cells; neutral swap 27/56 and 26/26 & Neutral one-word swap; headroom normalisation &
 Gemma truth reader at ceiling at 20/26 layers \\
 \midrule
@@ -47,10 +47,10 @@ control 0.51 & Random-decoder autoencoder & Control also passes the rule \\
 \midrule
 4a. Scaling improves reconstruction and behaviour & R2, M5 & \evlabel{confirmed test} & C1--C3: NMSE $-$31 to $-$74\,\%,
 $\Delta$CE $-$35 to $-$79\,\% & Width ablation; random-decoder SAE & Data ($\sim$1{,}000$\times$), width ($4\times$) and
-recipe changed together \\
-4b. No detectable truth gain from scaling & M5 & \evlabel{test} (previously exposed) & No improvement in the re-fitted
+recipe changed together; the JumpReLU to BatchTopK pair also changes architecture \\
+4b. No detectable truth-decodability gain from scaling (underpowered) & M5 & \evlabel{test} (previously exposed) & No improvement in the re-fitted
 truth gap; differences at most 0.025 AUROC & PCA reference; random-decoder SAE & MDE 0.05--0.09 AUROC between families \\
-4c. Targeted objectives improve their target only & Method A, R4, TSP, XF & \evlabel{validation}; R4 \evlabel{confirmed
+4c. Targeted objectives: gains mainly on their own target & Method A, R4, TSP, XF & \evlabel{validation}; R4 \evlabel{confirmed
 test}; XF fresh \evlabel{test} & R4 $\Delta$CE $-$17.4\,\% (layer 8); TSP $-0.021$ AUROC in distribution, 0/4 cells on
 fresh cities & Identical-token controls; shuffled, random and PCA subspaces & TSP did not replicate on fresh cities \\
 \bottomrule

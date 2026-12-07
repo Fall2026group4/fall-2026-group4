@@ -183,10 +183,11 @@ retention is less specific to the persona change.
 \section{Detailed GPT-2 results: within-layer reanalysis and information (M0--M2)}\label{app:gpt2}
 
 This appendix holds the detailed tables behind Findings 1 and 2: the reconstruction table (Table~\ref{tab:recon}), the
-splicing table, the within-layer regressions (M0),
+splicing table (Table~\ref{tab:splice}), the within-layer regressions (M0; Table~\ref{tab:m0}),
 the construction gates of the persona-instruction task (M1) and the per-architecture information gaps (M2). The splicing
 table also reports the model's preference for true over false truth statements (0.82 originally), which is unchanged
-within $\pm0.025$ through layer 8 and drops by 0.04--0.09 at layers 9--11. In the persona analysis, the frozen reader
+within $\pm0.025$ through layer 8 and drops by 0.04--0.09 at layers 9--11. Persona preservation by layer is shown in
+Fig.~\ref{fig:rlm} and Table~\ref{tab:rlm_layers}. In the persona analysis, the frozen reader
 transfers only weakly to the held-out wordings T5/T6 even on original activations (AUROC 0.54--0.69), honest-synonym
 prompts behave like honest prompts (synonym gap within 0.024 of the persona gap), and dropping the 14 validation
 statements with an opposite-label near duplicate in training changes any gap by at most 0.02. An exploratory control
@@ -219,7 +220,9 @@ on persona preservation.
 Table~\ref{tab:h1test} the RepE-LM held-out test of Section~\ref{sec:f4}. Within the training runs, held-out NMSE
 improved between the 25M- and 50M-token checkpoints in all 12 runs and splice damage in 11 of 12, so the recipe was not
 saturated at half its budget (\evlabel{validation}, descriptive). The width ablation at 3{,}072 latents shows that
-equal-width retraining accounts for 23--35\,\% of the NMSE reduction on validation data. Dead latents are reported in
+equal-width retraining accounts for 23--35\,\% of the NMSE reduction on validation data. The validation before-and-after
+comparisons of the three old-to-scaled pairs are in Tables~\ref{tab:r2_c1}, \ref{tab:r2_c2} and~\ref{tab:r2_c3}, and
+Table~\ref{tab:r2_counts} counts the classifications over all ladder metrics. Dead latents are reported in
 \ref{app:details}.
 
 \input{tables/t_m5}
@@ -231,7 +234,12 @@ group A with OWT replay, passed every guard and cut reconstruction error on trut
 the consistency criterion are the base SAE and the OWT-only fine-tune. All reported results use readers that no
 objective sees (the earlier, circular objective is described in \ref{app:details}). The output-KL term improved
 behaviour on every seed; the L0 guard it violated is $\pm5\,\%$, and its only causal gains occurred in cells that
-violated the guard.
+violated the guard. Table~\ref{tab:ft6} gives the earlier layer-6 fine-tunes and Table~\ref{tab:impl_summary} the
+pre-registered classifications at layers 3, 8 and 9; the paired differences per layer are in
+Tables~\ref{tab:impl3}, \ref{tab:impl8} and~\ref{tab:impl9}, and Fig.~\ref{fig:impl} shows the per-arm means.
+Table~\ref{tab:rlm_finetune} reports the effect of fine-tuning on the persona gaps. Causal preservation after
+fine-tuning is in Table~\ref{tab:e3}, its paired comparisons and classifications in Table~\ref{tab:e3_classes},
+and Fig.~\ref{fig:e3} plots it.
 
 \paragraph{Truth-subspace penalty} On held-out folds of the training and validation cities, the penalty of
 Eq.~(\ref{eq:tsp}) lowered the re-fitted logistic truth gap from 0.032 (control) to 0.012 (base SAE 0.068), with OWT
@@ -289,7 +297,7 @@ with the 90\,\% interval inside $\pm0.010$, and one was inconclusive.
 To check that the GPT-2 conclusions are not an artefact of small, in-house SAEs, we applied the same evaluation to the
 public \texttt{gpt2-small-res-jb} SAEs at layers 8 and 10, with layers 1 and 11 as a labelled extension
 (\evlabel{validation}; Table~\ref{tab:e2}). The pattern holds: the frozen truth reader again exaggerates the loss, the
-persona loss is real and survives re-fitting, the SAE does not beat PCA at equal reconstruction error, and the
+persona contrast is less decodable even for a re-fitted reader, the SAE does not beat PCA at equal reconstruction error, and the
 reconstruction carries only part of the persona effect at layers 8 and 11 (0.56 and 0.61). The one exception is the
 re-fitted truth gap at layer 8, which is small with an interval touching zero, as for our own SAEs. This is a single
 public family, so it shows that the conclusions do not depend on our training recipe, not that they hold for every
@@ -405,7 +413,7 @@ committed result files. The figures are drawn from the same files by
 \texttt{scripts/\allowbreak{}shared/\allowbreak{}build\_final\_paper\_figures.py -{}-set journal}, which re-runs the plotting
 code of \texttt{build\_paper\_artifacts.py} and \texttt{scripts/\allowbreak{}gemma/\allowbreak{}04\_pile\_gemma\_scope\_figures.py}
 on the same data. GPT-2 experiments
-used PyTorch, TransformerLens \citep{transformerlens2022} and SAELens \citep{saelens2024} on one NVIDIA A10G. Several
+used PyTorch \citep{paszke2019pytorch}, TransformerLens \citep{transformerlens2022} and SAELens \citep{saelens2024} on one NVIDIA A10G. Several
 earlier analyses were corrected during the project (an architecture summary over unmatched runs, length-confounded
 persona prompts, the circular objective, and correlations pooled across layers); the superseded results are kept in the
 repository with their status labels and are not used as evidence.

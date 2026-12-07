@@ -28,7 +28,7 @@ tokenizers, SAEs and datasets are pinned to fixed revisions and hashes.
 
 \subsection{Datasets and splits}\label{sec:data}
 
-\emph{OpenWebText} (OWT): 1{,}000 documents, split 800/100/100 by document and truncated to 128 tokens, giving
+\emph{OpenWebText} (OWT) \citep{gokaslan2019openwebtext}: 1{,}000 documents, split 800/100/100 by document and truncated to 128 tokens, giving
 101{,}600 training, 12{,}700 validation and 12{,}700 test tokens excluding BOS. The data-scaled SAEs use about 100M
 further tokens from a shard that excludes every document in this sample. \emph{Geometry of Truth} (GoT)
 \citep{marks2023geometry}: the \texttt{cities} and \texttt{neg\_cities} statements (1{,}496 each) form the truth task,
@@ -41,7 +41,8 @@ statements, each in 20 variants, are split by statement (417 training, 89 valida
 honest-synonym controls, held-out wordings and neutral one-word swaps (\ref{app:details}). It replaces persona
 prompts derived from representation engineering \citep{zou2023representation} whose length alone predicted the label
 (AUROC 0.80). \emph{The Pile}: for Gemma we sample 512 evaluation and 64 disjoint reference documents from the
-validation file of the uncopyrighted Pile \citep{gao2020pile}, truncated to 1{,}024 tokens.
+validation file of the uncopyrighted Pile \citep{gao2020pile}, truncated to 1{,}024 tokens. Table~\ref{tab:overview}
+summarises the models, SAE families, data and hooks of the two settings.
 
 \input{tables/t_overview}
 
