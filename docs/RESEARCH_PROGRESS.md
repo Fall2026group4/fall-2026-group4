@@ -2042,3 +2042,19 @@ result); the report labels every result it reports.
   decoding, so free-running comparisons are descriptive only; teacher-forced metrics depend on which continuation is
   scored, so compare architectures within one decoding setting.
 * **Evidence label:** exploratory; qualitative generation is not evidence of truth or causal preservation.
+
+## 76. Splice Lab public link (2026-12-07). Status: IN PROGRESS, Funnel pending the user's Tailscale login (deliverable, not an experiment)
+* **Goal:** the live playground at a stable public HTTPS address, with no cost. The address is Tailscale Funnel to
+  127.0.0.1:8000; the user chose Funnel because a Cloudflare named tunnel needs a paid domain.
+* **Done:**
+  * public mode (`splice_lab/backend/public.py`): the site is served by the API, with per-visitor rate limits, a cap
+    on generations and security headers;
+  * the systemd service `splice-lab` (boot start, restart on crash);
+  * `demo/paragraph-gen` pushed after an audit;
+  * `demo/splice-lab` archived as tag `archive/demo-splice-lab` and verified. The branch and PR #70 are kept at the
+    user's request.
+* **Verification reports unchanged** (`server.py` is outside both code hashes).
+* **Tests:** backend 40/40, vitest 16/16, browser 32/32 against the service build.
+* **Next:** the user installs Tailscale and logs in; enable the Funnel; test from outside. Details:
+  `splice_lab/PROGRESS.md`, "Public link".
+* **Evidence label:** none (no research result).

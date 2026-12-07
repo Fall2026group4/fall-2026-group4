@@ -811,3 +811,11 @@ Each entry: decision, date, reason, alternatives considered, consequence, and th
 * **Deviation 2 (after decoding verification run 1):** the GPT-2 repetition penalty acts on Hugging Face-scale logits
   (TransformerLens's centring offset restored); new gate R6. Run 1 report kept.
 * **Recordings stay greedy** (greedy outputs unchanged, gate R0) and are labelled as greedy.
+
+## Splice Lab public link (2026-12-07; deliverable, no research claim)
+* **Hosting:** Tailscale Funnel (free, stable `*.ts.net` HTTPS) in front of a systemd service on the existing EC2
+  instance. Cloudflare named tunnel not used: needs a domain (cost), user chose Funnel. No paid service added.
+* **Exposure:** the server binds 127.0.0.1 only. Public mode adds rate limits, a generation cap of 2, security headers,
+  and no API docs.
+* **Branches:** `demo/paragraph-gen` pushed. `demo/splice-lab` archived as `archive/demo-splice-lab` but **not
+  deleted** for now, because deleting it would close the open PR #70 (user decision). Nothing merged into `main`.

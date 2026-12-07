@@ -994,3 +994,22 @@ presigned links, credentials, private download scripts, bucket locations or chec
   screenshots; `splice_lab/README.md`, `splice_lab/PROGRESS.md`; `docs/RESEARCH_PROGRESS.md` (§75),
   `RESEARCH_ROADMAP.md`, `RESEARCH_DECISIONS.md`.
 * **Not applicable:** results registry, experiment manifest, checkpoint registry (no research result, no checkpoint).
+
+## 2026-12-07: Splice Lab public link (`demo/paragraph-gen`)
+* **Added:**
+  * `splice_lab/backend/public.py` (public mode);
+  * `splice_lab/backend/tests/test_public.py` (7 tests);
+  * `splice_lab/scripts/run_public.sh`;
+  * `splice_lab/deploy/splice-lab.service.in` and `install_service.sh` (systemd).
+* **Modified:**
+  * `splice_lab/backend/server.py`: public-mode wiring; the generation slot is released in `finally`; docs are off in
+    public mode;
+  * `backend/tests/test_generation.py`: busy-cap test;
+  * `splice_lab/README.md` (public link, test counts);
+  * `splice_lab/PROGRESS.md`;
+  * `docs/RESEARCH_PROGRESS.md` (§76), `RESEARCH_DECISIONS.md` and `RESEARCH_ROADMAP.md`.
+* **Git:**
+  * pushed `demo/paragraph-gen`;
+  * pushed tag `archive/demo-splice-lab` (= 0e0f3a8, the old `demo/splice-lab` head, including the demo video);
+  * nothing deleted or merged.
+* **Not applicable:** results registry, experiment manifest, checkpoint registry.

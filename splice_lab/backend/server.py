@@ -9,6 +9,7 @@ Both models load once in a background thread at start-up (GPT-2 first) and stay 
 /api/predict answers 503 unless data/live_verification.json passed for exactly the running code (live_code_hash);
 /api/generate likewise needs data/generation_verification.json for gen_code_hash (gates G1-G8).
 Every answer is computed for the submitted text; precomputed results are never substituted.
+SPLICE_LAB_PUBLIC=1 (backend/public.py): also serves the built site, with rate limits and security headers.
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ from pydantic import BaseModel, Field
 
 from splice_lab.backend import generation as gen
 from splice_lab.backend import live as lv
+from splice_lab.backend import public
 
 log = logging.getLogger('splice_lab')
 LIVE = lv.Live()
@@ -87,7 +89,8 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(title='SAE Faithfulness playground', version='2.0', lifespan=lifespan)
+app = FastAPI(title='SAE Faithfulness playground', version='2.0', lifespan=lifespan,
+              **({'docs_url': None, 'redoc_url': None, 'openapi_url': None} if public.ENABLED else {}))
 
 
 class PredictRequest(BaseModel):
@@ -159,6 +162,8 @@ def generate(req: GenerateRequest):
     except lv.InputError as exc:
         raise HTTPException(422, str(exc)) from exc
     ad = ADAPTERS.get(req.model) or ADAPTERS.setdefault(req.model, gen.ADAPTERS[req.model](m))
+    if public.ENABLED and not public.LIMITER.start_generation():
+        return public.busy()
 
     def events():
         try:
@@ -170,7 +175,13 @@ def generate(req: GenerateRequest):
         except Exception:                                          # noqa: BLE001
             log.exception('generation failed')
             yield sse('error', {'message': 'generation failed; please try again'})
+        finally:
+            if public.ENABLED:
+                public.LIMITER.end_generation()
 
     return StreamingResponse(events(), media_type='text/event-stream',
                              headers={'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})
 
+
+if public.ENABLED:                                                   # last: the site is mounted after every /api route
+    public.install(app)

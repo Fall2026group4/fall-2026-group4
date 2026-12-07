@@ -554,7 +554,14 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
   * Replace live inference with verified precomputed next-token examples, independently recomputed.
   * Use the original draw.io diagram.
   * Plan: `splice_lab/PROGRESS.md`, "Simplification".
-* OPEN (2026-12-06): add the `@reboot` crontab entry for `splice_lab/scripts/start_tmux.sh`. Without it the demo must be
+* IN PROGRESS (2026-12-07): public link for the playground. Done: public mode, systemd service, branch pushed,
+  `demo/splice-lab` archived as a tag. Open:
+  * the user installs Tailscale and runs `tailscale up`;
+  * `tailscale funnel --bg 8000`;
+  * an external test;
+  * a later decision on deleting `demo/splice-lab` and closing PR #70.
+  See `splice_lab/PROGRESS.md`, "Public link".
+* SUPERSEDED (2026-12-07, by the systemd service `splice-lab`): add the `@reboot` crontab entry for `splice_lab/scripts/start_tmux.sh`. Without it the demo must be
   started by hand after every instance reboot or stop/start. Command: `splice_lab/README.md`, "Start automatically after
   a reboot".
 * (approved 2026-12-05): live GPT-2 splicing demo (FastAPI backend reusing `Splicer`/`owt_eval`/

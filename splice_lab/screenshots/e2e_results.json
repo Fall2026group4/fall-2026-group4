@@ -1,16 +1,16 @@
 {
- "base": "http://127.0.0.1:5173",
- "date": "2026-12-07T01:00:35.325Z",
+ "base": "http://127.0.0.1:8000",
+ "date": "2026-12-07T02:54:25.494Z",
  "results": [
   {
    "name": "page loads",
    "ok": true,
-   "detail": "238 ms"
+   "detail": "92 ms"
   },
   {
    "name": "first prediction appears without user action",
    "ok": true,
-   "detail": "446 ms after navigation"
+   "detail": "619 ms after navigation"
   },
   {
    "name": "exactly two model tabs",
@@ -80,7 +80,7 @@
   {
    "name": "GPT-2: text streams in while generating (Stop shown)",
    "ok": true,
-   "detail": "18 → 34 → 47 → 53"
+   "detail": "18 → 18 → 42 → 49"
   },
   {
    "name": "decoding selector: Greedy / Sampled, the study default (Sampled) selected",
@@ -90,12 +90,12 @@
   {
    "name": "GPT-2 sampled (seed 0): reference, three cards and all metric cells equal a direct /api/generate call (reproducible)",
    "ok": true,
-   "detail": "122 of 128 new tokens · context limit · 11.4 s"
+   "detail": "122 of 128 new tokens · context limit · 11.9 s"
   },
   {
    "name": "GPT-2: context limit reported (prompt + generated <= 127)",
    "ok": true,
-   "detail": "122 of 128 new tokens · context limit · 11.4 s"
+   "detail": "122 of 128 new tokens · context limit · 11.9 s"
   },
   {
    "name": "new seed: resampled with seed 1, equal to a direct call, different text from seed 0",
@@ -115,7 +115,7 @@
   {
    "name": "Stop ends a running generation",
    "ok": true,
-   "detail": "Stopped after 13 tokens"
+   "detail": "Stopped after 12 tokens"
   },
   {
    "name": "live failure: labelled recorded output equal to the recording",

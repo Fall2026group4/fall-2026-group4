@@ -1027,3 +1027,42 @@ or repetitive text), rank = mean of the 4 pre-registered ranks.
 
 **Status:** DONE, local commits only. **Open:** user review; push or merge only with approval; optional stronger
 coupling (above).
+
+## Public link (2026-12-07). Status: service and public mode DONE; Funnel pending the user's Tailscale login
+
+**Request.** A stable HTTPS link that works on any device, with no localhost, SSH or port forwarding. The servers
+must persist and restart, the link must stay the same across restarts, rate limiting is required, and nothing may
+cost money without approval.
+
+**Decisions (user, 2026-12-07):**
+* **Tailscale Funnel instead of a Cloudflare named tunnel.** A named tunnel needs a domain, which costs money.
+* **`demo/splice-lab` and its open PR #70 are kept for now.** Archive tag `archive/demo-splice-lab` (commit
+  0e0f3a8) is pushed. It was verified from a fresh clone: same commit, 377 commits, identical tree, and
+  `demo/Demo Video.mp4` byte-identical (sha256 5b7aa28e…).
+* **`demo/paragraph-gen` pushed** after an audit of the 18 new commits: only `splice_lab/` and docs; no checkpoints,
+  `.env`, tokens, keys or home paths. The only e-mail-like string is model-generated text in
+  `data/decoding_study.json`.
+
+**Implementation:**
+* `backend/public.py` (public mode): serves the site, rate limits, generation cap, security headers, docs off.
+* `server.py`: 13 lines (wiring, plus slot release in `finally`). It is not covered by `live_code_hash` or
+  `gen_code_hash`, so the verification reports stay valid; `/api/health` reports verified for live inference and
+  generation.
+* `scripts/run_public.sh`; `deploy/splice-lab.service.in` and `deploy/install_service.sh` (systemd, installed and
+  enabled).
+
+**Tests:**
+* backend 40/40 (8 new: limiter windows, global cap, slot release and expiry, `X-Forwarded-For`, headers, 429, the
+  missing-build refusal, busy generation);
+* vitest 16/16;
+* browser 32/32 against the production build in public mode (`SPLICE_LAB_RATE_SCALE=50`): live GPT-2 and Gemma,
+  streaming, sampling, recorded fallback, 390 px layout, no console errors under the CSP;
+* real limits checked by hand: the 21st prediction in a minute gets 429 with `Retry-After`, while another visitor is
+  unaffected;
+* service restart: both models are ready again in 10-20 s, and Gemma streams 64/64 steps.
+
+**Open:**
+* The user installs Tailscale and logs in (the agent was not permitted to install system packages), then:
+  `sudo tailscale funnel --bg 8000`.
+* Then test the URL from outside.
+

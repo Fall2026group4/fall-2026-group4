@@ -135,6 +135,21 @@ def test_generate_refuses_before_streaming(monkeypatch):
     assert c.post('/api/generate', json={'model': 'gpt2', 'text': 'a'}).status_code == 503
 
 
+def test_generate_public_mode_caps_generations_and_releases_slots(monkeypatch):
+    from splice_lab.backend import public
+    c = _client(monkeypatch)
+    lim = public.Limiter()
+    monkeypatch.setattr(public, 'ENABLED', True)
+    monkeypatch.setattr(public, 'LIMITER', lim)
+    ok = {'model': 'gpt2', 'text': 'a b c', 'max_new': 64}
+    assert c.post('/api/generate', json=ok).status_code == 200 and len(lim.generating) == 0     # slot released at the end
+    assert c.post('/api/generate', json={**ok, 'max_new': 100}).status_code == 422 and len(lim.generating) == 0
+    for _ in range(public.MAX_GENERATIONS):
+        lim.start_generation()
+    r = c.post('/api/generate', json=ok)
+    assert r.status_code == 429 and 'busy' in r.json()['detail']
+
+
 def test_generation_verification_report_matches_code():
     import json
     rep = json.loads(g.GEN_REPORT.read_text())

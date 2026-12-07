@@ -1,0 +1,19 @@
+# Template; deploy/install_service.sh fills in @USER@ and @REPO@ and installs it as /etc/systemd/system/splice-lab.service.
+[Unit]
+Description=SAE Splice Lab (public mode: API + built site on 127.0.0.1:8000)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=@USER@
+WorkingDirectory=@REPO@
+Environment=HOME=@HOME@
+ExecStart=@REPO@/splice_lab/scripts/run_public.sh
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

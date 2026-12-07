@@ -33,6 +33,39 @@ To view it from a laptop, forward port 5173: use the VS Code Ports panel, or run
 tmux does not survive a reboot. To start the playground automatically, add this entry once:
 `(crontab -l 2>/dev/null; echo '@reboot $HOME/sae-project/splice-lab/splice_lab/scripts/start_tmux.sh >> $HOME/sae-project/splice-lab/splice_lab/logs/start_tmux.log 2>&1') | crontab -`
 
+## Public link (Tailscale Funnel + systemd; 2026-12-07)
+
+The public site runs as one process in **public mode** (`SPLICE_LAB_PUBLIC=1`, `backend/public.py`). The API also serves
+the built site (`frontend/dist`) on 127.0.0.1:8000. Tailscale Funnel publishes that port as a fixed HTTPS address
+(`https://<machine>.<tailnet>.ts.net`). Nothing listens on a public interface, and no firewall port is opened.
+
+* **Persistence:** systemd unit `splice-lab.service`, installed by `sudo splice_lab/deploy/install_service.sh` from
+  the template `deploy/splice-lab.service.in`. It starts at boot and restarts 5 s after a crash. The Funnel
+  configuration (`tailscale funnel --bg 8000`) lives in `tailscaled`'s state, so it survives reboots and keeps the
+  same URL.
+* **Limits per visitor** (last `X-Forwarded-For` entry, which the local proxy appends):
+  * `/api/predict`: 20 per minute and 300 per hour;
+  * `/api/generate`: 4 per minute and 40 per hour;
+  * all visitors together: 120 per minute;
+  * at most 2 paragraphs running or queued, otherwise "busy" (429).
+  Limits are in memory and reset on restart. `SPLICE_LAB_RATE_SCALE` multiplies them; it exists for the browser test
+  suite only.
+* **Headers and docs:** CSP `default-src 'self'`, `X-Frame-Options: DENY`, nosniff, no-referrer. `/docs` and
+  `/openapi.json` are off.
+* **What runs is the checkout in this worktree.** Rebuild the site after any frontend change.
+
+```bash
+# after a code or frontend change
+cd splice_lab/frontend && npm run build && cd - && sudo systemctl restart splice-lab
+systemctl status splice-lab            # state;  journalctl -u splice-lab -f   for the log
+tailscale funnel status                # the public URL
+sudo systemctl stop splice-lab         # take the site down (the Funnel then answers 502)
+tailscale funnel --bg off 8000         # remove the public URL entirely; re-enable with: tailscale funnel --bg 8000
+```
+
+The site is reachable only while the EC2 instance runs. Stopping the instance takes it offline, and it comes back by
+itself when the instance starts again.
+
 ## Configurations (fixed in `backend/live.py`, not selectable)
 
 | | GPT-2 Small | Gemma-2-2B |
@@ -137,9 +170,10 @@ labelled "Recorded output (not live, greedy)"; greedy outputs are unchanged by t
 
 ```bash
 source splice_lab/.env; export SPLICE_LAB_ARTIFACT_ROOT
-$SPLICE_LAB_VENV/bin/python -m pytest -q splice_lab/backend/tests          # 12 tests
+$SPLICE_LAB_VENV/bin/python -m pytest -q splice_lab/backend/tests          # 40 tests
 $SPLICE_LAB_VENV/bin/python splice_lab/scripts/verify_live.py              # API stopped; refuses to overwrite the report
-cd splice_lab/frontend && npx vitest run && node e2e/e2e.mjs http://127.0.0.1:5173 ../screenshots   # 8 + 20 checks
+cd splice_lab/frontend && npx vitest run && node e2e/e2e.mjs http://127.0.0.1:5173 ../screenshots   # 16 + 32 checks
+# against the public-mode service instead: restart it with SPLICE_LAB_RATE_SCALE=50, then e2e.mjs http://127.0.0.1:8000
 ```
 
 After any change to `live.py` or the research code, move the old report aside and run `verify_live.py` again; until then
