@@ -2068,3 +2068,169 @@ Conceptualization added to Aditi Shukla, Dhruv Rai and Simbarashe Simbanegavi, a
 (team-reviewed final report §19: research question and four-property framework shared; proposal and D23 reframing);
 Professor Jafari's roles, all other roles, author order and corresponding author unchanged; subject to final team
 agreement (`research_paper/submission/CONCEPTUALIZATION_RECOMMENDATION.md`). Manuscript rebuilt; handover ZIP regenerated.
+
+## 80. Splice Lab presentation demo (2026-12-05). Status: COMPLETED (deliverable, not an experiment)
+* **What:** an interactive demonstration of behavioural faithfulness (live GPT-2 SAE splicing with identity and
+  norm-matched random-error controls) embedded in verified, precomputed results for the other three properties.
+  Branch `demo/splice-lab` (worktree of this repository, from `origin/main` e28dcd3). Plan:
+  `docs/2026-12-05_DEMO_FRONTEND_BACKEND_PDF_PLAN.md`; tracker: `splice_lab/PROGRESS.md`.
+* **Evidence status:** no new scientific claim. The backend must reproduce existing validation results (Phase 0,
+  R2/R4 ladder, IMP-L) before it may serve outputs; all displayed research numbers come from committed result files.
+* **Phase 0 finding (verification design):** two independent research evaluations of the same 27 base SAEs agree to
+  |ΔΔCE| <= 2.3e-5 and |ΔKL| <= 5e-6, so the backend-reproduction tolerance is set to 1e-4 (tighter than the plan's 5e-4).
+  The single-draw norm-matched random-error ΔCE differs between those runs by up to 25 % at L1 (different draws), so the
+  live control averages several draws.
+* **Outcome (2026-12-05).**
+  * **Verification gate:** passed on validation rows only.
+    * All 123 served checkpoints reproduce their research spliced ΔCE and KL within 2.3e-5 and 8.5e-6 nats through
+      the live request path.
+    * The norm-matched random control reproduces Phase 0 exactly.
+    * The identity control is exactly 0.
+    * Warm p95 latency is 133 ms.
+    * Report: `splice_lab/data/verification_report.json`.
+  * **Frontend:** a six-section site, with 21/21 browser checks passing (live, recorded fallback, laptop layout,
+    forwarded port).
+  * **PDF:** `splice_lab/pdf/main.pdf`, 6 pages. All 516 numbers are generated from verified data, and 143/143
+    traceability checks pass, including cross-checks against the manuscript tables.
+  * **Labels:** Gemma post-manuscript results (M4-G, XC-2, XC-3) are shown separately and labelled as such.
+  * **Evidence status:** no new scientific claim.
+* **Fix (2026-12-06): site not loading after an instance reboot.** Evidence status: engineering fix, no scientific
+  change.
+  * **Root cause:** the instance rebooted at 13:47 and the tmux session with both servers did not survive. VS Code
+    port forwarding then failed with `ECONNREFUSED 127.0.0.1:5173` (VS Code server log, 13:56–13:58).
+  * **Secondary cause:** during a cold start the backend kept its port closed for about 25 s (imports plus model
+    load), so the site showed "backend unreachable" instead of "starting".
+  * **Fix:**
+    * `server.py` now loads the service in a background thread. `server.py` is not part of the verification hash,
+      and the hash and verification are unchanged.
+    * The site polls health every 2 s until LIVE, and says "backend is loading GPT-2".
+    * New launcher `splice_lab/scripts/start_tmux.sh`.
+  * **Measured, cold page cache:**
+    * The backend port opens at 6.4 s, reporting `starting` (before: 25.3 s with the port closed). Verified at 26.7 s.
+    * The page renders in about 0.4 s, whether or not the backend is up.
+    * LIVE at 16.3 s after opening the page during a cold start.
+    * Splice latency: about 0.11 s warm, 0.25–0.66 s on an SAE's first use.
+    * Browser suite 21/21; backend unit tests 10/10; vitest 6/6.
+  * **Not done:** the `@reboot` crontab entry for automatic start was not installed (permission denied); the user has
+    to add it.
+* **Replaced (2026-12-06): two-model interactive demo.** Evidence status: deliverable; no new scientific claim.
+  * **Live inference removed** after an audit. The computation was correct: it matched an independent HF pipeline to
+    ≤1e-5. The "near-zero KL" was a display issue: the headline KL excluded the final position, the bars were
+    max-scaled, and KL in nats is small for moderate shifts.
+  * **Page:** one page, GPT-2 Small and Gemma-2-2B tabs, 16 fixed prompts, without vs with SAE, precomputed by
+    `splice_lab/scripts/build_demo_data.py`.
+  * **GPT-2** (L8 TopK s42): verified SpliceService plus an independent HF path (max |dp| 7.2e-6). 9/16 same top
+    token.
+  * **Gemma** (layer 12, Gemma Scope 16k/82, the M6 SAE):
+    * M6 code, with the npz SHA equal to M6 V5.
+    * A reproduction gate over 64 M6 Pile documents: equivalent to M6 (T4) on ΔCE, KL and top-1, and to the R3 fp32
+      reference on ΔCE and KL, using R3's ±0.005 CI test.
+    * Top-1 against fp32 is +0.003 (CI upper 0.0058). It is descriptive only, as M6's own run in R3 Q0b was too.
+    * The fp32 recompute gives the same top tokens on all prompts. 15/16 same top token.
+  * **Observation (illustrative, not a measurement):** running on an A10G (native bf16) instead of M6's T4 changes
+    M6's per-document KL by about 0.001 nats per prediction; the mean difference across 64 documents is 0.0002.
+* **Replaced again (2026-12-06): live playground.** Evidence status: deliverable; no new scientific claim.
+  * Visitors type any prompt. Live inference runs for GPT-2 (L8 TopK s42) and Gemma (layer 12, Gemma Scope 16k/82,
+    float32), without vs with the SAE.
+  * Per-input metrics, all at the final position: top token preserved, confidence change, KL, reconstruction cosine,
+    and relative error.
+  * **Verification gates L1–L8 passed** (`splice_lab/data/live_verification.json`):
+    * live = verified recordings;
+    * independent recomputation ≤ 1e-4 on 12 arbitrary prompts;
+    * spliced activations inspected (BOS untouched);
+    * bit-identical repeats;
+    * the live float32 Gemma code reproduces R3's committed fp32 reference per-document sums to 1.2e-6 relative.
+  * **Precision finding (exploratory):** in bf16, Gemma's final-position logits produce exact probability ties. The top
+    token differed from float32 on 2 of 12 arbitrary prompts, and shown probabilities differed by up to 1.2 percentage
+    points. For per-prompt displays, bf16 is not precise enough to call near-ties; aggregate metrics are unaffected
+    (R3 Q0b).
+* **Replaced again (2026-12-06): three-architecture playground.** Evidence status: deliverable; no new scientific claim.
+  * **Panels:** one per SAE architecture. GPT-2 uses the L8 base s42 ReLU, TopK and JumpReLU SAEs: same layer, width
+    and seed, with L0 134.9 / 128 / 132.5, matched within 10 %. Gemma has only Gemma Scope JumpReLU; ReLU and TopK are
+    shown as not available, because none exists in the project.
+  * **Comparison table:** KL, top token preserved and confidence change at the final position; cosine, normalized error
+    (`relative_sq_error`) and L0 over the prompt; held-out top-1 in a separate row.
+  * **Gates L1–L8 passed:** each GPT-2 SAE equals the verified `SpliceService` (≤ 1.3e-7), and independent paths agree
+    within 6e-5.
+
+## 81. Splice Lab paragraph generation (2026-12-06). Status: DONE, local commits only (deliverable, not an experiment)
+
+* **Branch:** `demo/paragraph-gen`, created from 683b1db (the three-architecture playground the user identified as
+  their version) with the user's approval; `demo/splice-lab` is untouched. Local commits only.
+* **Startup fix:** a prediction sent while Gemma-2-2B was still loading took ~48 s (measured) and the page had no
+  request timeout. The page now waits until both models have loaded and requests time out with a message.
+* **Planned:** greedy paragraph generation (64/128/256 tokens) for the original model and every available SAE, with
+  the SAE applied at every non-BOS position under a KV cache; free-running and teacher-forced metrics reported
+  separately. Plan and gates G1–G8: `splice_lab/PROGRESS.md`, "Paragraph generation".
+* **Evidence label:** deliverable. Generated paragraphs are qualitative and are not evidence of truth-information or
+  causal preservation.
+* **Backend verified (2026-12-06):** gates G1–G8 passed on run 2 (run 1 failed one pre-registered log-prob tolerance on
+  GPT-2 TopK, traced to a TopK feature-set near-tie; Deviation 1, stated as made after the result). 4,491 generated
+  tokens identical with and without the KV cache. Gemma 256 tokens in 15.4 s, GPT-2 122 tokens in 10.4 s.
+* **Frontend (2026-12-06):** Next token / Full paragraph toggle with 64/128/256, streamed paragraphs in the existing
+  cards, the original model's paragraph as reference, free-running and teacher-forced metric groups, labelled recorded
+  fallback. Tests: vitest 14/14, backend 21/21, browser 29/29 (every card and metric equals a direct API call).
+* **Limitations:** GPT-2 paragraphs stop at its 127-token context; greedy decoding is repetitive (the original model
+  too); free-running metrics are descriptive only. Not pushed or merged.
+
+## 82. Splice Lab decoding study (2026-12-06/07). Status: DONE, local commits only (deliverable; exploratory, not a research result)
+* **Question:** are the repetitive, often wrong paragraphs caused by greedy decoding, the models, the SAEs or the
+  implementation? Plan, gates and selection rule written before implementation (`splice_lab/PROGRESS.md`,
+  "Decoding study"; commit cbff782).
+* **Implementation verified:** original greedy = Hugging Face `generate` token for token (16/16 prompts × models,
+  1,968 tokens); with repetition penalty 16/16 after Deviation 2 (run 1 failed for GPT-2: TransformerLens centres the
+  logits and the CTRL penalty is not shift-invariant; fixed by restoring the HF-scale offset, gate R6 max |Δ| 7.6e-5).
+* **Findings (exploratory):** repetition comes from greedy decoding of the original models (repeated 4-grams GPT-2
+  0.63, Gemma 0.29), and every sampling setting or penalty reduces it; factual errors come from the models (the
+  original GPT-2 says Washington "was born in 1776"). Default by the pre-registered rule: top-p 0.9, temperature 0.7
+  (tied with top-k 40 at mean rank 3.75; tie rule chose it). It still repeats (0.17 / 0.25) but has the lowest
+  cross-model NLL of the sampling settings. SAE paragraphs leave the original after ~1-3 tokens (GPT-2) under every
+  decoding, so free-running comparisons are descriptive only; teacher-forced metrics depend on which continuation is
+  scored, so compare architectures within one decoding setting.
+* **Evidence label:** exploratory; qualitative generation is not evidence of truth or causal preservation.
+
+## 83. Splice Lab public link (2026-12-07). Status: SUPERSEDED by §84 (Modal); Funnel never enabled (deliverable, not an experiment)
+* **Goal:** the live playground at a stable public HTTPS address, with no cost. The address is Tailscale Funnel to
+  127.0.0.1:8000; the user chose Funnel because a Cloudflare named tunnel needs a paid domain.
+* **Done:**
+  * public mode (`splice_lab/backend/public.py`): the site is served by the API, with per-visitor rate limits, a cap
+    on generations and security headers;
+  * the systemd service `splice-lab` (boot start, restart on crash);
+  * `demo/paragraph-gen` pushed after an audit;
+  * `demo/splice-lab` archived as tag `archive/demo-splice-lab` and verified. The branch and PR #70 are kept at the
+    user's request.
+* **Verification reports unchanged** (`server.py` is outside both code hashes).
+* **Tests:** backend 40/40, vitest 16/16, browser 32/32 against the service build.
+* **Next:** the user installs Tailscale and logs in; enable the Funnel; test from outside. Details:
+  `splice_lab/PROGRESS.md`, "Public link".
+* **Evidence label:** none (no research result).
+
+## 84. Public deployment on Modal (2026-12-07). Status: DONE, local commits only (deliverable, not an experiment)
+* **Goal:** a permanent public HTTPS site with live inference that does not depend on EC2, SSH or the laptop.
+  Budget approved by the user: $30 credit plus a $20 spend limit.
+* **Design:**
+  * `web`: CPU proxy and static site;
+  * `gpu`: A10G running the unchanged backend in public mode, behind a Modal proxy token and a shared secret;
+  * a private volume (10.6 GiB) holding only the cleared GPT-2 L8 SAEs, GPT-2, Gemma-2-2B and the Gemma Scope L12
+    parameters.
+
+  One backend change: an opt-in trusted visitor header, with a test.
+* **Verification:**
+  * API parity with the EC2 backend: 16/16 requests, 1,933 numbers, max abs diff 2.0e-6; all tokens and texts
+    identical.
+  * Headless-Chrome suite on the public URL: 32/32.
+  * Rate limits, input errors, security headers, direct-GPU refusal (401), cold start of about 26 s and scale to zero
+    all checked.
+  * Deployment and testing cost: $0.46.
+* **Tests:**
+  * backend 41/41;
+  * vitest 16/16;
+  * `src/tests` 289 passed, 8 failed. The same failures occur on the base `c1157ca`; no research code was changed.
+* **Push:** all commits were scanned for weights, secrets, token values, home paths and restricted artifacts; none
+  found. `deploy/modal` pushed and a PR opened into `main` with the user's approval; not merged.
+* **Billing safeguards:** at most one GPU, and none while idle; rate limits; at most 2 concurrent paragraphs; timeouts;
+  the $30 credit plus a $20 spend limit.
+* **Known limitations:** about 25 s cold start; Gemma has the JumpReLU SAE only; limits are per IP; the spend limit
+  cannot be read from the CLI.
+* **Details:** `splice_lab/deploy/modal/README.md` and `DEPLOY_PROGRESS.md`.
+* **Evidence label:** none (no research result).

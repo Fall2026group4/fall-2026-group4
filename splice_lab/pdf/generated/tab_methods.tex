@@ -1,0 +1,85 @@
+\begin{longtable}{@{}p{0.36\linewidth}lrrll@{}}\toprule
+Comparison & Cell & Before & After & Outcome & Label \\ \midrule\endhead
+\multicolumn{6}{@{}l}{\textbf{Scale data and width (R2)}} \\
+\quad OWT NMSE & L1 TopK & 0.0787 & 0.0248 & improved & \evc \\
+\quad Spliced $\Delta$CE & L1 TopK & 0.0221 & 0.0056 & improved & \evc \\
+\quad OWT NMSE & L8 TopK & 0.1598 & 0.0941 & improved & \evc \\
+\quad Spliced $\Delta$CE & L8 TopK & 0.1330 & 0.0620 & improved & \evc \\
+\quad GoT re-fitted truth gap & L8 TopK & 0.0607 & 0.0558 & no clear change & \evc \\
+\quad OWT NMSE & L11 TopK & 0.1848 & 0.1112 & improved & \evc \\
+\quad Spliced $\Delta$CE & L11 TopK & 0.2041 & 0.0962 & improved & \evc \\
+\quad GoT re-fitted truth gap & L11 TopK & 0.1009 & 0.0775 & no clear change & \evc \\
+\quad Causal share T\_rec/T\_full $^\dagger$ & L8 TopK & 0.6017 & 0.7287 & improved & \evt \\
+\quad Persona pair-direction cosine & L1 TopK & 0.3396 & 0.4755 & improved & \evc \\
+\quad Persona pair-direction cosine & L8 TopK & 0.3711 & 0.4613 & improved & \evc \\
+\quad Persona pair-direction cosine & L11 TopK & 0.4202 & 0.4896 & improved & \evc \\
+\quad Persona re-fitted gap $^\dagger$ & L8 TopK & 0.1371 & 0.0895 & improved & \evt \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Behaviour-targeted KL fine-tune (R4)}} \\
+\quad Spliced $\Delta$CE & L8 TopK & 0.0623 & 0.0514 & improved & \evc \\
+\quad OWT NMSE & L8 TopK & 0.0938 & 0.0958 & \textbf{worse} & \evc \\
+\quad GoT re-fitted truth gap & L8 TopK & 0.0585 & 0.0484 & no clear change & \evc \\
+\quad Causal share T\_rec/T\_full & L8 TopK & 0.7202 & 0.7096 & no clear change & \evv \\
+\quad Spliced $\Delta$CE & L11 TopK & 0.0964 & 0.0807 & improved & \evc \\
+\quad OWT NMSE & L11 TopK & 0.1109 & 0.1133 & \textbf{worse} & \evc \\
+\quad GoT re-fitted truth gap & L11 TopK & 0.0780 & 0.0784 & no clear change & \evc \\
+\quad Causal share T\_rec/T\_full & L11 TopK & 0.6943 & 0.6708 & \textbf{worse} & \evv \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Truth-statement fine-tune (Method A, IMP-L)}} \\
+\quad GoT frozen-MLP truth gap & L3 ReLU & 0.2919 & 0.2751 & no clear change & \evv \\
+\quad GoT frozen-logistic truth gap & L3 ReLU & 0.1036 & 0.1042 & no clear change & \evv \\
+\quad GoT re-fitted truth gap & L3 ReLU & 0.0701 & 0.0847 & no clear change & \evv \\
+\quad Spliced $\Delta$CE & L3 ReLU & 0.0769 & 0.0775 & \textbf{worse} & \evv \\
+\quad GoT frozen-MLP truth gap & L3 TopK & 0.2270 & 0.1285 & improved & \evv \\
+\quad GoT frozen-logistic truth gap & L3 TopK & 0.1037 & 0.1028 & no clear change & \evv \\
+\quad GoT re-fitted truth gap & L3 TopK & 0.0125 & 0.0213 & no clear change & \evv \\
+\quad Spliced $\Delta$CE & L3 TopK & 0.0561 & 0.0563 & no clear change & \evv \\
+\quad GoT frozen-MLP truth gap & L3 JumpReLU & 0.2948 & 0.2820 & no clear change & \evv \\
+\quad GoT frozen-logistic truth gap & L3 JumpReLU & 0.0966 & 0.1080 & no clear change & \evv \\
+\quad GoT re-fitted truth gap & L3 JumpReLU & 0.1188 & 0.1168 & no clear change & \evv \\
+\quad Spliced $\Delta$CE & L3 JumpReLU & 0.0387 & 0.0396 & no clear change & \evv \\
+\quad GoT frozen-MLP truth gap & L8 ReLU & 0.2276 & 0.1804 & improved & \evv \\
+\quad GoT frozen-logistic truth gap & L8 ReLU & 0.2622 & 0.2600 & no clear change & \evv \\
+\quad GoT re-fitted truth gap & L8 ReLU & 0.0285 & 0.0399 & no clear change & \evv \\
+\quad Spliced $\Delta$CE & L8 ReLU & 0.2210 & 0.2221 & \textbf{worse} & \evv \\
+\quad GoT frozen-MLP truth gap & L8 TopK & 0.1776 & 0.0833 & no clear change & \evv \\
+\quad GoT frozen-logistic truth gap & L8 TopK & 0.2542 & 0.2119 & no clear change & \evv \\
+\quad GoT re-fitted truth gap & L8 TopK & 0.0559 & 0.0291 & improved & \evv \\
+\quad Spliced $\Delta$CE & L8 TopK & 0.1240 & 0.1232 & improved & \evv \\
+\quad GoT frozen-MLP truth gap & L8 JumpReLU & 0.2599 & 0.2002 & no clear change & \evv \\
+\quad GoT frozen-logistic truth gap & L8 JumpReLU & 0.2541 & 0.2432 & no clear change & \evv \\
+\quad GoT re-fitted truth gap & L8 JumpReLU & 0.0792 & 0.0800 & no clear change & \evv \\
+\quad Spliced $\Delta$CE & L8 JumpReLU & 0.1140 & 0.1149 & no clear change & \evv \\
+\quad Causal share T\_rec/T\_full & L8 JumpReLU & 0.6693 & 0.6685 & no clear change & \evv \\
+\quad Causal share T\_rec/T\_full & L8 ReLU & 0.6210 & 0.6216 & no clear change & \evv \\
+\quad Causal share T\_rec/T\_full & L8 TopK & 0.6316 & 0.6147 & no clear change & \evv \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Output-KL fine-tune (IMP-L)}} \\
+\quad GoT frozen-MLP truth gap & L3 ReLU & 0.2751 & 0.2868 & \textbf{worse} & \evv \\
+\quad GoT frozen-logistic truth gap & L3 ReLU & 0.1042 & 0.1049 & no clear change & \evv \\
+\quad GoT re-fitted truth gap & L3 ReLU & 0.0847 & 0.0760 & no clear change & \evv \\
+\quad Spliced $\Delta$CE & L3 ReLU & 0.0775 & 0.0695 & improved & \evv \\
+\quad GoT frozen-MLP truth gap & L3 TopK & 0.1285 & 0.1551 & \textbf{worse} & \evv \\
+\quad GoT frozen-logistic truth gap & L3 TopK & 0.1028 & 0.0980 & no clear change & \evv \\
+\quad GoT re-fitted truth gap & L3 TopK & 0.0213 & 0.0348 & no clear change & \evv \\
+\quad Spliced $\Delta$CE & L3 TopK & 0.0563 & 0.0539 & improved & \evv \\
+\quad GoT frozen-MLP truth gap & L3 JumpReLU & 0.2820 & 0.2976 & no clear change & \evv \\
+\quad GoT frozen-logistic truth gap & L3 JumpReLU & 0.1080 & 0.1051 & no clear change & \evv \\
+\quad GoT re-fitted truth gap & L3 JumpReLU & 0.1168 & 0.1019 & no clear change & \evv \\
+\quad Spliced $\Delta$CE & L3 JumpReLU & 0.0396 & 0.0343 & improved & \evv \\
+\quad GoT frozen-MLP truth gap & L8 ReLU & 0.1804 & 0.1802 & \emph{not creditable} & \evv \\
+\quad GoT frozen-logistic truth gap & L8 ReLU & 0.2600 & 0.2674 & \emph{not creditable} & \evv \\
+\quad GoT re-fitted truth gap & L8 ReLU & 0.0399 & 0.0452 & \emph{not creditable} & \evv \\
+\quad Spliced $\Delta$CE & L8 ReLU & 0.2221 & 0.1841 & \emph{not creditable} & \evv \\
+\quad GoT frozen-MLP truth gap & L8 TopK & 0.0833 & 0.0888 & no clear change & \evv \\
+\quad GoT frozen-logistic truth gap & L8 TopK & 0.2119 & 0.2089 & no clear change & \evv \\
+\quad GoT re-fitted truth gap & L8 TopK & 0.0291 & 0.0384 & no clear change & \evv \\
+\quad Spliced $\Delta$CE & L8 TopK & 0.1232 & 0.1093 & improved & \evv \\
+\quad GoT frozen-MLP truth gap & L8 JumpReLU & 0.2002 & 0.2115 & \emph{not creditable} & \evv \\
+\quad GoT frozen-logistic truth gap & L8 JumpReLU & 0.2432 & 0.2412 & \emph{not creditable} & \evv \\
+\quad GoT re-fitted truth gap & L8 JumpReLU & 0.0800 & 0.0733 & \emph{not creditable} & \evv \\
+\quad Spliced $\Delta$CE & L8 JumpReLU & 0.1149 & 0.0935 & \emph{not creditable} & \evv \\
+\quad Causal share T\_rec/T\_full & L8 JumpReLU & 0.6685 & 0.6869 & \emph{not creditable} & \evv \\
+\quad Causal share T\_rec/T\_full & L8 ReLU & 0.6216 & 0.6395 & \emph{not creditable} & \evv \\
+\quad Causal share T\_rec/T\_full & L8 TopK & 0.6147 & 0.6193 & no clear change & \evv \\
+\bottomrule\end{longtable}

@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/Paragraph.tsx","./src/main.tsx","./src/shared.tsx","./src/vite-env.d.ts","./src/lib/api.ts","./src/lib/format.ts","./src/lib/recordings.ts","./src/lib/types.ts","./src/test/setup.ts","./src/test/ui.test.tsx"],"version":"5.6.3"}

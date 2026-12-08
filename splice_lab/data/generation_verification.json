@@ -1,0 +1,2323 @@
+{
+ "generated_utc": "2026-12-06T23:50:37Z",
+ "gen_code_hash": "c6b71bfdb4528d49fa9867d1d792d6f460b272c250926be016cdef3200c16e48",
+ "live_code_hash": "3f8cd417a64dddb29842d87d95ef4a53332b28bf4093d14ce9c7ba1bc8aaac77",
+ "passed": true,
+ "critical_gates": [
+  "G1 first token and prefill = next-token pipeline",
+  "G2 KV-cached = uncached reference (with deviation 1)",
+  "G3 identity stream = original",
+  "G4 replaced positions",
+  "G5 context limits, budgets, stop rules, refusals",
+  "G6 teacher-forced metrics: independent recomputation and next-token KL",
+  "G7 repeatability",
+  "G8 latency, memory and reliability recorded"
+ ],
+ "tolerances": {
+  "gpt2": {
+   "prefill": 1e-05,
+   "margin": 0.0001,
+   "chosen": 0.0001,
+   "tf": 1e-05
+  },
+  "gemma": {
+   "prefill": 0.0001,
+   "margin": 0.001,
+   "chosen": 0.001,
+   "tf": 0.0001
+  }
+ },
+ "prompts": [
+  "The cat sat on the",
+  "Water freezes at zero degrees",
+  "def fibonacci(n):",
+  "In conclusion, the results of the experiment suggest that",
+  "The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. After the meeting, the chair said",
+  "Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. Researchers in the lab measured the temperature of the samples every hour. The final reading was"
+ ],
+ "requested": 256,
+ "decoding": "greedy",
+ "environment": {
+  "torch": "2.14.1+cu130",
+  "gpu": "NVIDIA A10G"
+ },
+ "gates": {
+  "G1 first token and prefill = next-token pipeline": {
+   "pass": true,
+   "n": 32,
+   "max_abs_dlogp": {
+    "gpt2": 0.0,
+    "gemma": 7.62939453125e-05
+   },
+   "rows": [
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "stream": "original",
+     "first": 4314,
+     "predict_top": 4314,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "stream": "relu",
+     "first": 4314,
+     "predict_top": 4314,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "stream": "topk",
+     "first": 4314,
+     "predict_top": 4314,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "stream": "jumprelu",
+     "first": 4314,
+     "predict_top": 4314,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "stream": "original",
+     "first": 34186,
+     "predict_top": 34186,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "stream": "relu",
+     "first": 13,
+     "predict_top": 13,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "stream": "topk",
+     "first": 286,
+     "predict_top": 286,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "stream": "jumprelu",
+     "first": 34186,
+     "predict_top": 34186,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "stream": "original",
+     "first": 1441,
+     "predict_top": 1441,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "stream": "relu",
+     "first": 198,
+     "predict_top": 198,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "stream": "topk",
+     "first": 198,
+     "predict_top": 198,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "stream": "jumprelu",
+     "first": 198,
+     "predict_top": 198,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "stream": "original",
+     "first": 262,
+     "predict_top": 262,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "stream": "relu",
+     "first": 262,
+     "predict_top": 262,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "stream": "topk",
+     "first": 262,
+     "predict_top": 262,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "stream": "jumprelu",
+     "first": 262,
+     "predict_top": 262,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "stream": "original",
+     "first": 262,
+     "predict_top": 262,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "stream": "relu",
+     "first": 262,
+     "predict_top": 262,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "stream": "topk",
+     "first": 262,
+     "predict_top": 262,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "stream": "jumprelu",
+     "first": 262,
+     "predict_top": 262,
+     "max_abs_dlogp_prefill": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 0,
+     "stream": "original",
+     "first": 5912,
+     "predict_top": 5912,
+     "max_abs_dlogp_prefill": 2.6702880859375e-05,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 0,
+     "stream": "jumprelu",
+     "first": 6784,
+     "predict_top": 6784,
+     "max_abs_dlogp_prefill": 3.0517578125e-05,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 1,
+     "stream": "original",
+     "first": 69144,
+     "predict_top": 69144,
+     "max_abs_dlogp_prefill": 2.6702880859375e-05,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 1,
+     "stream": "jumprelu",
+     "first": 69144,
+     "predict_top": 69144,
+     "max_abs_dlogp_prefill": 2.6702880859375e-05,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 2,
+     "stream": "original",
+     "first": 108,
+     "predict_top": 108,
+     "max_abs_dlogp_prefill": 2.288818359375e-05,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 2,
+     "stream": "jumprelu",
+     "first": 108,
+     "predict_top": 108,
+     "max_abs_dlogp_prefill": 2.288818359375e-05,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 3,
+     "stream": "original",
+     "first": 573,
+     "predict_top": 573,
+     "max_abs_dlogp_prefill": 3.814697265625e-05,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 3,
+     "stream": "jumprelu",
+     "first": 573,
+     "predict_top": 573,
+     "max_abs_dlogp_prefill": 5.7220458984375e-05,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 4,
+     "stream": "original",
+     "first": 674,
+     "predict_top": 674,
+     "max_abs_dlogp_prefill": 6.103515625e-05,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 4,
+     "stream": "jumprelu",
+     "first": 674,
+     "predict_top": 674,
+     "max_abs_dlogp_prefill": 7.62939453125e-05,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 5,
+     "stream": "original",
+     "first": 235248,
+     "predict_top": 235248,
+     "max_abs_dlogp_prefill": 5.245208740234375e-05,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 5,
+     "stream": "jumprelu",
+     "first": 235248,
+     "predict_top": 235248,
+     "max_abs_dlogp_prefill": 4.57763671875e-05,
+     "ok": true
+    }
+   ]
+  },
+  "G2 KV-cached = uncached reference (with deviation 1)": {
+   "pass": true,
+   "n": 32,
+   "explained_by_feature_set": [
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "stream": "topk",
+     "max_abs_dlogp_chosen": 0.00542527437210083,
+     "feature_set_explanation": {
+      "steps_over_tol": 9,
+      "over_tol_with_set_difference": 9,
+      "max_dlogp_without_set_difference": 4.172325134277344e-06,
+      "explained": true
+     }
+    }
+   ],
+   "divergences": [],
+   "tokens_compared": 4491,
+   "max_abs_dlogp_chosen": {
+    "gpt2": 0.00542527437210083,
+    "gemma": 0.0007209181785583496
+   },
+   "rows": [
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "stream": "original",
+     "n": 122,
+     "n_ref": 122,
+     "matched": 122,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 9.179115295410156e-06,
+     "min_ref_margin": 0.024013519287109375,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "stream": "relu",
+     "n": 122,
+     "n_ref": 122,
+     "matched": 122,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 7.152557373046875e-06,
+     "min_ref_margin": 0.036110877990722656,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "stream": "topk",
+     "n": 122,
+     "n_ref": 122,
+     "matched": 122,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 7.3909759521484375e-06,
+     "min_ref_margin": 0.007656097412109375,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "stream": "jumprelu",
+     "n": 122,
+     "n_ref": 122,
+     "matched": 122,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 1.0728836059570312e-05,
+     "min_ref_margin": 0.00051116943359375,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "stream": "original",
+     "n": 122,
+     "n_ref": 122,
+     "matched": 122,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 9.5367431640625e-06,
+     "min_ref_margin": 0.00420379638671875,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "stream": "relu",
+     "n": 122,
+     "n_ref": 122,
+     "matched": 122,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 1.2159347534179688e-05,
+     "min_ref_margin": 0.1321582794189453,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "stream": "topk",
+     "n": 122,
+     "n_ref": 122,
+     "matched": 122,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 6.67572021484375e-06,
+     "min_ref_margin": 0.014606475830078125,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "stream": "jumprelu",
+     "n": 122,
+     "n_ref": 122,
+     "matched": 122,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 8.106231689453125e-06,
+     "min_ref_margin": 0.06385993957519531,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "stream": "original",
+     "n": 120,
+     "n_ref": 120,
+     "matched": 120,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 3.382563591003418e-06,
+     "min_ref_margin": 0.044322967529296875,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "stream": "relu",
+     "n": 120,
+     "n_ref": 120,
+     "matched": 120,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 7.867813110351562e-06,
+     "min_ref_margin": 0.02162456512451172,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "stream": "topk",
+     "n": 120,
+     "n_ref": 120,
+     "matched": 120,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 4.410743713378906e-06,
+     "min_ref_margin": 0.29175281524658203,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "stream": "jumprelu",
+     "n": 120,
+     "n_ref": 120,
+     "matched": 120,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 3.3974647521972656e-06,
+     "min_ref_margin": 0.03093719482421875,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "stream": "original",
+     "n": 59,
+     "n_ref": 59,
+     "matched": 59,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 6.9141387939453125e-06,
+     "min_ref_margin": 0.01576995849609375,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "stream": "relu",
+     "n": 117,
+     "n_ref": 117,
+     "matched": 117,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 1.1444091796875e-05,
+     "min_ref_margin": 0.018232345581054688,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "stream": "topk",
+     "n": 117,
+     "n_ref": 117,
+     "matched": 117,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 1.239776611328125e-05,
+     "min_ref_margin": 0.0053997039794921875,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "stream": "jumprelu",
+     "n": 117,
+     "n_ref": 117,
+     "matched": 117,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 2.384185791015625e-06,
+     "min_ref_margin": 0.15537643432617188,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "stream": "original",
+     "n": 43,
+     "n_ref": 43,
+     "matched": 43,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 1.2636184692382812e-05,
+     "min_ref_margin": 0.019522666931152344,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "stream": "relu",
+     "n": 43,
+     "n_ref": 43,
+     "matched": 43,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 7.987022399902344e-06,
+     "min_ref_margin": 0.0032415390014648438,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "stream": "topk",
+     "n": 43,
+     "n_ref": 43,
+     "matched": 43,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 0.00542527437210083,
+     "min_ref_margin": 0.12257957458496094,
+     "feature_set_explanation": {
+      "steps_over_tol": 9,
+      "over_tol_with_set_difference": 9,
+      "max_dlogp_without_set_difference": 4.172325134277344e-06,
+      "explained": true
+     },
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "stream": "jumprelu",
+     "n": 43,
+     "n_ref": 43,
+     "matched": 43,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 4.172325134277344e-06,
+     "min_ref_margin": 0.009566307067871094,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 0,
+     "stream": "original",
+     "n": 157,
+     "n_ref": 157,
+     "matched": 157,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 1.8596649169921875e-05,
+     "min_ref_margin": 0.0062694549560546875,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 0,
+     "stream": "jumprelu",
+     "n": 256,
+     "n_ref": 256,
+     "matched": 256,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 2.6226043701171875e-06,
+     "min_ref_margin": 0.12567520141601562,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 1,
+     "stream": "original",
+     "n": 256,
+     "n_ref": 256,
+     "matched": 256,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 2.1219253540039062e-05,
+     "min_ref_margin": 0.0032024383544921875,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 1,
+     "stream": "jumprelu",
+     "n": 256,
+     "n_ref": 256,
+     "matched": 256,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 1.9311904907226562e-05,
+     "min_ref_margin": 0.015641212463378906,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 2,
+     "stream": "original",
+     "n": 88,
+     "n_ref": 88,
+     "matched": 88,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 1.0818243026733398e-05,
+     "min_ref_margin": 0.0064544677734375,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 2,
+     "stream": "jumprelu",
+     "n": 77,
+     "n_ref": 77,
+     "matched": 77,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 1.1622905731201172e-05,
+     "min_ref_margin": 0.0942230224609375,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 3,
+     "stream": "original",
+     "n": 83,
+     "n_ref": 83,
+     "matched": 83,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 7.510185241699219e-06,
+     "min_ref_margin": 0.015813827514648438,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 3,
+     "stream": "jumprelu",
+     "n": 256,
+     "n_ref": 256,
+     "matched": 256,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 1.6689300537109375e-05,
+     "min_ref_margin": 0.013050079345703125,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 4,
+     "stream": "original",
+     "n": 256,
+     "n_ref": 256,
+     "matched": 256,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 4.023313522338867e-06,
+     "min_ref_margin": 0.047916412353515625,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 4,
+     "stream": "jumprelu",
+     "n": 256,
+     "n_ref": 256,
+     "matched": 256,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 0.0007209181785583496,
+     "min_ref_margin": 0.15236282348632812,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 5,
+     "stream": "original",
+     "n": 256,
+     "n_ref": 256,
+     "matched": 256,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 6.318092346191406e-06,
+     "min_ref_margin": 0.17167282104492188,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 5,
+     "stream": "jumprelu",
+     "n": 256,
+     "n_ref": 256,
+     "matched": 256,
+     "diverged": false,
+     "near_tie": false,
+     "ref_margin_at_divergence": null,
+     "max_abs_dlogp_chosen": 7.62939453125e-06,
+     "min_ref_margin": 0.043819427490234375,
+     "ok": true
+    }
+   ]
+  },
+  "G3 identity stream = original": {
+   "pass": true,
+   "rows": [
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "identical": true,
+     "max_abs_dlogp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "identical": true,
+     "max_abs_dlogp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "identical": true,
+     "max_abs_dlogp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "identical": true,
+     "max_abs_dlogp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "identical": true,
+     "max_abs_dlogp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 0,
+     "identical": true,
+     "max_abs_dlogp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 1,
+     "identical": true,
+     "max_abs_dlogp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 2,
+     "identical": true,
+     "max_abs_dlogp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 3,
+     "identical": true,
+     "max_abs_dlogp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 4,
+     "identical": true,
+     "max_abs_dlogp": 0.0,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 5,
+     "identical": true,
+     "max_abs_dlogp": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  "G4 replaced positions": {
+   "pass": true,
+   "rows": [
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "prefill_calls": 4,
+     "decode_calls": 484,
+     "expected_decode_calls": 484,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "prefill_calls": 4,
+     "decode_calls": 484,
+     "expected_decode_calls": 484,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "prefill_calls": 4,
+     "decode_calls": 476,
+     "expected_decode_calls": 476,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "prefill_calls": 4,
+     "decode_calls": 406,
+     "expected_decode_calls": 406,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "prefill_calls": 4,
+     "decode_calls": 168,
+     "expected_decode_calls": 168,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 0,
+     "prefill_calls": 2,
+     "decode_calls": 411,
+     "expected_decode_calls": 411,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 1,
+     "prefill_calls": 2,
+     "decode_calls": 510,
+     "expected_decode_calls": 510,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 2,
+     "prefill_calls": 2,
+     "decode_calls": 163,
+     "expected_decode_calls": 163,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 3,
+     "prefill_calls": 2,
+     "decode_calls": 337,
+     "expected_decode_calls": 337,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 4,
+     "prefill_calls": 2,
+     "decode_calls": 510,
+     "expected_decode_calls": 510,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 5,
+     "prefill_calls": 2,
+     "decode_calls": 510,
+     "expected_decode_calls": 510,
+     "ok": true
+    }
+   ]
+  },
+  "G5 context limits, budgets, stop rules, refusals": {
+   "pass": true,
+   "rows": [
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "stream": "original",
+     "n_prompt": 5,
+     "n_generated": 122,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "stream": "relu",
+     "n_prompt": 5,
+     "n_generated": 122,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "stream": "topk",
+     "n_prompt": 5,
+     "n_generated": 122,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "stream": "jumprelu",
+     "n_prompt": 5,
+     "n_generated": 122,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "stream": "identity",
+     "n_prompt": 5,
+     "n_generated": 122,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "stream": "original",
+     "n_prompt": 5,
+     "n_generated": 122,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "stream": "relu",
+     "n_prompt": 5,
+     "n_generated": 122,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "stream": "topk",
+     "n_prompt": 5,
+     "n_generated": 122,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "stream": "jumprelu",
+     "n_prompt": 5,
+     "n_generated": 122,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "stream": "identity",
+     "n_prompt": 5,
+     "n_generated": 122,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "stream": "original",
+     "n_prompt": 7,
+     "n_generated": 120,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "stream": "relu",
+     "n_prompt": 7,
+     "n_generated": 120,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "stream": "topk",
+     "n_prompt": 7,
+     "n_generated": 120,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "stream": "jumprelu",
+     "n_prompt": 7,
+     "n_generated": 120,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "stream": "identity",
+     "n_prompt": 7,
+     "n_generated": 120,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "stream": "original",
+     "n_prompt": 10,
+     "n_generated": 59,
+     "stop": "eos",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "stream": "relu",
+     "n_prompt": 10,
+     "n_generated": 117,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "stream": "topk",
+     "n_prompt": 10,
+     "n_generated": 117,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "stream": "jumprelu",
+     "n_prompt": 10,
+     "n_generated": 117,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "stream": "identity",
+     "n_prompt": 10,
+     "n_generated": 59,
+     "stop": "eos",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "stream": "original",
+     "n_prompt": 84,
+     "n_generated": 43,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "stream": "relu",
+     "n_prompt": 84,
+     "n_generated": 43,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "stream": "topk",
+     "n_prompt": 84,
+     "n_generated": 43,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "stream": "jumprelu",
+     "n_prompt": 84,
+     "n_generated": 43,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "stream": "identity",
+     "n_prompt": 84,
+     "n_generated": 43,
+     "stop": "context_limit",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 5,
+     "refused": "prompt has 654 tokens; GPT-2 accepts at most 127 (the context length the SAEs were trained on)",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 0,
+     "stream": "original",
+     "n_prompt": 5,
+     "n_generated": 157,
+     "stop": "eos",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 0,
+     "stream": "jumprelu",
+     "n_prompt": 5,
+     "n_generated": 256,
+     "stop": "length",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 0,
+     "stream": "identity",
+     "n_prompt": 5,
+     "n_generated": 157,
+     "stop": "eos",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 1,
+     "stream": "original",
+     "n_prompt": 5,
+     "n_generated": 256,
+     "stop": "length",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 1,
+     "stream": "jumprelu",
+     "n_prompt": 5,
+     "n_generated": 256,
+     "stop": "length",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 1,
+     "stream": "identity",
+     "n_prompt": 5,
+     "n_generated": 256,
+     "stop": "length",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 2,
+     "stream": "original",
+     "n_prompt": 5,
+     "n_generated": 88,
+     "stop": "eos",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 2,
+     "stream": "jumprelu",
+     "n_prompt": 5,
+     "n_generated": 77,
+     "stop": "eos",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 2,
+     "stream": "identity",
+     "n_prompt": 5,
+     "n_generated": 88,
+     "stop": "eos",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 3,
+     "stream": "original",
+     "n_prompt": 10,
+     "n_generated": 83,
+     "stop": "eos",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 3,
+     "stream": "jumprelu",
+     "n_prompt": 10,
+     "n_generated": 256,
+     "stop": "length",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 3,
+     "stream": "identity",
+     "n_prompt": 10,
+     "n_generated": 83,
+     "stop": "eos",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 4,
+     "stream": "original",
+     "n_prompt": 84,
+     "n_generated": 256,
+     "stop": "length",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 4,
+     "stream": "jumprelu",
+     "n_prompt": 84,
+     "n_generated": 256,
+     "stop": "length",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 4,
+     "stream": "identity",
+     "n_prompt": 84,
+     "n_generated": 256,
+     "stop": "length",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 5,
+     "stream": "original",
+     "n_prompt": 654,
+     "n_generated": 256,
+     "stop": "length",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 5,
+     "stream": "jumprelu",
+     "n_prompt": 654,
+     "n_generated": 256,
+     "stop": "length",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 5,
+     "stream": "identity",
+     "n_prompt": 654,
+     "n_generated": 256,
+     "stop": "length",
+     "ok": true
+    },
+    {
+     "check": "no room left (127 GPT-2 tokens)",
+     "refused": "the prompt uses all 127 tokens of GPT-2 Small's context; shorten it to generate",
+     "ok": true
+    },
+    {
+     "check": "invalid length 100",
+     "refused": "length must be one of 64, 128, 256",
+     "ok": true
+    },
+    {
+     "check": "126 GPT-2 tokens -> budget 1",
+     "budget": 1,
+     "ok": true
+    }
+   ]
+  },
+  "G6 teacher-forced metrics: independent recomputation and next-token KL": {
+   "pass": true,
+   "max_abs_diff": {
+    "gpt2": 1.0950263784614833e-06,
+    "gemma": 1.2752574490154656e-07
+   },
+   "max_kl_first_vs_predict": {
+    "gpt2": 6.79750965448811e-06,
+    "gemma": 2.588771220016217e-06
+   },
+   "rows": [
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "arch": "relu",
+     "production": {
+      "n_positions": 122,
+      "kl": 0.1340090202910836,
+      "kl_first": 0.2431980855585349,
+      "top1_agreement": 0.8770491803278689,
+      "nll_increase": 0.22358507519072834,
+      "cosine": 0.9087521609076505,
+      "normalized_error": 0.17936795624317986,
+      "l0": 116.33070866141732
+     },
+     "independent": {
+      "kl": 0.13400901342093158,
+      "kl_first": 0.24319825598098724,
+      "top1_agreement": 0.8770491803278689,
+      "nll_increase": 0.22358508509914765,
+      "cosine": 0.9087521607975952,
+      "normalized_error": 0.1793679565699195,
+      "l0": 116.33070866141732
+     },
+     "max_abs_diff": 1.7042245234466513e-07,
+     "kl_first_vs_predict": 7.440551654525063e-07,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "arch": "topk",
+     "production": {
+      "n_positions": 122,
+      "kl": 0.07099552186065315,
+      "kl_first": 0.09672222439724845,
+      "top1_agreement": 0.9344262295081968,
+      "nll_increase": 0.14698214619014924,
+      "cosine": 0.9295556403173917,
+      "normalized_error": 0.13718657689730984,
+      "l0": 128.0
+     },
+     "independent": {
+      "kl": 0.07099551318551366,
+      "kl_first": 0.09672265516034043,
+      "top1_agreement": 0.9344262295081968,
+      "nll_increase": 0.146982017313356,
+      "cosine": 0.9295556402091194,
+      "normalized_error": 0.13718657715346805,
+      "l0": 128.0
+     },
+     "max_abs_diff": 4.307630919742067e-07,
+     "kl_first_vs_predict": 1.0308477371712144e-07,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 0,
+     "arch": "jumprelu",
+     "production": {
+      "n_positions": 122,
+      "kl": 0.07582180286951411,
+      "kl_first": 0.09324267903687142,
+      "top1_agreement": 0.9016393442622951,
+      "nll_increase": 0.1422634184472387,
+      "cosine": 0.9196668728441785,
+      "normalized_error": 0.15368454258913178,
+      "l0": 102.88976377952756
+     },
+     "independent": {
+      "kl": 0.07582185635343626,
+      "kl_first": 0.09324308312395055,
+      "top1_agreement": 0.9016393442622951,
+      "nll_increase": 0.14226361055605455,
+      "cosine": 0.9196668728206561,
+      "normalized_error": 0.15368454271289148,
+      "l0": 102.88976377952756
+     },
+     "max_abs_diff": 4.04087079131088e-07,
+     "kl_first_vs_predict": 1.4599772851786597e-07,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "arch": "relu",
+     "production": {
+      "n_positions": 122,
+      "kl": 0.19299718424464204,
+      "kl_first": 1.0168234237468505,
+      "top1_agreement": 0.8442622950819673,
+      "nll_increase": 0.27150428941729576,
+      "cosine": 0.9055047466243085,
+      "normalized_error": 0.18377042608817482,
+      "l0": 149.8031496062992
+     },
+     "independent": {
+      "kl": 0.19299712594452975,
+      "kl_first": 1.0168227336905482,
+      "top1_agreement": 0.8442622950819673,
+      "nll_increase": 0.27150426532679356,
+      "cosine": 0.9055047467078594,
+      "normalized_error": 0.18377042599801466,
+      "l0": 149.8031496062992
+     },
+     "max_abs_diff": 6.900563023215511e-07,
+     "kl_first_vs_predict": 4.008291682788823e-06,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "arch": "topk",
+     "production": {
+      "n_positions": 122,
+      "kl": 0.07107351358787932,
+      "kl_first": 0.5619762567790738,
+      "top1_agreement": 0.9098360655737705,
+      "nll_increase": 0.10748218705858101,
+      "cosine": 0.9242113385871085,
+      "normalized_error": 0.1459032934998777,
+      "l0": 128.0
+     },
+     "independent": {
+      "kl": 0.07107349822595461,
+      "kl_first": 0.5619764101648087,
+      "top1_agreement": 0.9098360655737705,
+      "nll_increase": 0.10748212811644901,
+      "cosine": 0.9242113385178011,
+      "normalized_error": 0.14590329370303934,
+      "l0": 128.0
+     },
+     "max_abs_diff": 1.5338573489120932e-07,
+     "kl_first_vs_predict": 5.893935035583553e-07,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 1,
+     "arch": "jumprelu",
+     "production": {
+      "n_positions": 122,
+      "kl": 0.059619168147018814,
+      "kl_first": 0.4133273123653496,
+      "top1_agreement": 0.9098360655737705,
+      "nll_increase": 0.0933219910663463,
+      "cosine": 0.925253771295782,
+      "normalized_error": 0.1412821236484786,
+      "l0": 146.4488188976378
+     },
+     "independent": {
+      "kl": 0.059619182057828145,
+      "kl_first": 0.4133274313094573,
+      "top1_agreement": 0.9098360655737705,
+      "nll_increase": 0.09332211882419586,
+      "cosine": 0.9252537712858346,
+      "normalized_error": 0.14128212373363763,
+      "l0": 146.4488188976378
+     },
+     "max_abs_diff": 1.2775784956342573e-07,
+     "kl_first_vs_predict": 1.9470516245956304e-06,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "arch": "relu",
+     "production": {
+      "n_positions": 120,
+      "kl": 0.5926114596350216,
+      "kl_first": 2.0059561488687216,
+      "top1_agreement": 0.8583333333333333,
+      "nll_increase": 0.7048184427406037,
+      "cosine": 0.8563163926058057,
+      "normalized_error": 0.2714543619886621,
+      "l0": 165.56692913385828
+     },
+     "independent": {
+      "kl": 0.5926111668611779,
+      "kl_first": 2.005955774300021,
+      "top1_agreement": 0.8583333333333333,
+      "nll_increase": 0.7048181557340025,
+      "cosine": 0.8563163925195606,
+      "normalized_error": 0.27145436240648374,
+      "l0": 165.56692913385825
+     },
+     "max_abs_diff": 3.7456870050078805e-07,
+     "kl_first_vs_predict": 5.098032270112185e-06,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "arch": "topk",
+     "production": {
+      "n_positions": 120,
+      "kl": 0.17153450693477257,
+      "kl_first": 1.4952921677890039,
+      "top1_agreement": 0.9416666666666667,
+      "nll_increase": 0.23217936033179284,
+      "cosine": 0.8786778027653309,
+      "normalized_error": 0.2260718490926045,
+      "l0": 128.0
+     },
+     "independent": {
+      "kl": 0.17153448067628727,
+      "kl_first": 1.4952920164728036,
+      "top1_agreement": 0.9416666666666667,
+      "nll_increase": 0.23217937834463895,
+      "cosine": 0.8786778026186298,
+      "normalized_error": 0.2260718492193732,
+      "l0": 128.0
+     },
+     "max_abs_diff": 1.5131620023645098e-07,
+     "kl_first_vs_predict": 6.79750965448811e-06,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 2,
+     "arch": "jumprelu",
+     "production": {
+      "n_positions": 120,
+      "kl": 0.16435559889488027,
+      "kl_first": 1.8336940873768497,
+      "top1_agreement": 0.9416666666666667,
+      "nll_increase": 0.21278409087281033,
+      "cosine": 0.8767321902082559,
+      "normalized_error": 0.22745070208698673,
+      "l0": 148.45669291338584
+     },
+     "independent": {
+      "kl": 0.16435561286582942,
+      "kl_first": 1.8336951824032282,
+      "top1_agreement": 0.9416666666666667,
+      "nll_increase": 0.212784077907002,
+      "cosine": 0.8767321902943618,
+      "normalized_error": 0.22745070186481728,
+      "l0": 148.45669291338584
+     },
+     "max_abs_diff": 1.0950263784614833e-06,
+     "kl_first_vs_predict": 2.526670679570131e-06,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "arch": "relu",
+     "production": {
+      "n_positions": 59,
+      "kl": 0.2940210421565614,
+      "kl_first": 0.10651419771054932,
+      "top1_agreement": 0.6271186440677966,
+      "nll_increase": 0.49598921999489193,
+      "cosine": 0.9468428085662162,
+      "normalized_error": 0.18873811919027747,
+      "l0": 143.40579710144928
+     },
+     "independent": {
+      "kl": 0.2940209932373625,
+      "kl_first": 0.10651418153780301,
+      "top1_agreement": 0.6271186440677966,
+      "nll_increase": 0.49598921683713804,
+      "cosine": 0.9468428085662158,
+      "normalized_error": 0.18873811919027741,
+      "l0": 143.40579710144928
+     },
+     "max_abs_diff": 4.891919885841034e-08,
+     "kl_first_vs_predict": 8.158288247739343e-08,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "arch": "topk",
+     "production": {
+      "n_positions": 59,
+      "kl": 0.1476193450731397,
+      "kl_first": 0.04337594284073382,
+      "top1_agreement": 0.6949152542372882,
+      "nll_increase": 0.3301178571655636,
+      "cosine": 0.9544364638831471,
+      "normalized_error": 0.09107997300134958,
+      "l0": 128.0
+     },
+     "independent": {
+      "kl": 0.1476193121947809,
+      "kl_first": 0.043375909998175255,
+      "top1_agreement": 0.6949152542372882,
+      "nll_increase": 0.33011785388664383,
+      "cosine": 0.9544364638831468,
+      "normalized_error": 0.09107997300134958,
+      "l0": 128.0
+     },
+     "max_abs_diff": 3.2878358813270836e-08,
+     "kl_first_vs_predict": 8.917292942250965e-08,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 3,
+     "arch": "jumprelu",
+     "production": {
+      "n_positions": 59,
+      "kl": 0.1346136155311343,
+      "kl_first": 0.06154673371684151,
+      "top1_agreement": 0.6779661016949152,
+      "nll_increase": 0.3010050365415212,
+      "cosine": 0.9559490673986739,
+      "normalized_error": 0.08660778680013026,
+      "l0": 138.2753623188406
+     },
+     "independent": {
+      "kl": 0.1346136152848568,
+      "kl_first": 0.061546584037423996,
+      "top1_agreement": 0.6779661016949152,
+      "nll_increase": 0.30100505136498795,
+      "cosine": 0.9559490673986736,
+      "normalized_error": 0.08660778680013026,
+      "l0": 138.2753623188406
+     },
+     "max_abs_diff": 1.4967941751320435e-07,
+     "kl_first_vs_predict": 3.0430330704572794e-07,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "arch": "relu",
+     "production": {
+      "n_positions": 43,
+      "kl": 0.08828303697590045,
+      "kl_first": 0.0562199391265211,
+      "top1_agreement": 0.9069767441860465,
+      "nll_increase": 0.16281255140906026,
+      "cosine": 0.9099817997944964,
+      "normalized_error": 0.1789860922269073,
+      "l0": 141.1496062992126
+     },
+     "independent": {
+      "kl": 0.08828309063351433,
+      "kl_first": 0.056220042731134415,
+      "top1_agreement": 0.9069767441860465,
+      "nll_increase": 0.16281250784794035,
+      "cosine": 0.9099817999621733,
+      "normalized_error": 0.17898609185798384,
+      "l0": 141.1496062992126
+     },
+     "max_abs_diff": 1.0360461331210269e-07,
+     "kl_first_vs_predict": 3.812066404831893e-07,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "arch": "topk",
+     "production": {
+      "n_positions": 43,
+      "kl": 0.07956919948581115,
+      "kl_first": 0.03567873883127344,
+      "top1_agreement": 0.9069767441860465,
+      "nll_increase": 0.15504143358246142,
+      "cosine": 0.9257374404587453,
+      "normalized_error": 0.1442224654957488,
+      "l0": 128.0
+     },
+     "independent": {
+      "kl": 0.0795692058672678,
+      "kl_first": 0.03567878778875709,
+      "top1_agreement": 0.9069767441860465,
+      "nll_increase": 0.15504137362360576,
+      "cosine": 0.9257374402911014,
+      "normalized_error": 0.14422246554310447,
+      "l0": 128.0
+     },
+     "max_abs_diff": 5.995885565823755e-08,
+     "kl_first_vs_predict": 3.873014915903306e-06,
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": 4,
+     "arch": "jumprelu",
+     "production": {
+      "n_positions": 43,
+      "kl": 0.05846459323789794,
+      "kl_first": 0.07564994822160016,
+      "top1_agreement": 0.8604651162790697,
+      "nll_increase": 0.1276951266119668,
+      "cosine": 0.9240337305755364,
+      "normalized_error": 0.14455774923745515,
+      "l0": 137.20472440944883
+     },
+     "independent": {
+      "kl": 0.05846456655604119,
+      "kl_first": 0.07564983605154896,
+      "top1_agreement": 0.8604651162790697,
+      "nll_increase": 0.1276952069717778,
+      "cosine": 0.9240337306668388,
+      "normalized_error": 0.14455774918299197,
+      "l0": 137.20472440944883
+     },
+     "max_abs_diff": 1.1217005120578438e-07,
+     "kl_first_vs_predict": 4.3601848612184746e-07,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 0,
+     "arch": "jumprelu",
+     "production": {
+      "n_positions": 157,
+      "kl": 0.09037768140790246,
+      "kl_first": 0.16649873509519814,
+      "top1_agreement": 0.8726114649681529,
+      "nll_increase": 0.14723975195736286,
+      "cosine": 0.9397021465912547,
+      "normalized_error": 0.10031369622345591,
+      "l0": 72.44444444444444
+     },
+     "independent": {
+      "kl": 0.09037767972224656,
+      "kl_first": 0.16649873170922969,
+      "top1_agreement": 0.8726114649681529,
+      "nll_increase": 0.14723975587289298,
+      "cosine": 0.9397021465912548,
+      "normalized_error": 0.10031369622345594,
+      "l0": 72.44444444444444
+     },
+     "max_abs_diff": 3.9155301223559036e-09,
+     "kl_first_vs_predict": 1.61538880508183e-06,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 1,
+     "arch": "jumprelu",
+     "production": {
+      "n_positions": 256,
+      "kl": 1.0082517364282855,
+      "kl_first": 0.06087104843704762,
+      "top1_agreement": 0.703125,
+      "nll_increase": 1.0747873256485945,
+      "cosine": 0.8305251876384911,
+      "normalized_error": 0.28826066888364416,
+      "l0": 96.82758620689656
+     },
+     "independent": {
+      "kl": 1.0082517795179378,
+      "kl_first": 0.06087113688679698,
+      "top1_agreement": 0.703125,
+      "nll_increase": 1.074787433334091,
+      "cosine": 0.8305251876384906,
+      "normalized_error": 0.2882606688836442,
+      "l0": 96.82758620689654
+     },
+     "max_abs_diff": 1.0768549651984927e-07,
+     "kl_first_vs_predict": 2.588771220016217e-06,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 2,
+     "arch": "jumprelu",
+     "production": {
+      "n_positions": 88,
+      "kl": 0.029252270104147403,
+      "kl_first": 0.005097024198708892,
+      "top1_agreement": 0.9772727272727273,
+      "nll_increase": 0.02608838298047803,
+      "cosine": 0.9179000338235227,
+      "normalized_error": 0.13128599411304867,
+      "l0": 68.68817204301075
+     },
+     "independent": {
+      "kl": 0.029252277862425853,
+      "kl_first": 0.005097076393015444,
+      "top1_agreement": 0.9772727272727273,
+      "nll_increase": 0.02608839590682051,
+      "cosine": 0.9179000338235228,
+      "normalized_error": 0.13128599411304864,
+      "l0": 68.68817204301075
+     },
+     "max_abs_diff": 5.2194306552136305e-08,
+     "kl_first_vs_predict": 5.4641349561332375e-09,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 3,
+     "arch": "jumprelu",
+     "production": {
+      "n_positions": 83,
+      "kl": 0.10601788088709968,
+      "kl_first": 0.023274297059950717,
+      "top1_agreement": 0.8313253012048193,
+      "nll_increase": 0.16725600358180798,
+      "cosine": 0.9394829696985615,
+      "normalized_error": 0.09634083568825969,
+      "l0": 83.13978494623656
+     },
+     "independent": {
+      "kl": 0.10601784211560607,
+      "kl_first": 0.023274300631265083,
+      "top1_agreement": 0.8313253012048193,
+      "nll_increase": 0.1672559793646484,
+      "cosine": 0.9394829696985615,
+      "normalized_error": 0.09634083568825967,
+      "l0": 83.13978494623656
+     },
+     "max_abs_diff": 3.8771493612865804e-08,
+     "kl_first_vs_predict": 1.8971592510852453e-07,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 4,
+     "arch": "jumprelu",
+     "production": {
+      "n_positions": 256,
+      "kl": 0.009157358224852342,
+      "kl_first": 0.028499330106953623,
+      "top1_agreement": 0.99609375,
+      "nll_increase": 0.01590453230426192,
+      "cosine": 0.9201379737419015,
+      "normalized_error": 0.13813675217379523,
+      "l0": 65.05882352941177
+     },
+     "independent": {
+      "kl": 0.009157368927497285,
+      "kl_first": 0.028499457632698524,
+      "top1_agreement": 0.99609375,
+      "nll_increase": 0.015904544712425257,
+      "cosine": 0.9201379737419015,
+      "normalized_error": 0.13813675217379523,
+      "l0": 65.05882352941177
+     },
+     "max_abs_diff": 1.2752574490154656e-07,
+     "kl_first_vs_predict": 6.646434857135453e-07,
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": 5,
+     "arch": "jumprelu",
+     "production": {
+      "n_positions": 256,
+      "kl": 0.006483032307879615,
+      "kl_first": 0.07751662362673746,
+      "top1_agreement": 1.0,
+      "nll_increase": 0.008512916962700956,
+      "cosine": 0.9178739077897319,
+      "normalized_error": 0.14538737997194862,
+      "l0": 60.31428571428572
+     },
+     "independent": {
+      "kl": 0.006483035098807096,
+      "kl_first": 0.07751652221015329,
+      "top1_agreement": 1.0,
+      "nll_increase": 0.008512922254976433,
+      "cosine": 0.9178739077897315,
+      "normalized_error": 0.14538737997194864,
+      "l0": 60.31428571428572
+     },
+     "max_abs_diff": 1.0141658417228694e-07,
+     "kl_first_vs_predict": 5.534514880140007e-07,
+     "ok": true
+    }
+   ]
+  },
+  "G7 repeatability": {
+   "pass": true,
+   "rows": [
+    {
+     "model": "gpt2",
+     "prompt": "The cat sat on the",
+     "ok": true
+    },
+    {
+     "model": "gpt2",
+     "prompt": "Water freezes at zero degrees",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "The cat sat on the",
+     "ok": true
+    },
+    {
+     "model": "gemma",
+     "prompt": "Water freezes at zero degrees",
+     "ok": true
+    }
+   ]
+  },
+  "G8 latency, memory and reliability recorded": {
+   "pass": true,
+   "runs": {
+    "attempted": 27,
+    "completed": 27,
+    "errors": []
+   },
+   "latency": [
+    {
+     "model": "gpt2",
+     "requested": 64,
+     "budget": 64,
+     "streams": 4,
+     "steps": 64,
+     "prefill_ms": 82.2,
+     "ms_per_step": 81.2,
+     "generation_s": 5.28,
+     "metrics_s": 0.11,
+     "peak_extra_gb": 0.229,
+     "resident_gb": 11.05,
+     "stops": {
+      "original": "length",
+      "relu": "length",
+      "topk": "length",
+      "jumprelu": "length"
+     }
+    },
+    {
+     "model": "gpt2",
+     "requested": 128,
+     "budget": 122,
+     "streams": 4,
+     "steps": 122,
+     "prefill_ms": 81.9,
+     "ms_per_step": 82.1,
+     "generation_s": 10.1,
+     "metrics_s": 0.11,
+     "peak_extra_gb": 0.306,
+     "resident_gb": 11.05,
+     "stops": {
+      "original": "context_limit",
+      "relu": "context_limit",
+      "topk": "context_limit",
+      "jumprelu": "context_limit"
+     }
+    },
+    {
+     "model": "gpt2",
+     "requested": 256,
+     "budget": 122,
+     "streams": 4,
+     "steps": 122,
+     "prefill_ms": 83.2,
+     "ms_per_step": 82.2,
+     "generation_s": 10.11,
+     "metrics_s": 0.11,
+     "peak_extra_gb": 0.306,
+     "resident_gb": 11.05,
+     "stops": {
+      "original": "context_limit",
+      "relu": "context_limit",
+      "topk": "context_limit",
+      "jumprelu": "context_limit"
+     }
+    },
+    {
+     "model": "gemma",
+     "requested": 64,
+     "budget": 64,
+     "streams": 2,
+     "steps": 64,
+     "prefill_ms": 76.2,
+     "ms_per_step": 70.9,
+     "generation_s": 4.61,
+     "metrics_s": 0.18,
+     "peak_extra_gb": 0.613,
+     "resident_gb": 11.05,
+     "stops": {
+      "original": "length",
+      "jumprelu": "length"
+     }
+    },
+    {
+     "model": "gemma",
+     "requested": 128,
+     "budget": 128,
+     "streams": 2,
+     "steps": 128,
+     "prefill_ms": 77.0,
+     "ms_per_step": 71.3,
+     "generation_s": 9.2,
+     "metrics_s": 0.22,
+     "peak_extra_gb": 1.225,
+     "resident_gb": 11.05,
+     "stops": {
+      "original": "length",
+      "jumprelu": "length"
+     }
+    },
+    {
+     "model": "gemma",
+     "requested": 256,
+     "budget": 256,
+     "streams": 2,
+     "steps": 256,
+     "prefill_ms": 77.0,
+     "ms_per_step": 58.0,
+     "generation_s": 14.92,
+     "metrics_s": 0.23,
+     "peak_extra_gb": 1.502,
+     "resident_gb": 11.05,
+     "stops": {
+      "original": "eos",
+      "jumprelu": "length"
+     }
+    }
+   ],
+   "gpu_peak_allocated_gb": 12.55
+  }
+ },
+ "prompt_results": {
+  "gpt2/p0": {
+   "n_prompt": 5,
+   "budget": 122,
+   "seconds_with_identity": 12.86,
+   "texts": {
+    "original": " floor of the room, its eyes closed.\n\n\"I'm sorry, I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said",
+    "relu": " floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat was sitting on the floor of the house, and the cat is sitting on the floor of the house, and the cat is sitting on the floor of",
+    "topk": " floor of the room, his eyes darting up and down. He was a little too small for him. He was a little too small for his mother. He was too small for his father. He was too small for his mother. He was too small for his father. He was too small for his mother. He was too small for his father. He was too small for his mother. He was too small for his father. He was too small for his mother. He was too small for his father. He was too small for his mother. He was too small for his father. He was",
+    "jumprelu": " floor, and the cat was still asleep.\n\n\"I'm not sure what happened to him,\" said the cat's mother, who was sitting in the living room.\n\n\"I'm not sure what happened to him,\" she said.\n\n\"I'm not sure what happened to him,\" said the cat's mother, who was sitting in the living room.\n\n\"I'm not sure what happened to him,\" said the cat's mother, who was sitting in the living room.\n\n\"I'm not sure what happened to him,\" said the cat's mother, who was",
+    "identity": " floor of the room, its eyes closed.\n\n\"I'm sorry, I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said.\n\n\"I'm sorry,\" he said.\n\n\"I'm sorry,\" she said"
+   },
+   "stops": {
+    "original": "context_limit",
+    "relu": "context_limit",
+    "topk": "context_limit",
+    "jumprelu": "context_limit",
+    "identity": "context_limit"
+   }
+  },
+  "gpt2/p1": {
+   "n_prompt": 5,
+   "budget": 122,
+   "seconds_with_identity": 12.51,
+   "texts": {
+    "original": " Celsius (minus -0.5 degrees Fahrenheit) for up to 24 hours.\n\nThe temperature of the water is determined by the amount of water vapor in the air. The vapor is the amount of water vapor that is released from the water vapor.\n\nThe temperature of the water is determined by the amount of water vapor in the air. The vapor is the amount of water vapor that is released from the water vapor.\n\nThe temperature of the water is determined by the amount of water vapor in the air. The vapor is the amount of water vapor that is released from the water vapor.\n",
+    "relu": ".\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees below the freezing point.\n\nThe temperature of the water is about 1.5 degrees",
+    "topk": " of pressure.\n\nThe temperature of the water is about 1,000 degrees Fahrenheit (1,000 degrees Celsius) and the temperature of the air is about 1,000 degrees Fahrenheit (1,000 degrees Celsius).\n\nThe temperature of the air is about 1,000 degrees Fahrenheit (1,000 degrees Celsius) and the temperature of the air is about 1,000 degrees Fahrenheit (1,000 degrees Celsius).\n\nThe temperature of the air is about 1,000 degrees Fahrenheit (1,000 degrees Celsius) and the temperature of the air is about 1,000 degrees Fahrenheit (1,",
+    "jumprelu": " Celsius, and the temperature of the water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about 1.5 degrees Celsius.\n\nThe temperature of water is about",
+    "identity": " Celsius (minus -0.5 degrees Fahrenheit) for up to 24 hours.\n\nThe temperature of the water is determined by the amount of water vapor in the air. The vapor is the amount of water vapor that is released from the water vapor.\n\nThe temperature of the water is determined by the amount of water vapor in the air. The vapor is the amount of water vapor that is released from the water vapor.\n\nThe temperature of the water is determined by the amount of water vapor in the air. The vapor is the amount of water vapor that is released from the water vapor.\n"
+   },
+   "stops": {
+    "original": "context_limit",
+    "relu": "context_limit",
+    "topk": "context_limit",
+    "jumprelu": "context_limit",
+    "identity": "context_limit"
+   }
+  },
+  "gpt2/p2": {
+   "n_prompt": 7,
+   "budget": 120,
+   "seconds_with_identity": 12.29,
+   "texts": {
+    "original": " return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n +",
+    "relu": "\n\ndef fibonacci_n = n = n = n\n\ndef fibonacci_n_n\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn\n\ndef nnn",
+    "topk": "\n\ndef sum(n)\n\ndef sum(n)\n\ndef sum(n)\n\ndef sum(n)\n\ndef sum(n)\n\ndef sum(n)\n\ndef sum(n)\n\ndef sum(n)\n\ndef sum(n)\n\ndef sum(n)\n\ndef sum(n)\n\ndef sum(n)\n\ndef sum(n)\n\ndef sum(n)\n\ndef sum(n)\n\ndef sum(n)\n\ndef sum(n)\n",
+    "jumprelu": "\n\ndef sum(n):\n\ndef sum(n)\n\ndef fibonacci(n):\n\ndef fibonacci(n)\n\ndef fibonacci(n)\n\ndef fibonacci(n)\n\ndef fibonacci(n)\n\ndef fibonacci(n)\n\ndef fibonacci(n)\n\ndef fibonacci(n)\n\ndef fibonacci(n)\n\ndef fibonacci(n)\n\ndef fibonacci(n)\n\ndef fibonacci(",
+    "identity": " return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n + 1\n\ndef fibonacci(n): return n +"
+   },
+   "stops": {
+    "original": "context_limit",
+    "relu": "context_limit",
+    "topk": "context_limit",
+    "jumprelu": "context_limit",
+    "identity": "context_limit"
+   }
+  },
+  "gpt2/p3": {
+   "n_prompt": 10,
+   "budget": 117,
+   "seconds_with_identity": 9.68,
+   "texts": {
+    "original": " the use of a high-intensity interval training program (HIIT) for the treatment of chronic pain is associated with a reduction in pain and a reduction in pain-related symptoms. The results of the study suggest that HIIT may be effective in reducing pain and improving pain-related symptoms.",
+    "relu": " the effects of the use of a single-dose of the drug on the brain are not as strong as previously thought.\n\nThe study, published in the journal Frontiers in Neuroscience, was conducted in the journal Frontiers in Neuropsychology.\n\nThe researchers found that the brain is more active when the drug is taken than when it is taken orally.\n\nThe researchers found that the brain is more active when the drug is taken than when it is taken orally.\n\nThe researchers found that the brain is more active when the drug is taken than when it is taken",
+    "topk": " the effects of the use of a high-dose of vitamin B12 on the development of a vitamin-deficient immune system are likely to be mediated by the effects of vitamin B12 on the development of a vitamin-deficient immune system.\n\nThe study was conducted in the laboratory of Dr. J. J. H. H. and Dr. J. J. J. H. H. and Dr. J. J. H. H. H. and Dr. J. J. H. H. H. H. H. H. H. H",
+    "jumprelu": " the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of the effects of",
+    "identity": " the use of a high-intensity interval training program (HIIT) for the treatment of chronic pain is associated with a reduction in pain and a reduction in pain-related symptoms. The results of the study suggest that HIIT may be effective in reducing pain and improving pain-related symptoms."
+   },
+   "stops": {
+    "original": "eos",
+    "relu": "context_limit",
+    "topk": "context_limit",
+    "jumprelu": "context_limit",
+    "identity": "eos"
+   }
+  },
+  "gpt2/p4": {
+   "n_prompt": 84,
+   "budget": 43,
+   "seconds_with_identity": 4.43,
+   "texts": {
+    "original": " the committee would meet again on Wednesday to discuss the budget. The committee met again on Wednesday to discuss the budget. The committee met again on Wednesday to discuss the budget. The committee met again on Wednesday to discuss the",
+    "relu": " the committee will meet again on Wednesday.\n\nThe committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to talk about the budget. The committee met again on Tuesday to talk about the",
+    "topk": " the committee will meet again on Wednesday.\n\nThe committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget.",
+    "jumprelu": " the committee will meet again on Wednesday.\n\nThe committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget.",
+    "identity": " the committee would meet again on Wednesday to discuss the budget. The committee met again on Wednesday to discuss the budget. The committee met again on Wednesday to discuss the budget. The committee met again on Wednesday to discuss the"
+   },
+   "stops": {
+    "original": "context_limit",
+    "relu": "context_limit",
+    "topk": "context_limit",
+    "jumprelu": "context_limit",
+    "identity": "context_limit"
+   }
+  },
+  "gemma/p0": {
+   "n_prompt": 5,
+   "budget": 256,
+   "seconds_with_identity": 20.48,
+   "texts": {
+    "original": " windowsill, looking out at the world. It was a beautiful day, and the cat was enjoying the view. Suddenly, the cat heard a noise outside. It looked out the window and saw a man standing on the other side of the street. The man was holding a gun. The cat was scared, but it knew it had to do something. It jumped off the windowsill and ran to the man. The man was surprised to see the cat, but he didn't shoot. He just stared at the cat. The cat looked back at the man and said, \"I'm sorry, but I have to do this.\" The man nodded and said, \"I understand.\" The cat then jumped back onto the windowsill and looked out at the world again.",
+    "jumprelu": " floor, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the cat was very happy.\n\nThe cat was very happy, and the",
+    "identity": " windowsill, looking out at the world. It was a beautiful day, and the cat was enjoying the view. Suddenly, the cat heard a noise outside. It looked out the window and saw a man standing on the other side of the street. The man was holding a gun. The cat was scared, but it knew it had to do something. It jumped off the windowsill and ran to the man. The man was surprised to see the cat, but he didn't shoot. He just stared at the cat. The cat looked back at the man and said, \"I'm sorry, but I have to do this.\" The man nodded and said, \"I understand.\" The cat then jumped back onto the windowsill and looked out at the world again."
+   },
+   "stops": {
+    "original": "eos",
+    "jumprelu": "length",
+    "identity": "eos"
+   }
+  },
+  "gemma/p1": {
+   "n_prompt": 5,
+   "budget": 256,
+   "seconds_with_identity": 27.68,
+   "texts": {
+    "original": " Celsius. What is the temperature on the Fahrenheit scale?\n\nA 100-W lightbulb is placed in a cylinder equipped with a moveable piston. The lightbulb is turned on for 0.01 hour, and the assembly expands from an initial volume of 0.85 L to a final volume of 5.88 L against an external pressure of 1.0 atm. Use the wattage of the lightbulb and the time it is on to calculate $\\Delta E$ in joules (assume that the cylinder and lightbulb assembly is the system and assume two significant figures). Calculate w and q.\n\nA 100-W lightbulb generates $95 \\mathrm{~W}$ of heat, which is dissipated through a glass bulb that has a radius of $3.0 \\mathrm{~cm}$ and is $0.70 \\mathrm{~mm}$ thick. What is the difference in temperature between the inner and outer surfaces of the glass?\n\nA 100-W lightbulb generates $95 \\mathrm{~W}$ of heat, which is dissipated through a glass bulb that has a radius of $3.0 \\mathrm{~cm}$ and is $0.70 \\mathrm{~mm}$",
+    "jumprelu": " Celsius. What is the freezing point of water in degrees Fahrenheit?\n\nA 1000-kg block of copper is heated from $0.3 \\mathrm{~K}$ to $3.5 \\mathrm{~K}$ in a constant-pressure process. The heat transfer is given by $Q=c_{p} m \\Delta T$. Calculate the heat transfer (in joules) for this process.\n\nA 1000-kg block of copper is heated from $0.3 \\mathrm{~K}$ to $3.5 \\mathrm{~K}$ in a constant-pressure process. The heat transfer is given by $Q=c_{p} m \\Delta T$. Calculate the heat transfer (in joules) for this process.\n\nA 1000-kg block of copper is heated from $0.3 \\mathrm{~K}$ to $3.5 \\mathrm{~K}$ in a constant-pressure process. The heat transfer is given by $Q=c_{p} m \\Delta T$. Calculate the heat transfer (in joules) for this process.\n\nA 1000-kg block of copper is heated from $0.3 \\mathrm{~K}$ to $3",
+    "identity": " Celsius. What is the temperature on the Fahrenheit scale?\n\nA 100-W lightbulb is placed in a cylinder equipped with a moveable piston. The lightbulb is turned on for 0.01 hour, and the assembly expands from an initial volume of 0.85 L to a final volume of 5.88 L against an external pressure of 1.0 atm. Use the wattage of the lightbulb and the time it is on to calculate $\\Delta E$ in joules (assume that the cylinder and lightbulb assembly is the system and assume two significant figures). Calculate w and q.\n\nA 100-W lightbulb generates $95 \\mathrm{~W}$ of heat, which is dissipated through a glass bulb that has a radius of $3.0 \\mathrm{~cm}$ and is $0.70 \\mathrm{~mm}$ thick. What is the difference in temperature between the inner and outer surfaces of the glass?\n\nA 100-W lightbulb generates $95 \\mathrm{~W}$ of heat, which is dissipated through a glass bulb that has a radius of $3.0 \\mathrm{~cm}$ and is $0.70 \\mathrm{~mm}$"
+   },
+   "stops": {
+    "original": "length",
+    "jumprelu": "length",
+    "identity": "length"
+   }
+  },
+  "gemma/p2": {
+   "n_prompt": 5,
+   "budget": 256,
+   "seconds_with_identity": 9.12,
+   "texts": {
+    "original": "\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n-1) + fibonacci(n-2)\n\ndef main():\n    n = int(input(\"Enter the number of terms: \"))\n    print(fibonacci(n))\n\nif __name__ == \"__main__\":\n    main()\n",
+    "jumprelu": "\n    if n == 0:\n        return 0\n    if n == 1:\n        return 1\n    return fibonacci(n-1) + fibonacci(n-2)\n\ndef main():\n    n = int(input())\n    print(fibonacci(n))\n\nif __name__ == '__main__':\n    main()\n",
+    "identity": "\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n-1) + fibonacci(n-2)\n\ndef main():\n    n = int(input(\"Enter the number of terms: \"))\n    print(fibonacci(n))\n\nif __name__ == \"__main__\":\n    main()\n"
+   },
+   "stops": {
+    "original": "eos",
+    "jumprelu": "eos",
+    "identity": "eos"
+   }
+  },
+  "gemma/p3": {
+   "n_prompt": 10,
+   "budget": 256,
+   "seconds_with_identity": 15.3,
+   "texts": {
+    "original": " the use of a 3D printed model of the human body can be a useful tool for teaching anatomy to medical students. The model can help students visualize the complex structures of the human body and understand the relationships between different parts of the body. However, it is important to note that the model is not a substitute for hands-on dissection and that students should still practice dissection and other forms of anatomy learning.",
+    "jumprelu": " the use of the 100% ethanol solution is a good way to remove the bacteria from the surface of the glass. The 100% ethanol solution is a good way to remove the bacteria from the surface of the glass because it is a strong disinfectant that can kill bacteria. The 100% ethanol solution is also a good way to remove the bacteria from the surface of the glass because it is a good way to remove the bacteria from the surface of the glass.\n\nThe 100% ethanol solution is a good way to remove the bacteria from the surface of the glass. The 100% ethanol solution is a good way to remove the bacteria from the surface of the glass because it is a strong disinfectant that can kill bacteria. The 100% ethanol solution is also a good way to remove the bacteria from the surface of the glass because it is a good way to remove the bacteria from the surface of the glass.\n\nThe 100% ethanol solution is a good way to remove the bacteria from the surface of the glass. The 100% ethanol solution is a good way to remove the bacteria from the surface of the glass because it is a strong disinfectant that can kill bacteria. The 1",
+    "identity": " the use of a 3D printed model of the human body can be a useful tool for teaching anatomy to medical students. The model can help students visualize the complex structures of the human body and understand the relationships between different parts of the body. However, it is important to note that the model is not a substitute for hands-on dissection and that students should still practice dissection and other forms of anatomy learning."
+   },
+   "stops": {
+    "original": "eos",
+    "jumprelu": "length",
+    "identity": "eos"
+   }
+  },
+  "gemma/p4": {
+   "n_prompt": 84,
+   "budget": 256,
+   "seconds_with_identity": 27.75,
+   "texts": {
+    "original": " that the committee will meet again on Wednesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The",
+    "jumprelu": " that the committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will meet again on Wednesday to discuss the budget. The committee will",
+    "identity": " that the committee will meet again on Wednesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The committee met again on Tuesday to discuss the budget. The"
+   },
+   "stops": {
+    "original": "length",
+    "jumprelu": "length",
+    "identity": "length"
+   }
+  },
+  "gemma/p5": {
+   "n_prompt": 654,
+   "budget": 256,
+   "seconds_with_identity": 28.66,
+   "texts": {
+    "original": " 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C.",
+    "jumprelu": " 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C.",
+    "identity": " 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C. The final reading was 100.0°C."
+   },
+   "stops": {
+    "original": "length",
+    "jumprelu": "length",
+    "identity": "length"
+   }
+  }
+ }
+}

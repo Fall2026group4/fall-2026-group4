@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { background: theme('colors.bg'); color: theme('colors.fg'); color-scheme: dark; scroll-behavior: smooth; }
+  body { @apply font-sans text-base antialiased; font-feature-settings: 'ss01', 'tnum'; }
+  ::selection { background: theme('colors.sae'); color: theme('colors.bg'); }
+  :focus-visible { outline: 2px solid theme('colors.sae'); outline-offset: 2px; border-radius: 4px; }
+  h1, h2, h3 { letter-spacing: -0.02em; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+}
+
+@layer components {
+  .num { @apply font-mono tabular-nums; }
+}

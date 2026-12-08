@@ -1,0 +1,1349 @@
+{
+ "generated_utc": "2026-12-06T14:34:32Z",
+ "build_script": "splice_lab/scripts/build_demo_data.py",
+ "build_script_sha256": "949735dd7879c23676f7e60a36a479f2e021f18a799c0ccff0b0459b76eac1fb",
+ "model": "GPT-2 Small",
+ "hook": "blocks.8.hook_resid_pre",
+ "sae": {
+  "id": "L8/base/topk/s42",
+  "family": "in-house (trained on OpenWebText)",
+  "layer": 8,
+  "architecture": "topk",
+  "seed": 42,
+  "width": 3072,
+  "k": 128,
+  "checkpoint": "results/openwebtext/convergence/layer_8/topk_l0_128_uninterrupted_seed42/checkpoint_step_15000.pt",
+  "sha256": "c22c6cb205017f87250dbdc2c5612833676e3b2a86a3392952e0c61f72677456"
+ },
+ "replacement": "every token position except BOS",
+ "reference": {
+  "top1_agreement": 0.7816666666666666,
+  "n_predictions": 12600,
+  "data": "OpenWebText validation (100 x 128 tokens)",
+  "ev": "validation",
+  "src": "results/openwebtext/spliced_evaluation/per_run.csv",
+  "src_sha256": "3039685eb965b772f7e59f54ef52a99cc5541552d81e44cde516643a90cc5a85"
+ },
+ "check": {
+  "research_path": "SpliceService (verified: verification_report.json)",
+  "independent_path": "HF GPT2LMHeadModel + hand-written SAE + fp64 softmax",
+  "max_abs_prob_diff": 7.219614284625919e-06,
+  "tolerance_prob": 0.0001,
+  "identity_control": "exactly 0 for every prompt",
+  "verification_code_hash": "2cb7dc3ba560e9e9254021bccae47da349f39163b798586364becc0b21237816",
+  "verification_generated_utc": "2026-12-05T15:56:49Z"
+ },
+ "examples": [
+  {
+   "prompt": "The capital of France is Paris, and the capital of Germany is",
+   "without_sae": [
+    {
+     "token": " Berlin",
+     "p": 0.4432639479637146
+    },
+    {
+     "token": " Frankfurt",
+     "p": 0.13146115839481354
+    },
+    {
+     "token": " Hamburg",
+     "p": 0.07421430200338364
+    },
+    {
+     "token": " Munich",
+     "p": 0.07289890199899673
+    },
+    {
+     "token": " Dresden",
+     "p": 0.06880268454551697
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " Berlin",
+     "p": 0.2460339069366455
+    },
+    {
+     "token": " Munich",
+     "p": 0.10442318022251129
+    },
+    {
+     "token": " Frankfurt",
+     "p": 0.09053947031497955
+    },
+    {
+     "token": " Hamburg",
+     "p": 0.06835339963436127
+    },
+    {
+     "token": " Dresden",
+     "p": 0.06117478758096695
+    }
+   ],
+   "union": [
+    {
+     "token": " Berlin",
+     "p_without": 0.4432639479637146,
+     "p_with": 0.2460339069366455
+    },
+    {
+     "token": " Frankfurt",
+     "p_without": 0.13146115839481354,
+     "p_with": 0.09053947031497955
+    },
+    {
+     "token": " Hamburg",
+     "p_without": 0.07421430200338364,
+     "p_with": 0.06835339963436127
+    },
+    {
+     "token": " Munich",
+     "p_without": 0.07289890199899673,
+     "p_with": 0.10442318022251129
+    },
+    {
+     "token": " Dresden",
+     "p_without": 0.06880268454551697,
+     "p_with": 0.06117478758096695
+    }
+   ],
+   "same_top_token": true,
+   "kl_final": 0.18524283170700073
+  },
+  {
+   "prompt": "The Eiffel Tower is located in the city of",
+   "without_sae": [
+    {
+     "token": " London",
+     "p": 0.06914795935153961
+    },
+    {
+     "token": " Paris",
+     "p": 0.06882762908935547
+    },
+    {
+     "token": " Amsterdam",
+     "p": 0.04029681906104088
+    },
+    {
+     "token": " Berlin",
+     "p": 0.03228895738720894
+    },
+    {
+     "token": " New",
+     "p": 0.027914468199014664
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " London",
+     "p": 0.05497756600379944
+    },
+    {
+     "token": " New",
+     "p": 0.03663511201739311
+    },
+    {
+     "token": " Paris",
+     "p": 0.023179588839411736
+    },
+    {
+     "token": " Chicago",
+     "p": 0.01784912683069706
+    },
+    {
+     "token": " San",
+     "p": 0.016002478078007698
+    }
+   ],
+   "union": [
+    {
+     "token": " London",
+     "p_without": 0.06914795935153961,
+     "p_with": 0.05497756600379944
+    },
+    {
+     "token": " Paris",
+     "p_without": 0.06882762908935547,
+     "p_with": 0.023179588839411736
+    },
+    {
+     "token": " Amsterdam",
+     "p_without": 0.04029681906104088,
+     "p_with": 0.008933406323194504
+    },
+    {
+     "token": " Berlin",
+     "p_without": 0.03228895738720894,
+     "p_with": 0.007903780788183212
+    },
+    {
+     "token": " New",
+     "p_without": 0.027914468199014664,
+     "p_with": 0.03663511201739311
+    },
+    {
+     "token": " San",
+     "p_without": 0.009069008752703667,
+     "p_with": 0.016002478078007698
+    },
+    {
+     "token": " Chicago",
+     "p_without": 0.007065652869641781,
+     "p_with": 0.01784912683069706
+    }
+   ],
+   "same_top_token": true,
+   "kl_final": 0.287692666053772
+  },
+  {
+   "prompt": "Water freezes at zero degrees",
+   "without_sae": [
+    {
+     "token": " Celsius",
+     "p": 0.2560275197029114
+    },
+    {
+     "token": " Fahrenheit",
+     "p": 0.17305952310562134
+    },
+    {
+     "token": " C",
+     "p": 0.1203373596072197
+    },
+    {
+     "token": " for",
+     "p": 0.08273639529943466
+    },
+    {
+     "token": " F",
+     "p": 0.05105103179812431
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " of",
+     "p": 0.15911883115768433
+    },
+    {
+     "token": " Celsius",
+     "p": 0.11146487295627594
+    },
+    {
+     "token": ",",
+     "p": 0.09497006982564926
+    },
+    {
+     "token": ".",
+     "p": 0.08510229736566544
+    },
+    {
+     "token": " Fahrenheit",
+     "p": 0.0847439169883728
+    }
+   ],
+   "union": [
+    {
+     "token": " Celsius",
+     "p_without": 0.2560275197029114,
+     "p_with": 0.11146487295627594
+    },
+    {
+     "token": " Fahrenheit",
+     "p_without": 0.17305952310562134,
+     "p_with": 0.0847439169883728
+    },
+    {
+     "token": " C",
+     "p_without": 0.1203373596072197,
+     "p_with": 0.019043512642383575
+    },
+    {
+     "token": " for",
+     "p_without": 0.08273639529943466,
+     "p_with": 0.04393962398171425
+    },
+    {
+     "token": " F",
+     "p_without": 0.05105103179812431,
+     "p_with": 0.007985577918589115
+    },
+    {
+     "token": ".",
+     "p_without": 0.044285766780376434,
+     "p_with": 0.08510229736566544
+    },
+    {
+     "token": ",",
+     "p_without": 0.03819015622138977,
+     "p_with": 0.09497006982564926
+    },
+    {
+     "token": " of",
+     "p_without": 0.004277568776160479,
+     "p_with": 0.15911883115768433
+    }
+   ],
+   "same_top_token": false,
+   "kl_final": 0.5619757175445557
+  },
+  {
+   "prompt": "She opened the door and walked into the",
+   "without_sae": [
+    {
+     "token": " room",
+     "p": 0.11425262689590454
+    },
+    {
+     "token": " living",
+     "p": 0.11147300899028778
+    },
+    {
+     "token": " kitchen",
+     "p": 0.07724787294864655
+    },
+    {
+     "token": " house",
+     "p": 0.024089043959975243
+    },
+    {
+     "token": " hall",
+     "p": 0.023226534947752953
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " room",
+     "p": 0.08947891741991043
+    },
+    {
+     "token": " kitchen",
+     "p": 0.06481734663248062
+    },
+    {
+     "token": " living",
+     "p": 0.056391194462776184
+    },
+    {
+     "token": " bathroom",
+     "p": 0.024074815213680267
+    },
+    {
+     "token": " lobby",
+     "p": 0.0229486133903265
+    }
+   ],
+   "union": [
+    {
+     "token": " room",
+     "p_without": 0.11425262689590454,
+     "p_with": 0.08947891741991043
+    },
+    {
+     "token": " living",
+     "p_without": 0.11147300899028778,
+     "p_with": 0.056391194462776184
+    },
+    {
+     "token": " kitchen",
+     "p_without": 0.07724787294864655,
+     "p_with": 0.06481734663248062
+    },
+    {
+     "token": " house",
+     "p_without": 0.024089043959975243,
+     "p_with": 0.016742758452892303
+    },
+    {
+     "token": " hall",
+     "p_without": 0.023226534947752953,
+     "p_with": 0.013621052727103233
+    },
+    {
+     "token": " bathroom",
+     "p_without": 0.014415085315704346,
+     "p_with": 0.024074815213680267
+    },
+    {
+     "token": " lobby",
+     "p_without": 0.01293337345123291,
+     "p_with": 0.0229486133903265
+    }
+   ],
+   "same_top_token": true,
+   "kl_final": 0.09645488858222961
+  },
+  {
+   "prompt": "The opposite of hot is",
+   "without_sae": [
+    {
+     "token": " cold",
+     "p": 0.09963756799697876
+    },
+    {
+     "token": " the",
+     "p": 0.07637554407119751
+    },
+    {
+     "token": " not",
+     "p": 0.05623041093349457
+    },
+    {
+     "token": " a",
+     "p": 0.054310016334056854
+    },
+    {
+     "token": " hot",
+     "p": 0.04543110728263855
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " a",
+     "p": 0.06350219994783401
+    },
+    {
+     "token": " the",
+     "p": 0.056460797786712646
+    },
+    {
+     "token": " cold",
+     "p": 0.05509695038199425
+    },
+    {
+     "token": " hot",
+     "p": 0.05033676326274872
+    },
+    {
+     "token": " not",
+     "p": 0.045052915811538696
+    }
+   ],
+   "union": [
+    {
+     "token": " cold",
+     "p_without": 0.09963756799697876,
+     "p_with": 0.05509695038199425
+    },
+    {
+     "token": " the",
+     "p_without": 0.07637554407119751,
+     "p_with": 0.056460797786712646
+    },
+    {
+     "token": " not",
+     "p_without": 0.05623041093349457,
+     "p_with": 0.045052915811538696
+    },
+    {
+     "token": " a",
+     "p_without": 0.054310016334056854,
+     "p_with": 0.06350219994783401
+    },
+    {
+     "token": " hot",
+     "p_without": 0.04543110728263855,
+     "p_with": 0.05033676326274872
+    }
+   ],
+   "same_top_token": false,
+   "kl_final": 0.09708337485790253
+  },
+  {
+   "prompt": "Monday, Tuesday, Wednesday,",
+   "without_sae": [
+    {
+     "token": " Thursday",
+     "p": 0.8217964172363281
+    },
+    {
+     "token": " Friday",
+     "p": 0.11320242285728455
+    },
+    {
+     "token": " and",
+     "p": 0.01891450583934784
+    },
+    {
+     "token": "Thursday",
+     "p": 0.01781514845788479
+    },
+    {
+     "token": " Saturday",
+     "p": 0.004281780682504177
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " Thursday",
+     "p": 0.7482325434684753
+    },
+    {
+     "token": " Friday",
+     "p": 0.13685555756092072
+    },
+    {
+     "token": " and",
+     "p": 0.02824247069656849
+    },
+    {
+     "token": " Saturday",
+     "p": 0.027830742299556732
+    },
+    {
+     "token": " Wednesday",
+     "p": 0.008927508257329464
+    }
+   ],
+   "union": [
+    {
+     "token": " Thursday",
+     "p_without": 0.8217964172363281,
+     "p_with": 0.7482325434684753
+    },
+    {
+     "token": " Friday",
+     "p_without": 0.11320242285728455,
+     "p_with": 0.13685555756092072
+    },
+    {
+     "token": " and",
+     "p_without": 0.01891450583934784,
+     "p_with": 0.02824247069656849
+    },
+    {
+     "token": "Thursday",
+     "p_without": 0.01781514845788479,
+     "p_with": 0.0033877696841955185
+    },
+    {
+     "token": " Saturday",
+     "p_without": 0.004281780682504177,
+     "p_with": 0.027830742299556732
+    },
+    {
+     "token": " Wednesday",
+     "p_without": 0.0029826636891812086,
+     "p_with": 0.008927508257329464
+    }
+   ],
+   "same_top_token": true,
+   "kl_final": 0.05607061833143234
+  },
+  {
+   "prompt": "The sun rises in the",
+   "without_sae": [
+    {
+     "token": " sky",
+     "p": 0.03946582227945328
+    },
+    {
+     "token": " southern",
+     "p": 0.028578436002135277
+    },
+    {
+     "token": " middle",
+     "p": 0.028477447107434273
+    },
+    {
+     "token": " northern",
+     "p": 0.023344222456216812
+    },
+    {
+     "token": " morning",
+     "p": 0.02154984511435032
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " middle",
+     "p": 0.07678487151861191
+    },
+    {
+     "token": " sky",
+     "p": 0.07133674621582031
+    },
+    {
+     "token": " southern",
+     "p": 0.02328120358288288
+    },
+    {
+     "token": " northern",
+     "p": 0.020923661068081856
+    },
+    {
+     "token": " eastern",
+     "p": 0.01940048672258854
+    }
+   ],
+   "union": [
+    {
+     "token": " sky",
+     "p_without": 0.03946582227945328,
+     "p_with": 0.07133674621582031
+    },
+    {
+     "token": " southern",
+     "p_without": 0.028578436002135277,
+     "p_with": 0.02328120358288288
+    },
+    {
+     "token": " middle",
+     "p_without": 0.028477447107434273,
+     "p_with": 0.07678487151861191
+    },
+    {
+     "token": " northern",
+     "p_without": 0.023344222456216812,
+     "p_with": 0.020923661068081856
+    },
+    {
+     "token": " morning",
+     "p_without": 0.02154984511435032,
+     "p_with": 0.0159443486481905
+    },
+    {
+     "token": " eastern",
+     "p_without": 0.021196190267801285,
+     "p_with": 0.01940048672258854
+    }
+   ],
+   "same_top_token": false,
+   "kl_final": 0.09214717149734497
+  },
+  {
+   "prompt": "The first president of the United States was George",
+   "without_sae": [
+    {
+     "token": " Washington",
+     "p": 0.4473738968372345
+    },
+    {
+     "token": " W",
+     "p": 0.2815519869327545
+    },
+    {
+     "token": " H",
+     "p": 0.14063851535320282
+    },
+    {
+     "token": " Wallace",
+     "p": 0.016953466460108757
+    },
+    {
+     "token": " Herbert",
+     "p": 0.013477918691933155
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " W",
+     "p": 0.5442826151847839
+    },
+    {
+     "token": " H",
+     "p": 0.21210715174674988
+    },
+    {
+     "token": " Washington",
+     "p": 0.10399829596281052
+    },
+    {
+     "token": " Bush",
+     "p": 0.0162655059248209
+    },
+    {
+     "token": " Wallace",
+     "p": 0.011939202435314655
+    }
+   ],
+   "union": [
+    {
+     "token": " Washington",
+     "p_without": 0.4473738968372345,
+     "p_with": 0.10399829596281052
+    },
+    {
+     "token": " W",
+     "p_without": 0.2815519869327545,
+     "p_with": 0.5442826151847839
+    },
+    {
+     "token": " H",
+     "p_without": 0.14063851535320282,
+     "p_with": 0.21210715174674988
+    },
+    {
+     "token": " Wallace",
+     "p_without": 0.016953466460108757,
+     "p_with": 0.011939202435314655
+    },
+    {
+     "token": " Herbert",
+     "p_without": 0.013477918691933155,
+     "p_with": 0.009736782871186733
+    },
+    {
+     "token": " Bush",
+     "p_without": 0.010443693026900291,
+     "p_with": 0.0162655059248209
+    }
+   ],
+   "same_top_token": false,
+   "kl_final": 0.42425060272216797
+  },
+  {
+   "prompt": "One, two, three, four,",
+   "without_sae": [
+    {
+     "token": " five",
+     "p": 0.8463683724403381
+    },
+    {
+     "token": " ten",
+     "p": 0.016315780580043793
+    },
+    {
+     "token": " Five",
+     "p": 0.0129327941685915
+    },
+    {
+     "token": " six",
+     "p": 0.010695579461753368
+    },
+    {
+     "token": " four",
+     "p": 0.00796492025256157
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " five",
+     "p": 0.6440481543540955
+    },
+    {
+     "token": " and",
+     "p": 0.06566113978624344
+    },
+    {
+     "token": " six",
+     "p": 0.03510621562600136
+    },
+    {
+     "token": " ten",
+     "p": 0.028512367978692055
+    },
+    {
+     "token": " four",
+     "p": 0.012574601918458939
+    }
+   ],
+   "union": [
+    {
+     "token": " five",
+     "p_without": 0.8463683724403381,
+     "p_with": 0.6440481543540955
+    },
+    {
+     "token": " ten",
+     "p_without": 0.016315780580043793,
+     "p_with": 0.028512367978692055
+    },
+    {
+     "token": " Five",
+     "p_without": 0.0129327941685915,
+     "p_with": 0.005927632097154856
+    },
+    {
+     "token": " six",
+     "p_without": 0.010695579461753368,
+     "p_with": 0.03510621562600136
+    },
+    {
+     "token": " four",
+     "p_without": 0.00796492025256157,
+     "p_with": 0.012574601918458939
+    },
+    {
+     "token": " and",
+     "p_without": 0.0069098868407309055,
+     "p_with": 0.06566113978624344
+    }
+   ],
+   "same_top_token": true,
+   "kl_final": 0.1423608660697937
+  },
+  {
+   "prompt": "The cat sat on the",
+   "without_sae": [
+    {
+     "token": " floor",
+     "p": 0.0866449624300003
+    },
+    {
+     "token": " bed",
+     "p": 0.06292803585529327
+    },
+    {
+     "token": " couch",
+     "p": 0.05164233595132828
+    },
+    {
+     "token": " ground",
+     "p": 0.04249194264411926
+    },
+    {
+     "token": " edge",
+     "p": 0.0415257103741169
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " floor",
+     "p": 0.10299430787563324
+    },
+    {
+     "token": " ground",
+     "p": 0.09496074169874191
+    },
+    {
+     "token": " back",
+     "p": 0.04985635727643967
+    },
+    {
+     "token": " bed",
+     "p": 0.04957500845193863
+    },
+    {
+     "token": " couch",
+     "p": 0.0287957601249218
+    }
+   ],
+   "union": [
+    {
+     "token": " floor",
+     "p_without": 0.0866449624300003,
+     "p_with": 0.10299430787563324
+    },
+    {
+     "token": " bed",
+     "p_without": 0.06292803585529327,
+     "p_with": 0.04957500845193863
+    },
+    {
+     "token": " couch",
+     "p_without": 0.05164233595132828,
+     "p_with": 0.0287957601249218
+    },
+    {
+     "token": " ground",
+     "p_without": 0.04249194264411926,
+     "p_with": 0.09496074169874191
+    },
+    {
+     "token": " edge",
+     "p_without": 0.0415257103741169,
+     "p_with": 0.028129352256655693
+    },
+    {
+     "token": " back",
+     "p_without": 0.02819925546646118,
+     "p_with": 0.04985635727643967
+    }
+   ],
+   "same_top_token": true,
+   "kl_final": 0.0967223271727562
+  },
+  {
+   "prompt": "In 1969, Neil Armstrong became the first person to walk on the",
+   "without_sae": [
+    {
+     "token": " moon",
+     "p": 0.7870485186576843
+    },
+    {
+     "token": " Moon",
+     "p": 0.1939476728439331
+    },
+    {
+     "token": " lunar",
+     "p": 0.006466291844844818
+    },
+    {
+     "token": " surface",
+     "p": 0.0024492349475622177
+    },
+    {
+     "token": " International",
+     "p": 0.0008117197430692613
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " moon",
+     "p": 0.6761858463287354
+    },
+    {
+     "token": " Moon",
+     "p": 0.243173286318779
+    },
+    {
+     "token": " lunar",
+     "p": 0.013909474015235901
+    },
+    {
+     "token": " surface",
+     "p": 0.01255351398140192
+    },
+    {
+     "token": " International",
+     "p": 0.010444214567542076
+    }
+   ],
+   "union": [
+    {
+     "token": " moon",
+     "p_without": 0.7870485186576843,
+     "p_with": 0.6761858463287354
+    },
+    {
+     "token": " Moon",
+     "p_without": 0.1939476728439331,
+     "p_with": 0.243173286318779
+    },
+    {
+     "token": " lunar",
+     "p_without": 0.006466291844844818,
+     "p_with": 0.013909474015235901
+    },
+    {
+     "token": " surface",
+     "p_without": 0.0024492349475622177,
+     "p_with": 0.01255351398140192
+    },
+    {
+     "token": " International",
+     "p_without": 0.0008117197430692613,
+     "p_with": 0.010444214567542076
+    }
+   ],
+   "same_top_token": true,
+   "kl_final": 0.051875919103622437
+  },
+  {
+   "prompt": "Thank you very much for your",
+   "without_sae": [
+    {
+     "token": " interest",
+     "p": 0.26873451471328735
+    },
+    {
+     "token": " support",
+     "p": 0.15013694763183594
+    },
+    {
+     "token": " time",
+     "p": 0.09910320490598679
+    },
+    {
+     "token": " patience",
+     "p": 0.0620030015707016
+    },
+    {
+     "token": " continued",
+     "p": 0.050613537430763245
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " support",
+     "p": 0.21409972012043
+    },
+    {
+     "token": " interest",
+     "p": 0.06642976403236389
+    },
+    {
+     "token": " continued",
+     "p": 0.048013996332883835
+    },
+    {
+     "token": " time",
+     "p": 0.044156696647405624
+    },
+    {
+     "token": " help",
+     "p": 0.043152328580617905
+    }
+   ],
+   "union": [
+    {
+     "token": " interest",
+     "p_without": 0.26873451471328735,
+     "p_with": 0.06642976403236389
+    },
+    {
+     "token": " support",
+     "p_without": 0.15013694763183594,
+     "p_with": 0.21409972012043
+    },
+    {
+     "token": " time",
+     "p_without": 0.09910320490598679,
+     "p_with": 0.044156696647405624
+    },
+    {
+     "token": " patience",
+     "p_without": 0.0620030015707016,
+     "p_with": 0.017708702012896538
+    },
+    {
+     "token": " continued",
+     "p_without": 0.050613537430763245,
+     "p_with": 0.048013996332883835
+    },
+    {
+     "token": " help",
+     "p_without": 0.023697055876255035,
+     "p_with": 0.043152328580617905
+    }
+   ],
+   "same_top_token": false,
+   "kl_final": 0.3569384217262268
+  },
+  {
+   "prompt": "The largest planet in our solar system is",
+   "without_sae": [
+    {
+     "token": " about",
+     "p": 0.16431327164173126
+    },
+    {
+     "token": " a",
+     "p": 0.0465213842689991
+    },
+    {
+     "token": " the",
+     "p": 0.03722594678401947
+    },
+    {
+     "token": " located",
+     "p": 0.03225129097700119
+    },
+    {
+     "token": " only",
+     "p": 0.028781812638044357
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " about",
+     "p": 0.11288687586784363
+    },
+    {
+     "token": " the",
+     "p": 0.04261035472154617
+    },
+    {
+     "token": " a",
+     "p": 0.039277829229831696
+    },
+    {
+     "token": " located",
+     "p": 0.03221036493778229
+    },
+    {
+     "token": " in",
+     "p": 0.021371223032474518
+    }
+   ],
+   "union": [
+    {
+     "token": " about",
+     "p_without": 0.16431327164173126,
+     "p_with": 0.11288687586784363
+    },
+    {
+     "token": " a",
+     "p_without": 0.0465213842689991,
+     "p_with": 0.039277829229831696
+    },
+    {
+     "token": " the",
+     "p_without": 0.03722594678401947,
+     "p_with": 0.04261035472154617
+    },
+    {
+     "token": " located",
+     "p_without": 0.03225129097700119,
+     "p_with": 0.03221036493778229
+    },
+    {
+     "token": " only",
+     "p_without": 0.028781812638044357,
+     "p_with": 0.01528925634920597
+    },
+    {
+     "token": " in",
+     "p_without": 0.011287166737020016,
+     "p_with": 0.021371223032474518
+    }
+   ],
+   "same_top_token": true,
+   "kl_final": 0.11198367923498154
+  },
+  {
+   "prompt": "Romeo and Juliet was written by William",
+   "without_sae": [
+    {
+     "token": " Shakespeare",
+     "p": 0.13663361966609955
+    },
+    {
+     "token": " Gibson",
+     "p": 0.0547507107257843
+    },
+    {
+     "token": " Faul",
+     "p": 0.02243802137672901
+    },
+    {
+     "token": " Blake",
+     "p": 0.02040436491370201
+    },
+    {
+     "token": " James",
+     "p": 0.017988046631217003
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " H",
+     "p": 0.024647310376167297
+    },
+    {
+     "token": " Gibson",
+     "p": 0.020605148747563362
+    },
+    {
+     "token": " James",
+     "p": 0.014349755831062794
+    },
+    {
+     "token": " F",
+     "p": 0.01434878446161747
+    },
+    {
+     "token": " S",
+     "p": 0.014157967641949654
+    }
+   ],
+   "union": [
+    {
+     "token": " Shakespeare",
+     "p_without": 0.13663361966609955,
+     "p_with": 0.013582151383161545
+    },
+    {
+     "token": " Gibson",
+     "p_without": 0.0547507107257843,
+     "p_with": 0.020605148747563362
+    },
+    {
+     "token": " Faul",
+     "p_without": 0.02243802137672901,
+     "p_with": 0.0134194977581501
+    },
+    {
+     "token": " Blake",
+     "p_without": 0.02040436491370201,
+     "p_with": 0.004883650690317154
+    },
+    {
+     "token": " James",
+     "p_without": 0.017988046631217003,
+     "p_with": 0.014349755831062794
+    },
+    {
+     "token": " H",
+     "p_without": 0.015883829444646835,
+     "p_with": 0.024647310376167297
+    },
+    {
+     "token": " F",
+     "p_without": 0.015734346583485603,
+     "p_with": 0.01434878446161747
+    },
+    {
+     "token": " S",
+     "p_without": 0.011315766721963882,
+     "p_with": 0.014157967641949654
+    }
+   ],
+   "same_top_token": false,
+   "kl_final": 0.3768331706523895
+  },
+  {
+   "prompt": "The chemical symbol for gold is",
+   "without_sae": [
+    {
+     "token": " the",
+     "p": 0.20365279912948608
+    },
+    {
+     "token": " a",
+     "p": 0.07903382182121277
+    },
+    {
+     "token": " \"",
+     "p": 0.049640972167253494
+    },
+    {
+     "token": " '",
+     "p": 0.027005136013031006
+    },
+    {
+     "token": " an",
+     "p": 0.017434213310480118
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " the",
+     "p": 0.23875391483306885
+    },
+    {
+     "token": " \"",
+     "p": 0.10348602384328842
+    },
+    {
+     "token": " a",
+     "p": 0.07084707170724869
+    },
+    {
+     "token": " '",
+     "p": 0.042515117675065994
+    },
+    {
+     "token": " called",
+     "p": 0.022842371836304665
+    }
+   ],
+   "union": [
+    {
+     "token": " the",
+     "p_without": 0.20365279912948608,
+     "p_with": 0.23875391483306885
+    },
+    {
+     "token": " a",
+     "p_without": 0.07903382182121277,
+     "p_with": 0.07084707170724869
+    },
+    {
+     "token": " \"",
+     "p_without": 0.049640972167253494,
+     "p_with": 0.10348602384328842
+    },
+    {
+     "token": " '",
+     "p_without": 0.027005136013031006,
+     "p_with": 0.042515117675065994
+    },
+    {
+     "token": " an",
+     "p_without": 0.017434213310480118,
+     "p_with": 0.018209736794233322
+    },
+    {
+     "token": " called",
+     "p_without": 0.013700920157134533,
+     "p_with": 0.022842371836304665
+    }
+   ],
+   "same_top_token": true,
+   "kl_final": 0.1319538801908493
+  },
+  {
+   "prompt": "To make a cake you need flour, sugar and",
+   "without_sae": [
+    {
+     "token": " baking",
+     "p": 0.20522508025169373
+    },
+    {
+     "token": " salt",
+     "p": 0.19684873521327972
+    },
+    {
+     "token": " water",
+     "p": 0.1871081292629242
+    },
+    {
+     "token": " yeast",
+     "p": 0.0496155209839344
+    },
+    {
+     "token": " a",
+     "p": 0.026313815265893936
+    }
+   ],
+   "with_sae": [
+    {
+     "token": " water",
+     "p": 0.11495190858840942
+    },
+    {
+     "token": " baking",
+     "p": 0.06202065944671631
+    },
+    {
+     "token": " a",
+     "p": 0.06125409156084061
+    },
+    {
+     "token": " salt",
+     "p": 0.060399748384952545
+    },
+    {
+     "token": " other",
+     "p": 0.0382591187953949
+    }
+   ],
+   "union": [
+    {
+     "token": " baking",
+     "p_without": 0.20522508025169373,
+     "p_with": 0.06202065944671631
+    },
+    {
+     "token": " salt",
+     "p_without": 0.19684873521327972,
+     "p_with": 0.060399748384952545
+    },
+    {
+     "token": " water",
+     "p_without": 0.1871081292629242,
+     "p_with": 0.11495190858840942
+    },
+    {
+     "token": " yeast",
+     "p_without": 0.0496155209839344,
+     "p_with": 0.02132304012775421
+    },
+    {
+     "token": " a",
+     "p_without": 0.026313815265893936,
+     "p_with": 0.06125409156084061
+    },
+    {
+     "token": " other",
+     "p_without": 0.0028006602078676224,
+     "p_with": 0.0382591187953949
+    }
+   ],
+   "same_top_token": false,
+   "kl_final": 0.4526761472225189
+  }
+ ]
+}

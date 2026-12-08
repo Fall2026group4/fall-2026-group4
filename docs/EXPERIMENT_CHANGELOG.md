@@ -943,3 +943,162 @@ presigned links, credentials, private download scripts, bucket locations or chec
 |---|---|---|
 | `research_paper/Latex/sections/09_declarations.tex`, `main.pdf` | Conceptualization for the three student authors | documented contributions |
 | `research_paper/submission/CONCEPTUALIZATION_RECOMMENDATION.md`, `research_paper/AUTHOR_CHECKLIST.md`, `docs/RESEARCH_PROGRESS.md` §79, this file | status and rationale | documentation rule |
+
+## 2026-12-05: Splice Lab presentation demo (branch `demo/splice-lab`; no experiment run, no result file changed)
+* **Added** `splice_lab/` (all new):
+  * `backend/`: FastAPI service, verification gate and fallback recorder;
+  * `data/`: catalog, verification report, 100 recorded outputs, and `research.json` exported from committed results;
+  * `frontend/`: presentation site and browser test;
+  * `pdf/`: research-explanation PDF and number checker;
+  * `scripts/`: launchers and the research export;
+  * `PROGRESS.md`, `README.md`.
+  * **Reason:** the approved presentation deliverable (`docs/2026-12-05_DEMO_FRONTEND_BACKEND_PDF_PLAN.md`).
+* **Modified:** `docs/RESEARCH_PROGRESS.md` (§80), `docs/RESEARCH_ROADMAP.md` and this file, for status tracking.
+* **Not changed:** research scripts, results, checkpoints and the original website. No checkpoint or activation cache
+  is committed.
+
+## 2026-12-06: Splice Lab startup fix (branch `demo/splice-lab`; no result or verified computation changed)
+* **Modified:**
+  * `splice_lab/backend/server.py`: background service load, so the port opens at once and health reports `starting`.
+  * `splice_lab/frontend/src/lib/state.tsx`: poll health every 2 s until live, then every 8 s.
+  * `splice_lab/frontend/src/sections/SpliceLab.tsx`: shows "backend is loading GPT-2" while starting.
+  * **Reason:** after a reboot the site was unreachable, and during startup it misreported the backend status.
+* **Added:** `splice_lab/scripts/start_tmux.sh`, an idempotent tmux launcher meant for `@reboot` cron.
+* **Modified for documentation:** `splice_lab/PROGRESS.md`, `splice_lab/README.md`, `docs/RESEARCH_PROGRESS.md` (§80),
+  `docs/RESEARCH_ROADMAP.md` and this file.
+* **Unchanged:** `service.py` and every file in the verification hash. `verification_report.json` is still valid.
+
+## 2026-12-06: Splice Lab simplification and two-model demo (branch `demo/splice-lab`; no research result changed)
+* **Removed:**
+  * live inference (`backend/server.py`, `record_fallback.py`, `data/fallback/`, `run_backend.sh`);
+  * the presentation sections and UI modules;
+  * `scripts/build_site_diagram.py` and the site diagram copy;
+  * `scripts/build_examples.py` and `data/examples.json`.
+  * **Reason:** the user asked for a minimal two-model demo with verified precomputed outputs only.
+* **Added:**
+  * `splice_lab/scripts/build_demo_data.py`, which writes `data/demo_gpt2.json` and `data/demo_gemma.json`. Research
+    path plus independent path; Gemma reproduction gate against M6 and the R3 fp32 reference; fp32 per-prompt check.
+* **Modified:**
+  * frontend (`App.tsx`, `lib/data.ts`, `lib/types.ts`, tests, `e2e.mjs`);
+  * `backend/tests/test_backend.py` (data provenance test);
+  * `pdf/build_pdf.py` and `pdf/main.tex` (read `demo_gpt2.json`);
+  * `splice_lab/README.md` and `splice_lab/PROGRESS.md` (including deviations 1–3 for the Gemma gate);
+  * `docs/RESEARCH_PROGRESS.md` (§80) and `docs/RESEARCH_ROADMAP.md`.
+* **Unchanged:** `service.py` and every file in the verification hash (`verification_report.json` still valid); all
+  research results, the manuscript and `website/`.
+
+## 2026-12-06: Splice Lab live playground (branch `demo/splice-lab`; no research result changed)
+* **Added:**
+  * `splice_lab/backend/live.py`: live inference for both models;
+  * `splice_lab/backend/server.py`: a new FastAPI playground API;
+  * `splice_lab/scripts/verify_live.py`: gates L1–L8;
+  * `splice_lab/data/live_verification.json`;
+  * `splice_lab/data/live_verification_bf16_superseded.json`: the bf16 run, kept as evidence for the float32 decision;
+  * `splice_lab/scripts/run_backend.sh`: restored.
+* **Modified:**
+  * `start_tmux.sh`: `api` and `site` windows;
+  * frontend: playground `App.tsx`, `lib/api.ts`, `lib/format.ts`, `lib/types.ts`, tests, `e2e.mjs`, `vite.config.ts`
+    (`/api` proxy);
+  * `backend/tests/test_backend.py`: input cleaning and report-hash tests;
+  * `splice_lab/README.md` and `splice_lab/PROGRESS.md`;
+  * `docs/RESEARCH_PROGRESS.md` (§80) and `docs/RESEARCH_ROADMAP.md`.
+* **Removed:** `frontend/src/lib/data.ts`, the static prompt sidebar.
+  * **Reason:** the user asked for a live playground for arbitrary input.
+* **Unchanged:** `service.py` and the G1–G17 verification; the recordings `demo_*.json`, now used by gate L2 and for the
+  held-out references; all research results, the manuscript and `website/`.
+
+## 2026-12-06: Splice Lab three-architecture playground (branch `demo/splice-lab`; no research result changed)
+* **Modified:**
+  * `splice_lab/backend/live.py`: ReLU, TopK and JumpReLU per model; Gemma ReLU and TopK reported unavailable;
+  * `server.py`: per-architecture health info;
+  * `scripts/verify_live.py`: gates per SAE, with L2 against `SpliceService`;
+  * frontend: `App.tsx` (three panels and the comparison table), `lib/types.ts`, `tailwind.config.js` (architecture
+    accents), tests, `e2e.mjs`;
+  * `splice_lab/README.md` and `PROGRESS.md`;
+  * `docs/RESEARCH_PROGRESS.md` (§80) and `docs/RESEARCH_ROADMAP.md`.
+  * **Reason:** the user asked for a comparison of SAE architectures instead of a without/with view.
+* **Added:**
+  * `data/live_verification.json` (new);
+  * `data/live_verification_v1_superseded.json`: the previous single-SAE report, kept.
+* **Removed from the page:** the "Without SAE" panel and the probability-comparison panel.
+
+## 2026-12-06: Splice Lab paragraph generation, commit 1 (branch `demo/paragraph-gen`; no research result changed)
+* **Modified:**
+  * `splice_lab/frontend/src/App.tsx`: Predict waits until every model has loaded (status "Loading Gemma-2-2B…").
+    **Reason:** a request sent during Gemma's load took ~48 s and the page showed loading dots without explanation.
+  * `splice_lab/frontend/src/lib/api.ts`: request timeouts (predict 60 s, health 10 s) with an error message.
+  * `splice_lab/PROGRESS.md`: plan and gates G1–G8 for paragraph generation, written before implementation.
+  * `docs/RESEARCH_ROADMAP.md`, `docs/RESEARCH_PROGRESS.md` (§81): status.
+* **Tests:** vitest 8/8; backend 12/12; `src/tests` 289 passed, 8 failed, 1 skipped. The same 8 fail unchanged in the
+  untouched `demo/splice-lab` worktree (CPU/GPU device mismatch in `test_followup_part3.py`, one regex in
+  `test_gemma_r3_ladder.py`): pre-existing, unrelated to this change.
+
+## 2026-12-06: Splice Lab paragraph generation, commit 2: verified backend (branch `demo/paragraph-gen`; no research result changed)
+* **Added:**
+  * `splice_lab/backend/generation.py`: greedy generation with per-stream KV cache, SAE at every non-BOS position,
+    streaming events, free-running and teacher-forced metrics. `live.py` unchanged (next-token hash still valid).
+  * `splice_lab/scripts/verify_generation.py` (gates G1–G8) → `data/generation_verification.json` (run 2, passed);
+    `data/generation_verification_v1_failed.json` (run 1, one tolerance failure, kept; Deviation 1).
+  * `splice_lab/scripts/build_generation_recordings.py` → `data/generation_recordings.json` (labelled fallback).
+  * `splice_lab/backend/tests/test_generation.py`: loop, EOS, context cut, deltas, metrics, API (SSE, 422/503).
+* **Modified:** `splice_lab/backend/server.py` (`POST /api/generate`, generation status in `/api/health`, shared
+  readiness check); `splice_lab/README.md`; `splice_lab/PROGRESS.md` (runs 1–2, Deviation 1).
+
+## 2026-12-06: Splice Lab paragraph generation, commit 3: frontend (branch `demo/paragraph-gen`; no research result changed)
+* **Added:** `splice_lab/frontend/src/Paragraph.tsx` (reference, cards, sequence table), `src/shared.tsx` (architecture
+  identity, tooltip label, dots and segmented control moved out of `App.tsx`), `src/lib/recordings.ts`;
+  screenshots `desktop_paragraph_gpt2.png`, `desktop_paragraph_gemma.png`, `mobile_paragraph.png`.
+* **Modified:** `src/App.tsx` (mode toggle, lengths, Generate/Stop, paragraph view; next-token unchanged),
+  `src/lib/api.ts` (streamed `generate` with idle timeout and Stop), `src/lib/types.ts`, `vite.config.ts` (dev server
+  may read `../data` for the recordings), `src/test/ui.test.tsx` (6 tests), `e2e/e2e.mjs` (paragraph checks; 29/29),
+  regenerated screenshots and `e2e_results.json`; `splice_lab/README.md`, `splice_lab/PROGRESS.md` (outcome);
+  `docs/RESEARCH_DECISIONS.md`, `docs/RESEARCH_ROADMAP.md`, `docs/RESEARCH_PROGRESS.md` (§81).
+* **Not applicable:** results registry, experiment manifest and checkpoint registry (no research result, no checkpoint).
+
+## 2026-12-07: Splice Lab decoding study (branch `demo/paragraph-gen`; no research result changed)
+* **Added:** `splice_lab/scripts/verify_decoding.py` (gates R0-R6), `splice_lab/scripts/decoding_study.py`;
+  `splice_lab/data/decoding_verification.json` (run 2, passed), `decoding_verification_v1_failed.json` (run 1, kept),
+  `decoding_study.json`, `decoding_presets.json`; `generation_verification_v2.json` (renamed from
+  `generation_verification.json`, run 2, kept for gate R0) and `generation_verification_v3_superseded.json` (G1-G8 for
+  the code before Deviation 2).
+* **Modified:** `splice_lab/backend/generation.py` (`Decoding`, `process`, shared uniforms, GPT-2 HF-scale offset;
+  greedy path unchanged), `server.py` (`decoding` request field, both reports required, presets in `/api/health`),
+  `scripts/verify_generation.py` (forward now returns logits), `backend/tests/test_generation.py` (11 tests);
+  `data/generation_verification.json` (re-run, passed); frontend `App.tsx`, `Paragraph.tsx`, `shared.tsx`,
+  `lib/api.ts`, `lib/types.ts`, `test/ui.test.tsx` (Greedy / Sampled, seed, decoding note), `e2e/e2e.mjs` (32 checks),
+  screenshots; `splice_lab/README.md`, `splice_lab/PROGRESS.md`; `docs/RESEARCH_PROGRESS.md` (§82),
+  `RESEARCH_ROADMAP.md`, `RESEARCH_DECISIONS.md`.
+* **Not applicable:** results registry, experiment manifest, checkpoint registry (no research result, no checkpoint).
+
+## 2026-12-07: Splice Lab public link (`demo/paragraph-gen`)
+* **Added:**
+  * `splice_lab/backend/public.py` (public mode);
+  * `splice_lab/backend/tests/test_public.py` (7 tests);
+  * `splice_lab/scripts/run_public.sh`;
+  * `splice_lab/deploy/splice-lab.service.in` and `install_service.sh` (systemd).
+* **Modified:**
+  * `splice_lab/backend/server.py`: public-mode wiring; the generation slot is released in `finally`; docs are off in
+    public mode;
+  * `backend/tests/test_generation.py`: busy-cap test;
+  * `splice_lab/README.md` (public link, test counts);
+  * `splice_lab/PROGRESS.md`;
+  * `docs/RESEARCH_PROGRESS.md` (§83), `RESEARCH_DECISIONS.md` and `RESEARCH_ROADMAP.md`.
+* **Git:**
+  * pushed `demo/paragraph-gen`;
+  * pushed tag `archive/demo-splice-lab` (= 0e0f3a8, the old `demo/splice-lab` head, including the demo video);
+  * nothing deleted or merged.
+* **Not applicable:** results registry, experiment manifest, checkpoint registry.
+
+## 2026-12-07: public deployment on Modal (branch `deploy/modal`)
+* **Added:** `splice_lab/deploy/modal/`. It contains:
+  * `modal_app.py`, `deploy.sh`, `stage_assets.sh`, `create_edge_token.py` and `requirements-gpu.txt`;
+  * `parity_check.py` and `verification/{parity_report,e2e_public_url}.json`;
+  * `README.md` (operations) and `DEPLOY_PROGRESS.md`.
+* **Modified:**
+  * `splice_lab/backend/public.py`: opt-in trusted visitor header, unset outside Modal;
+  * `backend/tests/test_public.py`: a test for it;
+  * `frontend/e2e/e2e.mjs`: opt-in `E2E_PACE` request pacing, off by default; assertions unchanged;
+  * `docs/RESEARCH_PROGRESS.md` (§83 superseded, §84), `RESEARCH_ROADMAP.md` and `RESEARCH_DECISIONS.md`.
+* **Not committed:** model weights, checkpoints and secrets. They are on the Modal volume and in Modal secrets only.
+* **Not applicable:** results registry, experiment manifest, checkpoint registry.
+

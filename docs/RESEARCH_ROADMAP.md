@@ -554,3 +554,57 @@ width/L0 ladder (`origin/dhruv-gemma-r3`, unmerged).
 * NEXT (F3): author approvals; Elsevier declarations-tool document; corresponding-author contact details; compute
   disclosure; two reference decisions; Editorial Manager biber check; Zenodo DOI; then submission by the corresponding
   author.
+
+## 2026-12-05 (presentation deliverable: Splice Lab demo, branch `demo/splice-lab`)
+* DONE (2026-12-07, branch `deploy/modal` from c1157ca, local commits only): public deployment on Modal at
+  https://aditi650--sae-faithfulness-demo.us-east.modal.run. It supersedes the Tailscale Funnel link (§83).
+  * Parity with EC2: 16/16 requests within 1e-5, max abs diff 2.0e-6.
+  * Browser test on the public URL: 32/32.
+  * The GPU scales to zero.
+  * Cost: at most $20/month above the $30 credit.
+
+  See `splice_lab/deploy/modal/`. Branch pushed and PR opened into `main` (user-approved); NOT merged. OPEN: user
+  review and merge decision.
+* DONE (2026-12-05; all phases 0–7 complete, see `splice_lab/PROGRESS.md`). Optional follow-ups: rehearse the
+  presentation through the laptop SSH tunnel; decide whether to merge `demo/splice-lab` (needs the user's approval).
+* DONE (2026-12-06, branch `demo/paragraph-gen` from 683b1db, local commits only): paragraph generation in the
+  playground (greedy, 64/128/256 new tokens, SAE spliced at every non-BOS position with KV cache, streamed;
+  free-running vs teacher-forced metrics kept apart; both models live; recorded fallback). Gates G1–G8 before the
+  frontend. Also carries the startup fix (no predictions while a model is loading; request timeouts). Plan:
+  `splice_lab/PROGRESS.md`, "Paragraph generation". Gates G1–G8 passed (run 2; Deviation 1); browser 29/29.
+  OPEN: user review; push or merge only with approval. NOT STARTED (by request): causal steering in the playground.
+* DONE (2026-12-07, branch `demo/paragraph-gen`, local commits only): decoding study for paragraph generation
+  (pre-registered plan, gates R0-R6 against Hugging Face, 7 configurations × 8 prompts × 3 seeds × 2 models). Default
+  sampled preset top-p 0.9 / temperature 0.7 by the pre-registered rule; Greedy kept. Greedy / Sampled + seed control
+  in the page; browser 32/32. OPEN (optional): stronger coupling of the streams' random numbers (e.g. shared Gumbel
+  noise) so sampled SAE paragraphs stay with the original longer.
+* DONE (2026-12-06, local commits only): three-architecture playground (ReLU / TopK / JumpReLU panels; GPT-2 L8
+  matched-L0 checkpoints; Gemma JumpReLU only, the others not available). Gates L1–L8 passed. OPEN: user review; push
+  or merge only with approval. Supersedes the next item.
+* OPEN (optional, needs a decision): Gemma-2-2B has no ReLU or TopK SAE in this project. Comparing all three on Gemma
+  would need in-house training at layer 12 at matched L0 (a new pre-registered experiment), or a vetted public release.
+* SUPERSEDED (2026-12-06): live interactive playground (any prompt, GPT-2 and Gemma, without vs with
+  SAE, per-input metrics). Gates L1–L8 passed; Gemma served in float32. See `splice_lab/PROGRESS.md`, "Live
+  playground". OPEN: user review; push or merge of `demo/splice-lab` only with approval. Supersedes the next item.
+* SUPERSEDED (2026-12-06): two-model interactive demo (GPT-2 / Gemma, without vs with SAE, verified
+  precomputed next-token examples, Gemma reproduction gate against M6 and fp32). See `splice_lab/PROGRESS.md`,
+  "Two-model demo". OPEN: user review; push or merge of `demo/splice-lab` only with approval. Supersedes the next item.
+* SUPERSEDED (2026-12-06): simplify the Splice Lab into a plain research website.
+  * Replace live inference with verified precomputed next-token examples, independently recomputed.
+  * Use the original draw.io diagram.
+  * Plan: `splice_lab/PROGRESS.md`, "Simplification".
+* IN PROGRESS (2026-12-07): public link for the playground. Done: public mode, systemd service, branch pushed,
+  `demo/splice-lab` archived as a tag. Open:
+  * the user installs Tailscale and runs `tailscale up`;
+  * `tailscale funnel --bg 8000`;
+  * an external test;
+  * a later decision on deleting `demo/splice-lab` and closing PR #70.
+  See `splice_lab/PROGRESS.md`, "Public link".
+* SUPERSEDED (2026-12-07, by the systemd service `splice-lab`): add the `@reboot` crontab entry for `splice_lab/scripts/start_tmux.sh`. Without it the demo must be
+  started by hand after every instance reboot or stop/start. Command: `splice_lab/README.md`, "Start automatically after
+  a reboot".
+* (approved 2026-12-05): live GPT-2 splicing demo (FastAPI backend reusing `Splicer`/`owt_eval`/
+  `noise_like_error`/`load_sae`), verification gate against Phase 0 / ladder / IMP-L results, presentation frontend
+  (layers L1/L3/L8/L11; Gemma precomputed only) and a research-explanation PDF. Plan:
+  `docs/2026-12-05_DEMO_FRONTEND_BACKEND_PDF_PLAN.md`. Phase-by-phase status, decisions and resume notes:
+  `splice_lab/PROGRESS.md` (single tracker for this deliverable). No new research experiment; validation rows only.

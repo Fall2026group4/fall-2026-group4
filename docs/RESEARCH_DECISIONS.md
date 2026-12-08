@@ -808,3 +808,44 @@ Each entry: decision, date, reason, alternatives considered, consequence, and th
   record); Tier 3 optional later; third-party SAEs referenced by revision only; optional Hugging Face mirror of Tier 1
   citing the Zenodo DOI. Nothing is uploaded before the files are re-verified and all four authors approve.
 * **R4:** keep 17.4 % (K1, unrounded means, primary comparison); print four-decimal means to avoid rounding ambiguity.
+
+## Splice Lab paragraph generation (2026-12-06; deliverable, no research claim)
+* **Base:** branch `demo/paragraph-gen` from 683b1db (the three-architecture playground the user identified), with the
+  user's approval; `demo/splice-lab` untouched. Local commits only.
+* **Both models live** (user decision). Gemma at 256 tokens takes ~15 s, so no reduced mode was needed.
+* **Greedy decoding only**, identical for every stream, so differences come from the SAE and not from sampling.
+* **Context limits include generated tokens** (GPT-2 127, the SAEs' training context; Gemma 1023). GPT-2 budgets of
+  128/256 are cut and reported, never extended beyond the validated context.
+* **Metrics:** free-running (descriptive) and teacher-forced on the original continuation (same prefixes) are reported
+  separately; distributions after different generated prefixes are never compared. Paragraphs are not evidence of
+  truth-information or causal preservation.
+* **Deviation 1** (after verification run 1): a GPT-2 log-prob gap above tolerance with identical tokens is accepted
+  only at steps with a demonstrated SAE feature-set difference (TopK near-tie). Run 1 report kept.
+
+## Splice Lab decoding (2026-12-07; deliverable, no research claim)
+* **Default decoding on the page:** Sampled, top-p 0.9 / temperature 0.7, chosen by the rule pre-registered before
+  any sampled output was seen (original-model streams only; never SAE results). Tie with top-k 40 broken by the
+  pre-registered tie rule; the rule was not revised after seeing the results. Greedy stays one click away for
+  deterministic comparisons.
+* **Common random numbers:** one seeded uniform per step, shared by all streams; seed shown and changeable.
+* **Deviation 2 (after decoding verification run 1):** the GPT-2 repetition penalty acts on Hugging Face-scale logits
+  (TransformerLens's centring offset restored); new gate R6. Run 1 report kept.
+* **Recordings stay greedy** (greedy outputs unchanged, gate R0) and are labelled as greedy.
+
+## Splice Lab public link (2026-12-07; deliverable, no research claim)
+* **Hosting:** Tailscale Funnel (free, stable `*.ts.net` HTTPS) in front of a systemd service on the existing EC2
+  instance. Cloudflare named tunnel not used: needs a domain (cost), user chose Funnel. No paid service added.
+* **Exposure:** the server binds 127.0.0.1 only. Public mode adds rate limits, a generation cap of 2, security headers,
+  and no API docs.
+* **Branches:** `demo/paragraph-gen` pushed. `demo/splice-lab` archived as `archive/demo-splice-lab` but **not
+  deleted** for now, because deleting it would close the open PR #70 (user decision). Nothing merged into `main`.
+
+## Public deployment on Modal (2026-12-07; deliverable, no research claim)
+* **Hosting:** Modal serverless A10G, chosen by the user over EC2 + Tailscale Funnel and a Hugging Face Space.
+  * It is independent of the EC2 instance and costs nothing while idle.
+  * The cap is the $30 credit plus a $20 spend limit, set by the user.
+* **GPU locked to the proxy:** a Modal proxy token plus a shared secret. Without the token, requests could start GPU
+  containers.
+* **Numerics:** fp32 as on EC2, so the verified numbers carry over. bf16 and smaller GPUs were rejected.
+* **Idle policy:** scale to zero after 5 minutes. No warm container, which would cost about $850/month.
+
