@@ -844,7 +844,7 @@ VERIFIED numbers in neutral.
 │ §1  Is an SAE reconstruction a faithful stand-in?  [Reconstruction][Information][Behaviour][Causal]│
 │     (framework figure)                                                                            │
 ├───────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ §2  SPLICE LAB                     Layer: (L1)(L3)[L8](L11)   SAE: [TopK · base · seed 42 ▾]      │
+│ §2  SPLICE LAB                     Layer: (L1)(L3)[L8] (L11)  SAE: [TopK · base · seed 42 ▾]      │
 │ Prompt: [ The capital of the United States is ____________________________ ] (23 tokens, ≤128)    │
 │ Next token after "...is"           original ███████ 0.41 " Washington"                            │
 │                                    SAE      █████   0.29                                           │
